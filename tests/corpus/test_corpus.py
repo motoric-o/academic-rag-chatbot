@@ -164,7 +164,7 @@ def test_only_validated_translation_is_cached_after_repair() -> None:
     replies = iter(
         [
             '{"title":"Limit","text":"Minimum 61 credit units."}',
-            '{"title":"Limit","text":"Minimum 60 credit units."}',
+            '```json\n{"title":"Limit","text":"Minimum 60 credit units."}\n```\nTranslation note.',
         ]
     )
 
