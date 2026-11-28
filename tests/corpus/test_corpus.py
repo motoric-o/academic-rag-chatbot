@@ -129,3 +129,50 @@ def test_glossary_prefers_full_phrases_and_still_checks_standalone_terms() -> No
         glossary,
         **limits,
     ) == ["glossary term missing: Tugas Akhir -> Undergraduate Thesis"]
+
+
+def test_only_validated_translation_is_cached_after_repair() -> None:
+    source: Corpus = {
+        "language": "id",
+        "source_sha256": "fixture",
+        "sections": [
+            {
+                "section_id": "1",
+                "title": "Batas",
+                "text": "Minimum 60 SKS.",
+                "page_start": 1,
+                "page_end": 1,
+            }
+        ],
+    }
+    settings = TranslationSettings(
+        temperature=0,
+        timeout_ms=1000,
+        max_input_chars=100,
+        min_length_ratio=0.5,
+        max_length_ratio=2.5,
+        repair_attempts=1,
+    )
+    saved: list[tuple[str, str]] = []
+    prompts: list[str] = []
+    replies = iter(
+        [
+            '{"title":"Limit","text":"Minimum 61 credit units."}',
+            '{"title":"Limit","text":"Minimum 60 credit units."}',
+        ]
+    )
+
+    def generate(prompt: str) -> str:
+        prompts.append(prompt)
+        return next(replies)
+
+    result = translate_sections(
+        source,
+        {"SKS": "credit units"},
+        settings,
+        generate,
+        on_validated=lambda prompt, raw: saved.append((prompt, raw)),
+    )
+    assert "number count or value changed" in prompts[1]
+    assert saved == [(prompts[0], '{"title":"Limit","text":"Minimum 60 credit units."}')]
+    assert result["sections"][0]["text"] == "Minimum 60 credit units."

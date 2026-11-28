@@ -3,7 +3,7 @@
 import json
 from collections.abc import Callable, Iterator
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from regqa.ingest.structure import Corpus, Section
 from regqa.translate.checks import translation_issues
@@ -17,6 +17,8 @@ class TranslationSettings(BaseModel):
     max_input_chars: int = Field(gt=0)
     min_length_ratio: float = Field(gt=0)
     max_length_ratio: float = Field(gt=0)
+    repair_attempts: int = Field(default=0, ge=0)
+    max_output_tokens: int = Field(default=8192, gt=0)
 
     @model_validator(mode="after")
     def check_bounds(self) -> "TranslationSettings":
@@ -52,6 +54,8 @@ def translate_sections(
     glossary: dict[str, str],
     settings: TranslationSettings,
     generate: Callable[[str], str],
+    *,
+    on_validated: Callable[[str, str], None] | None = None,
 ) -> Corpus:
     if corpus["language"] != "id" or not corpus["sections"]:
         raise ValueError("Expected an Indonesian corpus with numbered sections")
@@ -72,6 +76,7 @@ def translate_sections(
         section_id = section["section_id"]
         parts: list[str] = []
         title = ""
+        part_number = 1
         try:
             for part_number, content in enumerate(
                 section_parts(section["text"], settings.max_input_chars), start=1
@@ -80,21 +85,53 @@ def translate_sections(
                 prompt = (
                     instructions + "\nSource fields:\n" + json.dumps(fields, ensure_ascii=False)
                 )
-                result = Translation.model_validate_json(generate(prompt))
-                for field, target in [("title", result.title), ("text", result.text)]:
-                    issues = translation_issues(
-                        fields[field],
-                        target,
-                        glossary,
-                        min_ratio=settings.min_length_ratio,
-                        max_ratio=settings.max_length_ratio,
-                    )
-                    if issues:
-                        raise ValueError(f"part {part_number} {field}: " + ", ".join(issues))
+                result, raw = translate_part(fields, glossary, settings, prompt, generate)
+                if on_validated is not None:
+                    on_validated(prompt, raw)
                 if part_number == 1:
                     title = result.title
                 parts.append(result.text)
         except (ValueError, RuntimeError) as error:
-            raise ValueError(f"Translation failed at section {section_id}: {error}") from None
+            raise ValueError(
+                f"Translation failed at section {section_id}, part {part_number}: {error}"
+            ) from None
         translated.append({**section, "title": title, "text": "\n\n".join(parts)})
     return {**corpus, "language": "en", "sections": translated}
+
+
+def translate_part(
+    fields: dict[str, str],
+    glossary: dict[str, str],
+    settings: TranslationSettings,
+    prompt: str,
+    generate: Callable[[str], str],
+) -> tuple[Translation, str]:
+    request = prompt
+    for attempt in range(settings.repair_attempts + 1):
+        raw = generate(request)
+        try:
+            result = Translation.model_validate_json(raw)
+        except ValidationError:
+            problems = ["return exactly one JSON object with string fields title and text"]
+        else:
+            problems = [
+                f"{field}: {issue}"
+                for field in ("title", "text")
+                for issue in translation_issues(
+                    fields[field],
+                    getattr(result, field),
+                    glossary,
+                    min_ratio=settings.min_length_ratio,
+                    max_ratio=settings.max_length_ratio,
+                )
+            ]
+            if not problems:
+                return result, raw
+        failure = ", ".join(problems)
+        if attempt == settings.repair_attempts:
+            raise ValueError(failure)
+        request = (
+            f"{prompt}\nThe previous translation failed validation. "
+            f"Fix every reported issue ({failure}). Check the source again before responding."
+        )
+    raise AssertionError("repair_attempts must be non-negative")

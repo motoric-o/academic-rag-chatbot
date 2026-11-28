@@ -1,11 +1,14 @@
 """Extract a PDF or build an English draft for bilingual review."""
 
 import argparse
-import hashlib
 import json
 import os
+import re
 import time
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import yaml
 from dotenv import load_dotenv
@@ -18,32 +21,69 @@ from regqa.translate.review_log import PRIORITY
 from regqa.translate.translate_sections import TranslationSettings, translate_sections
 
 
-def build_english(
-    corpus: Corpus,
+@contextmanager
+def translation_client(
     model: str,
-    config_path: Path,
-    glossary_path: Path,
-    prompt_log: Path,
-    checkpoint_path: Path | None = None,
-) -> Corpus:
+    settings: TranslationSettings,
+    openai_base_url: str | None,
+) -> Generator[Callable[[str], str]]:
+    if openai_base_url:
+        from httpx import TransportError
+        from openai import APIConnectionError, APIStatusError, OpenAI
+
+        key = os.environ.get("TRANSLATION_API_KEY")
+        if urlsplit(openai_base_url).hostname in {"127.0.0.1", "localhost", "::1"}:
+            key = key or os.environ.get("NINE_ROUTER_API_KEY")
+        if not key:
+            raise ValueError("Set TRANSLATION_API_KEY or NINE_ROUTER_API_KEY for this endpoint")
+        with OpenAI(
+            base_url=openai_base_url, api_key=key, timeout=settings.timeout_ms / 1000
+        ) as client:
+
+            def request(prompt: str) -> str:
+                chunks: list[str] = []
+                finish_reason = None
+                try:
+                    with client.chat.completions.create(
+                        model=model,
+                        messages=[{"role": "user", "content": prompt}],
+                        temperature=settings.temperature,
+                        max_tokens=settings.max_output_tokens,
+                        response_format={"type": "json_object"},
+                        stream=True,
+                    ) as stream:
+                        for event in stream:
+                            for choice in event.choices:
+                                chunks.append(choice.delta.content or "")
+                                finish_reason = choice.finish_reason or finish_reason
+                except APIStatusError as error:
+                    raise RuntimeError(
+                        f"OpenAI-compatible API returned HTTP {error.status_code}"
+                    ) from None
+                except (APIConnectionError, TransportError) as error:
+                    cause = error.__cause__ or error
+                    raise RuntimeError(
+                        f"OpenAI-compatible request failed ({type(cause).__name__})"
+                    ) from None
+                if finish_reason != "stop":
+                    raise ValueError("OpenAI-compatible API did not return a complete translation")
+                raw = "".join(chunks)
+                # Some compatible providers wrap otherwise valid JSON in one Markdown fence.
+                fenced = re.fullmatch(r"\s*\x60{3}(?:json)?\s*(.*?)\s*\x60{3}\s*", raw, re.I | re.S)
+                return fenced[1] if fenced else raw
+
+            yield request
+        return
+
     from google import genai
     from google.genai import errors, types
 
-    settings = TranslationSettings.model_validate(
-        yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    )
-    glossary = load_glossary(glossary_path)
-
-    load_dotenv(".env")
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise ValueError("Set GEMINI_API_KEY in the environment or local .env before translation")
     translation_schema = types.Schema(
         type=types.Type.OBJECT,
-        properties={
-            "title": types.Schema(type=types.Type.STRING),
-            "text": types.Schema(type=types.Type.STRING),
-        },
+        properties={key: types.Schema(type=types.Type.STRING) for key in ("title", "text")},
         required=["title", "text"],
     )
     config = types.GenerateContentConfig(
@@ -51,77 +91,106 @@ def build_english(
         response_mime_type="application/json",
         response_schema=translation_schema,
     )
-    cached_responses: dict[str, str] = {}
-    if checkpoint_path and checkpoint_path.is_file():
-        for line in checkpoint_path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                entry = json.loads(line)
-                cached_responses[str(entry["prompt_hash"])] = str(entry["response"])
+    with genai.Client(
+        api_key=api_key, http_options=types.HttpOptions(timeout=settings.timeout_ms)
+    ) as gemini:
 
-    with (
-        prompt_log.open("x", encoding="utf-8") as log,
-        genai.Client(
-            api_key=api_key, http_options=types.HttpOptions(timeout=settings.timeout_ms)
-        ) as client,
-    ):
-
-        def generate(prompt: str) -> str:
-            prompt_hash = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
-            log.write(json.dumps({"model": model, "prompt": prompt}, ensure_ascii=False) + "\n")
-            log.flush()
-            if prompt_hash in cached_responses:
-                return cached_responses[prompt_hash]
-            last_err: str | None = None
-            for attempt in range(1, 6):
+        def request_gemini(prompt: str) -> str:
+            for attempt in range(5):
                 try:
-                    response = client.models.generate_content(
+                    response = gemini.models.generate_content(
                         model=model, contents=prompt, config=config
                     )
                     break
                 except errors.APIError as error:
-                    detail = getattr(error, "message", "") or ""
-                    last_err = f"Gemini API returned HTTP {error.code}"
-                    if detail:
-                        last_err = f"{last_err}: {detail}"
-                    if error.code in {429, 500, 502, 503, 504} and attempt < 5:
-                        time.sleep(5 * (2 ** (attempt - 1)))
-                        continue
-                    raise RuntimeError(last_err) from None
+                    if error.code not in {429, 500, 502, 503, 504} or attempt == 4:
+                        raise RuntimeError(f"Gemini API returned HTTP {error.code}") from None
                 except Exception as error:
-                    last_err = f"Gemini request failed ({type(error).__name__})"
-                    if attempt < 5:
-                        time.sleep(5 * (2 ** (attempt - 1)))
-                        continue
-                    raise RuntimeError(last_err) from None
+                    if attempt == 4:
+                        raise RuntimeError(
+                            f"Gemini request failed ({type(error).__name__})"
+                        ) from None
+                time.sleep(5 * 2**attempt)
             else:
-                raise RuntimeError(last_err or "Gemini request failed after retries")
+                raise RuntimeError("Gemini request failed after retries")
             if (
                 not response.candidates
                 or response.candidates[0].finish_reason != types.FinishReason.STOP
                 or not response.text
             ):
                 raise ValueError("Gemini did not return a complete translation")
-            if checkpoint_path is not None:
-                checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
-                with checkpoint_path.open("a", encoding="utf-8") as ckpt:
-                    ckpt.write(
-                        json.dumps(
-                            {"prompt_hash": prompt_hash, "response": response.text},
-                            ensure_ascii=False,
-                        )
-                        + "\n"
-                    )
-                cached_responses[prompt_hash] = response.text
             return response.text
 
-        return translate_sections(corpus, glossary, settings, generate)
+        yield request_gemini
+
+
+def build_english(
+    corpus: Corpus,
+    model: str,
+    config_path: Path,
+    glossary_path: Path,
+    prompt_log: Path,
+    checkpoint_path: Path | None = None,
+    openai_base_url: str | None = None,
+) -> Corpus:
+    settings = TranslationSettings.model_validate(
+        yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    )
+    glossary = load_glossary(glossary_path)
+    load_dotenv(".env")
+    cached: dict[str, str] = {}
+    if checkpoint_path and checkpoint_path.is_file():
+        for line in checkpoint_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                entry = json.loads(line)
+                cached[entry["prompt_hash"]] = entry["response"]
+
+    with (
+        translation_client(model, settings, openai_base_url) as request,
+        prompt_log.open("x", encoding="utf-8") as log,
+    ):
+
+        def generate(prompt: str) -> str:
+            key = sha256(prompt.encode("utf-8"))
+            record = {"model": model, "prompt": prompt, "cached": key in cached}
+            log.write(json.dumps(record, ensure_ascii=False) + "\n")
+            log.flush()
+            return cached[key] if key in cached else request(prompt)
+
+        def remember(prompt: str, response: str) -> None:
+            key = sha256(prompt.encode("utf-8"))
+            if checkpoint_path is None or cached.get(key) == response:
+                return
+            checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+            with checkpoint_path.open("a", encoding="utf-8") as file:
+                entry = {"prompt_hash": key, "response": response}
+                file.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            cached[key] = response
+
+        return translate_sections(corpus, glossary, settings, generate, on_validated=remember)
+
+
+def compatible_url(value: str) -> str:
+    url = urlsplit(value)
+    local = url.hostname in {"127.0.0.1", "localhost", "::1"}
+    if (
+        not url.hostname
+        or url.username
+        or url.password
+        or url.query
+        or url.fragment
+        or not (url.scheme == "https" or (url.scheme == "http" and local))
+    ):
+        raise argparse.ArgumentTypeError("Use an HTTPS endpoint or an HTTP loopback endpoint")
+    return value
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pdf", type=Path, nargs="?")
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--model", help="Gemini model ID for an English draft")
+    parser.add_argument("--model", help="Translator model ID for an English draft")
+    parser.add_argument("--openai-base-url", type=compatible_url, help="OpenAI-compatible endpoint")
     parser.add_argument("--priority", action="store_true", help="Draft the 16 review sections")
     parser.add_argument("--prompt-log", type=Path, help="New JSONL file for verbatim prompts")
     parser.add_argument("--translation-config", type=Path, default=Path("data/translation.yaml"))
@@ -134,6 +203,8 @@ def main() -> None:
     args = parser.parse_args()
     if bool(args.model) != bool(args.prompt_log):
         parser.error("--model and --prompt-log are required together")
+    if args.openai_base_url and not args.model:
+        parser.error("--openai-base-url requires --model")
     if args.priority and not args.model:
         parser.error("--priority requires --model")
     if args.model and args.output is None:
@@ -146,8 +217,9 @@ def main() -> None:
     default_output = args.output is None
     if default_output:
         args.output = Path(".tmp/corpus.id.json")
-    if args.prompt_log and args.prompt_log.resolve() == args.output.resolve():
-        parser.error("--output and --prompt-log must be different paths")
+    paths = [path.resolve() for path in (args.output, args.prompt_log, args.checkpoint) if path]
+    if len(paths) != len(set(paths)):
+        parser.error("--output, --prompt-log and --checkpoint must be different paths")
     try:
         if args.output.exists():
             raise FileExistsError(f"Output already exists: {args.output}")
@@ -165,6 +237,7 @@ def main() -> None:
                 args.glossary,
                 args.prompt_log,
                 checkpoint_path=args.checkpoint,
+                openai_base_url=args.openai_base_url,
             )
         payload = (json.dumps(corpus, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         if default_output:
