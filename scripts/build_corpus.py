@@ -3,7 +3,6 @@
 import argparse
 import json
 import os
-import re
 import time
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
@@ -74,10 +73,7 @@ def translation_client(
                     ) from None
                 if finish_reason != "stop":
                     raise ValueError("OpenAI-compatible API did not return a complete translation")
-                raw = "".join(chunks)
-                # Some compatible providers wrap otherwise valid JSON in one Markdown fence.
-                fenced = re.fullmatch(r"\s*\x60{3}(?:json)?\s*(.*?)\s*\x60{3}\s*", raw, re.I | re.S)
-                return fenced[1] if fenced else raw
+                return "".join(chunks)
 
             yield request
         return

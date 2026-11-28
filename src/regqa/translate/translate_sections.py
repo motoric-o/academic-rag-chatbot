@@ -1,12 +1,18 @@
 """Translate one section at a time with a glossary and integrity checks."""
 
 import json
+import re
 from collections.abc import Callable, Iterator
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from regqa.ingest.structure import Corpus, Section
 from regqa.translate.checks import translation_issues
+
+JSON_FENCE = re.compile(
+    r"^[ \t]*```(?:json)?[ \t]*\r?\n(.*?)^[ \t]*```[ \t]*\r?$",
+    re.IGNORECASE | re.MULTILINE | re.DOTALL,
+)
 
 
 class TranslationSettings(BaseModel):
@@ -109,6 +115,9 @@ def translate_part(
     request = prompt
     for attempt in range(settings.repair_attempts + 1):
         raw = generate(request)
+        fenced = JSON_FENCE.findall(raw)
+        if len(fenced) == 1:
+            raw = fenced[0].strip()
         try:
             result = Translation.model_validate_json(raw)
         except ValidationError:
