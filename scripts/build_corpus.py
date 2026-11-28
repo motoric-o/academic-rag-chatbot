@@ -18,7 +18,7 @@ from regqa.ingest.parse_pdf import parse_pdf
 from regqa.ingest.structure import Corpus
 from regqa.translate.checks import load_glossary
 from regqa.translate.review_log import PRIORITY
-from regqa.translate.translate_sections import TranslationSettings, translate_sections
+from regqa.translate.translate_sections import Translation, TranslationSettings, translate_sections
 
 
 @contextmanager
@@ -49,7 +49,14 @@ def translation_client(
                         messages=[{"role": "user", "content": prompt}],
                         temperature=settings.temperature,
                         max_tokens=settings.max_output_tokens,
-                        response_format={"type": "json_object"},
+                        response_format={
+                            "type": "json_schema",
+                            "json_schema": {
+                                "name": "translation",
+                                "strict": True,
+                                "schema": Translation.model_json_schema(),
+                            },
+                        },
                         stream=True,
                     ) as stream:
                         for event in stream:
