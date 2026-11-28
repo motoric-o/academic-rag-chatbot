@@ -117,6 +117,12 @@ def test_glossary_prefers_full_phrases_and_still_checks_standalone_terms() -> No
     limits = {"min_ratio": 0.6, "max_ratio": 1.8}
     assert not translation_issues("Mata Kuliah Wajib", "Required Course", glossary, **limits)
     assert not translation_issues("Mata Kuliah", "Courses", glossary, **limits)
+    assert not translation_issues(
+        "Mata Kuliah Reguler/ Pilihan",
+        "Regular / Elective Courses",
+        {**glossary, "Mata Kuliah Pilihan": "Elective Courses"},
+        **limits,
+    )
     assert translation_issues(
         "Mata Kuliah Wajib. Mahasiswa wajib lulus.",
         "Required Courses. Students should pass.",
