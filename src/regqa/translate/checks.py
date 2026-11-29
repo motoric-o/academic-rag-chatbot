@@ -111,14 +111,14 @@ def translation_issues(
     if not min_ratio <= ratio <= max_ratio:
         issues.append(f"length ratio {ratio:.2f} is outside [{min_ratio:g}, {max_ratio:g}]")
     source_forms = {normalized(term): term for term in glossary}
+    required = glossary_matches(original, source_forms)
     english_forms = {}
-    for equivalent in glossary.values():
-        canonical = normalized(equivalent)
+    for term in sorted(required):
+        canonical = normalized(glossary[term])
         english_forms[canonical] = canonical
         prefix, space, noun = canonical.rpartition(" ")
         if noun in NOUN_FORMS:
             english_forms[prefix + space + NOUN_FORMS[noun]] = canonical
-    required = glossary_matches(original, source_forms)
     used = glossary_matches(english, english_forms)
     for term, equivalent in glossary.items():
         if term in required and normalized(equivalent) not in used:
