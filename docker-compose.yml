@@ -19,6 +19,7 @@ services:
       - ./src:/app/src
       - ./configs:/app/configs
       - ./data:/app/data
+      - ./.tmp:/app/.tmp
       - ./runs:/app/runs
       - ./scripts:/app/scripts
       - ./tests:/app/tests
