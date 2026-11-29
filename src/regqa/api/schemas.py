@@ -125,3 +125,99 @@ class SectionDetailResponse(BaseModel):
     article: str
     title: str = ""
     text: str
+
+
+class ReviewLogEntry(BaseModel):
+    """A single row from data/review_log.csv."""
+
+    section_id: str
+    reviewer: str
+    review_date: str
+    status: str
+    error_type: str
+    source_excerpt: str = ""
+    draft_en_excerpt: str = ""
+    corrected_en_excerpt: str = ""
+    notes: str = ""
+
+
+class CorpusReviewSection(BaseModel):
+    """Combined ID source, EN draft, EN reviewed, and review status for one section."""
+
+    section_id: str
+    page_start: int
+    page_end: int
+    is_priority: bool
+    id_title: str
+    id_text: str
+    draft_title: str
+    draft_text: str
+    reviewed_title: str
+    reviewed_text: str
+    has_changes: bool
+    review: ReviewLogEntry | None = None
+
+
+class CorpusReviewResponse(BaseModel):
+    """Payload for GET /api/review/sections."""
+
+    available: bool
+    message: str | None = None
+    total_sections: int = 0
+    reviewed_count: int = 0
+    priority_total: int = 0
+    priority_reviewed: int = 0
+    error_rate: float | None = None
+    sections: list[CorpusReviewSection] = Field(default_factory=list)
+
+
+class SaveReviewRequest(BaseModel):
+    """Payload for POST /api/review/save."""
+
+    section_id: str = Field(..., min_length=1)
+    reviewer: str = Field("A", min_length=1)
+    status: str = Field(..., pattern="^(approved|corrected|flagged)$")
+    error_type: str = Field("none", min_length=1)
+    source_excerpt: str = ""
+    draft_en_excerpt: str = ""
+    corrected_en_excerpt: str = ""
+    reviewed_title: str
+    reviewed_text: str
+    notes: str = ""
+
+
+class EvalGoldSpan(BaseModel):
+    """A gold section/paragraph reference in eval_set.jsonl."""
+
+    section_id: str
+    paragraph: str | None = None
+
+
+class EvalQuestionItem(BaseModel):
+    """A single question row from data/eval/eval_set.jsonl."""
+
+    id: str
+    question: str
+    type: str
+    answerable: bool
+    gold_answer: str
+    key_facts: list[list[str]] = Field(default_factory=list)
+    gold_spans: list[EvalGoldSpan] = Field(default_factory=list)
+    split: str
+    annotator: str
+    notes: str = ""
+
+
+class EvalQuestionsResponse(BaseModel):
+    """Payload for GET /api/eval/questions."""
+
+    available: bool
+    message: str | None = None
+    total: int = 0
+    dev_count: int = 0
+    test_count: int = 0
+    dev_target: int = 40
+    test_target: int = 110
+    by_type: dict[str, int] = Field(default_factory=dict)
+    by_annotator: dict[str, int] = Field(default_factory=dict)
+    questions: list[EvalQuestionItem] = Field(default_factory=list)
