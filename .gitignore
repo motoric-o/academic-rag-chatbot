@@ -38,6 +38,7 @@ hf_cache/
 
 # Temporary local outputs & drafts
 .tmp/
+data/cache/rate_limit_*.json
 
 # OS / IDE
 .DS_Store
