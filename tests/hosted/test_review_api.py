@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from regqa.api.routes import get_review_sections, save_section_review
+from regqa.api.routes import get_eval_questions, get_review_sections, save_section_review
 from regqa.api.schemas import SaveReviewRequest
 
 
@@ -99,3 +99,33 @@ def test_review_sections_and_save_roundtrip(
     assert saved.review.status == "corrected"
     assert (tmp_dir / "corpus.en.reviewed.json").is_file()
     assert (data_dir / "review_log.csv").is_file()
+
+
+def test_get_eval_questions(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    eval_dir = tmp_path / "data" / "eval"
+    eval_dir.mkdir(parents=True)
+    (eval_dir / "eval_set.jsonl").write_text(
+        json.dumps(
+            {
+                "id": "dev_c_01",
+                "question": "Minimum SKS?",
+                "type": "numeric",
+                "answerable": True,
+                "gold_answer": "60 SKS.",
+                "key_facts": [["60 SKS"]],
+                "gold_spans": [{"section_id": "8.1"}],
+                "split": "dev",
+                "annotator": "C",
+                "notes": "",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("REGQA_REVIEW_BASE_DIR", str(tmp_path))
+    res = get_eval_questions()
+    assert res.available is True
+    assert res.total == 1
+    assert res.dev_count == 1
+    assert res.by_type == {"numeric": 1}
+    assert res.by_annotator == {"C": 1}

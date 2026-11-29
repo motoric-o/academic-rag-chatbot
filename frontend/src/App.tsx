@@ -12,10 +12,11 @@
 import { useState } from "react";
 import { ChatPage } from "./features/chat";
 import { ComparePlaceholder } from "./features/compare";
+import { QuestionsPage } from "./features/questions";
 import { ReviewPage } from "./features/review";
 import { TelemetryPlaceholder } from "./features/telemetry";
 
-type Page = "chat" | "compare" | "review";
+type Page = "chat" | "compare" | "review" | "questions";
 
 export function App() {
   const [page, setPage] = useState<Page>("chat");
@@ -54,6 +55,11 @@ export function App() {
               active={page === "review"}
               onClick={() => setPage("review")}
             />
+            <NavButton
+              label="📋 Questions"
+              active={page === "questions"}
+              onClick={() => setPage("questions")}
+            />
           </nav>
         </div>
       </header>
@@ -72,6 +78,7 @@ export function App() {
           </div>
         )}
         {page === "review" && <ReviewPage />}
+        {page === "questions" && <QuestionsPage />}
       </main>
 
       {/* ============================================================ */}
