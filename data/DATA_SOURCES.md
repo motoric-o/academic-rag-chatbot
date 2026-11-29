@@ -30,6 +30,15 @@ When the hosted translator is approved, use the team's confirmed Gemini model ID
 
     uv run --extra gemini python scripts/build_corpus.py path/to/handbook.pdf --model TEAM_MODEL_ID --output .tmp/corpus.en.draft.json --prompt-log .tmp/translation-prompts.jsonl
 
+For an OpenAI-compatible translator such as a local 9Router instance, set
+`TRANSLATION_API_KEY` for that endpoint. On loopback, `NINE_ROUTER_API_KEY`
+also works. Pass the catalog model ID and the existing checkpoint.
+
+    uv run python scripts/build_corpus.py --model ag/gemini-3.8-flash-high --openai-base-url http://127.0.0.1:20128/v1 --output .tmp/corpus.en.draft.json --prompt-log .tmp/translation-prompts-resume.jsonl --checkpoint .tmp/translation-checkpoint.jsonl
+
+Use a fresh prompt log filename for each resume. The checkpoint matches exact
+prompt hashes and appends each new response after it passes translation checks.
+
 The English output is for bilingual review. The prompt log contains the original
 section text. Pick new filenames for reruns. After source and license checks,
 review at least 10 to 15 percent of the sections including every section used by

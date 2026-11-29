@@ -4,3 +4,5 @@ timeout_ms: 180000
 max_input_chars: 4000
 min_length_ratio: 0.50
 max_length_ratio: 1.80
+repair_attempts: 2
+max_output_tokens: 8192
