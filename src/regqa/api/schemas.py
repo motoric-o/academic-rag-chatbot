@@ -184,3 +184,40 @@ class SaveReviewRequest(BaseModel):
     reviewed_title: str
     reviewed_text: str
     notes: str = ""
+
+
+class EvalGoldSpan(BaseModel):
+    """A gold section/paragraph reference in eval_set.jsonl."""
+
+    section_id: str
+    paragraph: str | None = None
+
+
+class EvalQuestionItem(BaseModel):
+    """A single question row from data/eval/eval_set.jsonl."""
+
+    id: str
+    question: str
+    type: str
+    answerable: bool
+    gold_answer: str
+    key_facts: list[list[str]] = Field(default_factory=list)
+    gold_spans: list[EvalGoldSpan] = Field(default_factory=list)
+    split: str
+    annotator: str
+    notes: str = ""
+
+
+class EvalQuestionsResponse(BaseModel):
+    """Payload for GET /api/eval/questions."""
+
+    available: bool
+    message: str | None = None
+    total: int = 0
+    dev_count: int = 0
+    test_count: int = 0
+    dev_target: int = 40
+    test_target: int = 110
+    by_type: dict[str, int] = Field(default_factory=dict)
+    by_annotator: dict[str, int] = Field(default_factory=dict)
+    questions: list[EvalQuestionItem] = Field(default_factory=list)

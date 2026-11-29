@@ -22,6 +22,7 @@ from regqa.api.schemas import (
     CompareResponse,
     CorpusReviewResponse,
     CorpusReviewSection,
+    EvalQuestionsResponse,
     HealthResponse,
     ModelInfo,
     ModelsListResponse,
@@ -448,4 +449,47 @@ def save_section_review(request: SaveReviewRequest) -> CorpusReviewSection:
         reviewed_text=request.reviewed_text,
         has_changes=(d_title != request.reviewed_title or d_text != request.reviewed_text),
         review=ReviewLogEntry(**new_row),
+    )
+
+
+@router.get("/eval/questions", response_model=EvalQuestionsResponse)
+def get_eval_questions() -> EvalQuestionsResponse:
+    """Return questions and progress counts from data/eval/eval_set.jsonl."""
+    base = Path(os.getenv("REGQA_REVIEW_BASE_DIR", "."))
+    eval_path = base / "data" / "eval" / "eval_set.jsonl"
+    if not eval_path.is_file():
+        return EvalQuestionsResponse(
+            available=False,
+            message="data/eval/eval_set.jsonl not found.",
+        )
+
+    questions = []
+    by_type: dict[str, int] = {}
+    by_annotator: dict[str, int] = {}
+    dev_count = 0
+    test_count = 0
+
+    for line in eval_path.read_text(encoding="utf-8-sig").splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        row = json.loads(stripped)
+        questions.append(row)
+        q_type = str(row.get("type", "unknown"))
+        by_type[q_type] = by_type.get(q_type, 0) + 1
+        annotator = str(row.get("annotator", "unknown"))
+        by_annotator[annotator] = by_annotator.get(annotator, 0) + 1
+        if row.get("split") == "dev":
+            dev_count += 1
+        elif row.get("split") == "test":
+            test_count += 1
+
+    return EvalQuestionsResponse(
+        available=True,
+        total=len(questions),
+        dev_count=dev_count,
+        test_count=test_count,
+        by_type=by_type,
+        by_annotator=by_annotator,
+        questions=questions,
     )
