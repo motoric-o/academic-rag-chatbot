@@ -27,7 +27,6 @@ class RetrievalEngine:
             settings.embedding_model,
             revision=settings.embedding_revision,
             device="cpu",
-            model_kwargs={"use_safetensors": True},
         )
         budget_tokenizer = AutoTokenizer.from_pretrained(
             settings.budget_tokenizer, revision=settings.budget_tokenizer_revision

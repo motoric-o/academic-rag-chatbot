@@ -1,0 +1,69 @@
+{
+  "dataset": "dev",
+  "date": "2026-11-30T14:20:46.410768+00:00",
+  "git_commit": "26f341803084486bff2ada05382330bee3e8fec2",
+  "embedding_model": "BAAI/bge-m3",
+  "embedding_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "faiss_index": "IndexFlatIP",
+  "normalize_embeddings": true,
+  "prompt_token_budget": 2500,
+  "settings_sha256": "ff133838b9cd85b60f41c5ce071a90ee12e18f5f8ce83778ead2bbb6c10783ce",
+  "inputs": {
+    "corpus_sha256": "df8a66b55fb0e52ffd8c73ff13bee294173f0234a84a544bce0e5aefd9b23c47",
+    "dev_sha256": "959fa9a434b2bf9b9da05f90a8fab212c6d5d7226ab1e8078b30e81a05327d50",
+    "prompt_sha256": "d30ab38aba4780f382d3c2925f90561e144ee6531b925674fc5098c2245faed4"
+  },
+  "library_versions": {
+    "faiss-cpu": "1.16.0",
+    "rank-bm25": "0.2.2",
+    "sentence-transformers": "6.3.0",
+    "torch": "2.15.0",
+    "transformers": "5.23.0",
+    "tokenizers": "0.23.3",
+    "numpy": "1.26.4"
+  },
+  "dev_questions": 40,
+  "chosen_max_chunk_tokens": 384,
+  "candidates": {
+    "128": {
+      "eligible": false,
+      "reason": "[Chapter 4 > Article 4.2.1] Course Arrangement Per Semester: a sentence exceeds the 128-token limit"
+    },
+    "256": {
+      "eligible": false,
+      "reason": "[Chapter 4 > Article 4.2.2] Elective Courses: a sentence exceeds the 256-token limit"
+    },
+    "384": {
+      "questions": 40,
+      "answerable": 32,
+      "recall@1": 0.8125,
+      "recall@3": 0.953125,
+      "recall@4": 0.96875,
+      "recall@5": 0.96875,
+      "mrr@10": 0.9211309523809523,
+      "mean_top4_context_tokens": 994.175,
+      "p95_prompt_tokens": 1357.8499999999997,
+      "eligible": true,
+      "paired_recall4_gap_ci95": [
+        0.0,
+        0.09375
+      ]
+    },
+    "512": {
+      "questions": 40,
+      "answerable": 32,
+      "recall@1": 0.75,
+      "recall@3": 0.9375,
+      "recall@4": 1.0,
+      "recall@5": 1.0,
+      "mrr@10": 0.890625,
+      "mean_top4_context_tokens": 1214.425,
+      "p95_prompt_tokens": 1788.05,
+      "eligible": true,
+      "paired_recall4_gap_ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  }
+}
