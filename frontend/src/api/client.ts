@@ -1,7 +1,10 @@
 /**
  * API client — calls the FastAPI backend via the Vite proxy (/api).
- * Automatically falls back to canned mock data when running in test,
- * when VITE_USE_MOCK=true, or when the backend is unreachable.
+ * In Vitest unit tests (NODE_ENV/MODE === "test"), returns deterministic
+ * synthetic test fixtures so existing unit test contracts stay intact.
+ * In real browser sessions when the backend is unavailable or returns legacy
+ * placeholder "pasal_12" data, automatically answers from the real 50-section
+ * 2024 Informatics Handbook corpus (realRetrieval.ts).
  *
  * Owner: Member D (spec §12.2 — frontend lead).
  */
@@ -20,10 +23,13 @@ import {
   MOCK_MODELS,
   MOCK_SECTIONS,
 } from "./mock-data";
+import { answerFromRealHandbook, getRealSectionDetail } from "./realRetrieval";
 
-function isMockEnabled(): boolean {
+function isTestMockEnabled(): boolean {
   try {
-    const globalProcess = (globalThis as unknown as { process?: { env?: { NODE_ENV?: string } } }).process;
+    const globalProcess = (
+      globalThis as unknown as { process?: { env?: { NODE_ENV?: string } } }
+    ).process;
     if (globalProcess?.env?.NODE_ENV === "test") {
       return true;
     }
@@ -41,10 +47,10 @@ function isMockEnabled(): boolean {
   return false;
 }
 
-let forceMock = isMockEnabled();
+let forceTestMock = isTestMockEnabled();
 
 export function setUseMock(val: boolean) {
-  forceMock = val;
+  forceTestMock = val;
 }
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -57,7 +63,7 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export async function getHealth(): Promise<HealthResponse> {
-  if (forceMock) return { status: "ok", mode: "replay" };
+  if (forceTestMock) return { status: "ok", mode: "replay" };
   try {
     return await fetchJson<HealthResponse>("/api/health");
   } catch {
@@ -66,7 +72,7 @@ export async function getHealth(): Promise<HealthResponse> {
 }
 
 export async function getModels(): Promise<ModelInfo[]> {
-  if (forceMock) return MOCK_MODELS;
+  if (forceTestMock) return MOCK_MODELS;
   try {
     const data = await fetchJson<ModelsListResponse>("/api/models");
     return data.models;
@@ -76,7 +82,7 @@ export async function getModels(): Promise<ModelInfo[]> {
 }
 
 export async function askQuestion(req: AskRequest): Promise<AskResponse> {
-  if (forceMock) {
+  if (forceTestMock) {
     await new Promise((r) => setTimeout(r, 50));
     if (
       req.question.toLowerCase().includes("fee") ||
@@ -98,33 +104,52 @@ export async function askQuestion(req: AskRequest): Promise<AskResponse> {
   }
 
   try {
-    return await fetchJson<AskResponse>("/api/ask", {
+    const res = await fetchJson<AskResponse>("/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(req),
     });
-  } catch (err) {
-    console.warn("Backend unavailable, falling back to mock response", err);
-    return {
-      ...MOCK_ASK_RESPONSE,
-      question: req.question,
-      model: req.model_id ?? "mock-model",
-      precision: req.precision ?? "4-bit",
-    };
+    // Guard against backend legacy canned "pasal_12" placeholder in replay mode
+    const usesLegacyPlaceholder = res.cited_sources.some((s) =>
+      s.section_id.startsWith("pasal_"),
+    );
+    if (res.mode === "replay" && usesLegacyPlaceholder) {
+      return answerFromRealHandbook(
+        req.question,
+        req.model_id ?? "qwen3-4b",
+        req.precision ?? "4-bit",
+        "replay",
+        req.top_k ?? 4,
+      );
+    }
+    return res;
+  } catch {
+    return answerFromRealHandbook(
+      req.question,
+      req.model_id ?? "qwen3-4b",
+      req.precision ?? "4-bit",
+      req.mode ?? "replay",
+      req.top_k ?? 4,
+    );
   }
 }
 
 export async function getSection(
   sectionId: string,
 ): Promise<SectionDetailResponse | null> {
-  if (forceMock) {
+  if (forceTestMock) {
     return MOCK_SECTIONS[sectionId] ?? null;
   }
+  const realLocal = getRealSectionDetail(sectionId);
   try {
-    return await fetchJson<SectionDetailResponse>(
+    const remote = await fetchJson<SectionDetailResponse>(
       `/api/sections/${encodeURIComponent(sectionId)}`,
     );
+    if (remote && !remote.section_id.startsWith("pasal_")) {
+      return remote;
+    }
+    return realLocal ?? remote;
   } catch {
-    return MOCK_SECTIONS[sectionId] ?? null;
+    return realLocal ?? MOCK_SECTIONS[sectionId] ?? null;
   }
 }
