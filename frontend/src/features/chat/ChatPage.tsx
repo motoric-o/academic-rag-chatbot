@@ -12,6 +12,9 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import type { AskResponse, ModelInfo } from "../../api/types";
 import { askQuestion, getModels } from "../../api/client";
 import { SourcesPanel } from "../sources/SourcesPanel";
+import { HumanSearchInspector } from "./HumanSearchInspector";
+import { MEMBER_D_SCENARIOS } from "../../data/memberDScenarios";
+
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -49,6 +52,9 @@ export function ChatPage() {
   // Sources panel
   const [openSectionId, setOpenSectionId] = useState<string | null>(null);
   const [highlightText, setHighlightText] = useState<string | undefined>();
+
+  // 21st.dev Human Evidence Inspector panel
+  const [isInspectorOpen, setIsInspectorOpen] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -216,6 +222,22 @@ export function ChatPage() {
           >
             {mode}
           </span>
+
+          {/* 21st.dev inspired Human Evidence Search toggle button */}
+          <button
+            type="button"
+            onClick={() => setIsInspectorOpen((prev) => !prev)}
+            className={`ml-auto flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium border transition-all ${
+              isInspectorOpen
+                ? "bg-blue-50 border-blue-300 text-blue-700 shadow-xs"
+                : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"
+            }`}
+            title="Buka panel pencarian bukti dokumen (21st.dev UI)"
+          >
+            <span>🔍</span>
+            <span className="hidden sm:inline font-semibold">Cari Bukti Dokumen</span>
+            <span className="rounded-full bg-blue-100 px-1.5 py-0.2 text-[10px] text-blue-700 font-bold">21st</span>
+          </button>
         </div>
 
         {/* -- Messages area -- */}
@@ -246,8 +268,36 @@ export function ChatPage() {
         {/* -- Input bar -- */}
         <form
           onSubmit={handleSubmit}
-          className="border-t border-slate-200 bg-white px-4 py-3"
+          className="border-t border-slate-200 bg-white px-4 py-3 space-y-2"
         >
+          {/* Quick Scenario Pills (Member D 10 Real Scenarios) */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+            <span className="shrink-0 text-[11px] font-semibold text-slate-400">
+              Skenario Real:
+            </span>
+            {MEMBER_D_SCENARIOS.slice(0, 5).map((sc) => (
+              <button
+                key={sc.id}
+                type="button"
+                onClick={() => {
+                  setInput(sc.questionId);
+                  setIsInspectorOpen(true);
+                }}
+                className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-600 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 transition-colors"
+                title={`${sc.title} (${sc.type})`}
+              >
+                <span className="font-semibold text-blue-600">{sc.scenarioCode}</span>: {sc.title.slice(0, 18)}…
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setIsInspectorOpen(true)}
+              className="shrink-0 rounded-full border border-dashed border-blue-300 bg-blue-50/60 px-2 py-0.5 text-[11px] font-medium text-blue-700 hover:bg-blue-100 transition-colors"
+            >
+              + 10 Skenario & Bukti
+            </button>
+          </div>
+
           <div className="flex gap-2">
             <input
               type="text"
@@ -274,6 +324,21 @@ export function ChatPage() {
           sectionId={openSectionId}
           highlightText={highlightText}
           onClose={() => setOpenSectionId(null)}
+        />
+      )}
+
+      {/* — 21st.dev inspired Human Evidence Search Inspector — */}
+      {isInspectorOpen && (
+        <HumanSearchInspector
+          isOpen={isInspectorOpen}
+          onClose={() => setIsInspectorOpen(false)}
+          onSelectQuestion={(q) => {
+            setInput(q);
+          }}
+          onOpenSection={(secId, txt) => {
+            setOpenSectionId(secId);
+            setHighlightText(txt);
+          }}
         />
       )}
     </div>
