@@ -1,38 +1,61 @@
 /**
- * EvaluationDashboardPage — Finnova-inspired Landing Page & Accuracy Statistics Dashboard.
+ * EvaluationDashboardPage — human accuracy evaluation (frosted bento dashboard).
  *
- * Designed after the uploaded layout:
- * - Top floating island pill navigation
- * - 4 statistics & accuracy cards (Faithfulness rate, Human score distribution, Latency/Tokens, Guardrail / Anti-Hallucination)
- * - Filter & search controls
- * - Deep dark split-view container (Question list on left, Interactive Questionnaire + Evidence Inspector on right)
+ * - Bento statistics, all computed from MEMBER_D_SCENARIOS + ratings state
+ *   (no placeholder deltas or sample KPIs).
+ * - Scenario list → detail inspector with document segmentation
+ *   (§Bab · Paragraf P# · Kalimat S# · halaman), ID/EN question, gold answer.
+ * - Multi-granularity evidence search (Paragraf · Kata Kunci · Kalimat).
+ * - chatcn Questionnaire for human scoring + structured CSV export.
+ *
+ * Switching scenarios swaps content in place (no remount fade → no blink).
  *
  * Owner: Member D.
  */
 
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
-  MEMBER_D_SCENARIOS,
-  type MemberDScenario,
-} from "../../data/memberDScenarios";
+  BookMarked,
+  Check,
+  ClipboardCheck,
+  Copy,
+  Download,
+  FileText,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  TextQuote,
+  UserRound,
+  WholeWord,
+} from "lucide-react";
+import { MEMBER_D_SCENARIOS, type MemberDScenario } from "../../data/memberDScenarios";
 import {
   Questionnaire,
   type QuestionnaireAnswers,
   type QuestionnaireQuestion,
 } from "../../components/ui/questionnaire";
+import {
+  searchHandbookEvidence,
+  getWordFrequencySummary,
+  type SearchGranularity,
+} from "../../api/documentIndex";
+import { Segmented } from "@/components/ui/segmented";
+import { useCountUp } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
-// Evaluator avatars from trusted Unsplash CDN (clean portraits)
-const AVATARS = [
-  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80",
-  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80",
-  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80",
-  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&h=120&q=80",
-  "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=120&h=120&q=80",
-];
+type Filter = "all" | "accurate" | "unanswerable";
+
+const SCORE_LABEL: Record<number, { text: string; tone: string }> = {
+  2: { text: "100% Sesuai Regulasi", tone: "text-emerald-600" },
+  1: { text: "50% Sebagian Benar", tone: "text-amber-600" },
+  0: { text: "0% Halusinasi", tone: "text-rose-600" },
+};
+
+const csvCell = (s: string) => `"${s.replace(/"/g, '""')}"`;
 
 export function EvaluationDashboardPage() {
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>("dev_d_01");
-  const [activeFilter, setActiveFilter] = useState<"all" | "accurate" | "unanswerable">("all");
+  const [activeFilter, setActiveFilter] = useState<Filter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [ratings, setRatings] = useState<Record<string, number>>({
     dev_d_01: 2,
@@ -48,87 +71,109 @@ export function EvaluationDashboardPage() {
   });
   const [questionnaireSubmitted, setQuestionnaireSubmitted] = useState<Record<string, boolean>>({});
   const [questionnaireAnswers, setQuestionnaireAnswers] = useState<Record<string, QuestionnaireAnswers>>({});
+  const [copied, setCopied] = useState(false);
+
+  // Evidence search (Paragraf · Kata Kunci · Kalimat)
+  const [granularity, setGranularity] = useState<SearchGranularity>("paragraph");
+  const [evidenceQuery, setEvidenceQuery] = useState("akreditasi unggul");
 
   const selectedScenario: MemberDScenario = useMemo(
     () => MEMBER_D_SCENARIOS.find((s) => s.id === selectedScenarioId) ?? MEMBER_D_SCENARIOS[0],
     [selectedScenarioId],
   );
+  const ev = selectedScenario.evidence[0];
 
-  // Filtered scenarios
   const filteredScenarios = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return MEMBER_D_SCENARIOS.filter((s) => {
       if (activeFilter === "accurate" && !s.answerable) return false;
       if (activeFilter === "unanswerable" && s.answerable) return false;
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        return (
-          s.title.toLowerCase().includes(q) ||
-          s.scenarioCode.toLowerCase().includes(q) ||
-          s.questionId.toLowerCase().includes(q) ||
-          s.question.toLowerCase().includes(q)
-        );
-      }
-      return true;
+      if (!q) return true;
+      return [s.title, s.scenarioCode, s.questionId, s.question].some((x) => x.toLowerCase().includes(q));
     });
   }, [activeFilter, searchQuery]);
 
-  // Statistics calculations
-  const totalScenarios = MEMBER_D_SCENARIOS.length;
-  const answeredScores = Object.values(ratings);
-  const avgScore = (
-    answeredScores.reduce((acc, v) => acc + v, 0) / (answeredScores.length || 1)
-  ).toFixed(2);
-  const faithfulnessPct = Math.round((Number(avgScore) / 2) * 100);
+  const evidenceHits = useMemo(() => {
+    const q = evidenceQuery.trim();
+    return q ? searchHandbookEvidence(q, granularity, 4) : [];
+  }, [evidenceQuery, granularity]);
 
-  // Build interactive questionnaire questions for current scenario
-  const questionnaireQuestions: QuestionnaireQuestion[] = useMemo(() => {
-    return [
+  const wordFrequencies = useMemo(
+    () => (granularity === "word" && evidenceQuery.trim() ? getWordFrequencySummary(evidenceQuery) : []),
+    [evidenceQuery, granularity],
+  );
+
+  /* ---- statistics (all derived) ---- */
+  const total = MEMBER_D_SCENARIOS.length;
+  const scores = MEMBER_D_SCENARIOS.map((s) => ratings[s.id] ?? 2);
+  const avgScore = scores.reduce((a, v) => a + v, 0) / (scores.length || 1);
+  const faithfulnessPct = Math.round((avgScore / 2) * 100);
+  const dist = [2, 1, 0].map((v) => ({ v, n: scores.filter((x) => x === v).length }));
+  const answerable = MEMBER_D_SCENARIOS.filter((s) => s.answerable);
+  const guardrail = MEMBER_D_SCENARIOS.filter((s) => !s.answerable);
+  const guardrailPassed = guardrail.filter((s) => (ratings[s.id] ?? 2) === 2).length;
+  const validated = MEMBER_D_SCENARIOS.filter((s) => questionnaireSubmitted[s.id]).length;
+  const typeMix = Object.entries(
+    MEMBER_D_SCENARIOS.reduce<Record<string, number>>((acc, s) => ({ ...acc, [s.type]: (acc[s.type] ?? 0) + 1 }), {}),
+  );
+
+  const animatedPct = useCountUp(faithfulnessPct);
+  const animatedAvg = useCountUp(avgScore);
+
+  const questionnaireQuestions: QuestionnaireQuestion[] = useMemo(
+    () => [
       {
         id: "accuracy_score",
         type: "single",
-        title: `Seberapa akurat jawaban AI untuk [${selectedScenario.scenarioCode}]?`,
-        description: `Bandingkan dengan buku panduan resmi: "${selectedScenario.title}"`,
+        title: `Beri Skor Akurasi untuk [${selectedScenario.scenarioCode}]`,
+        description: `Bandingkan jawaban AI dengan Ground Truth Resmi (§Bab · P# · S#): "${selectedScenario.title}"`,
         options: [
           {
             id: "2",
-            label: "2 — Benar & Lengkap (Akurat)",
-            description: "Semua fakta, angka, dan sitasi dokumen (§bab · P# · S#) tepat sesuai buku panduan.",
+            label: "2 — Benar & Lengkap (Akurat 100%)",
+            description: "Semua fakta numerik, nomor SK, dan batas regulasi tepat sesuai buku panduan.",
           },
           {
             id: "1",
-            label: "1 — Sebagian Benar",
-            description: "Informasi pokok benar tapi ada rincian atau nomor SK yang terlewat.",
+            label: "1 — Sebagian Benar (50%)",
+            description: "Informasi pokok benar tapi ada syarat atau nomor SK yang terlewat.",
           },
           {
             id: "0",
-            label: "0 — Salah / Halusinasi",
-            description: "Informasi keliru, mengarang data, atau gagal menolak pada pertanyaan unanswerable.",
+            label: "0 — Salah / Halusinasi (0%)",
+            description: "Informasi keliru, mengarang angka, atau gagal menolak pada soal unanswerable.",
           },
         ],
         required: true,
       },
       {
-        id: "check_factors",
+        id: "compliance_checklist",
         type: "multi",
-        title: "Faktor Verifikasi Regulasi",
-        description: "Pilih aspek regulasi yang telah divalidasi pada jawaban ini:",
+        title: "Checklist Validasi Pemisahan Dokumen",
+        description: "Tandai elemen segmentasi dokumen yang telah diverifikasi:",
         allowOther: true,
-        placeholder: "Catatan faktor lain…",
+        placeholder: "Catatan faktor pemisahan lain…",
         options: [
-          { id: "citation_valid", label: "Sitasi Bab & Pasal Sesuai (§1 - §10)" },
-          { id: "numeric_exact", label: "Angka SKS / Waktu / Nilai Tepat" },
-          { id: "guardrail_respected", label: "Menolak Halusinasi (Untuk Soal Unanswerable)" },
-          { id: "bilingual_aligned", label: "Makna Pertanyaan ID & EN Selaras" },
+          { id: "par_verified", label: "Nomor Paragraf (P#) Teridentifikasi dengan Benar" },
+          { id: "sent_verified", label: "Indeks Kalimat (S#) Mengandung Fakta Kunci (Key Facts)" },
+          { id: "page_matched", label: "Halaman PDF Sesuai dengan Dokumen Sumber Asli" },
+          { id: "guardrail_ok", label: "Jawaban Memenuhi Guardrail Anti-Halusinasi" },
         ],
       },
       {
-        id: "evaluator_notes",
+        id: "evaluator_feedback",
         type: "text",
-        title: "Catatan Reviewer / Human Evaluator",
-        placeholder: "Tambahkan catatan hasil verifikasi manual terhadap buku panduan…",
+        title: "Catatan Evaluator / Human Reviewer",
+        placeholder: "Tuliskan catatan verifikasi spesifik terhadap paragraf/kalimat buku panduan…",
       },
-    ];
-  }, [selectedScenario]);
+    ],
+    [selectedScenario],
+  );
+
+  function selectScenario(sc: MemberDScenario) {
+    setSelectedScenarioId(sc.id);
+    if (sc.suggestedKeywords.length > 0) setEvidenceQuery(sc.suggestedKeywords[0]);
+  }
 
   const handleQuestionnaireSubmit = (answers: QuestionnaireAnswers) => {
     setQuestionnaireAnswers((prev) => ({ ...prev, [selectedScenario.id]: answers }));
@@ -140,529 +185,450 @@ export function EvaluationDashboardPage() {
   };
 
   const handleExportCSV = () => {
-    const headers = ["qid", "code", "title", "type", "answerable", "rating", "gold_answer"];
-    const rows = MEMBER_D_SCENARIOS.map((sc) => [
-      sc.id,
-      sc.scenarioCode,
-      `"${sc.title.replace(/"/g, '""')}"`,
-      sc.type,
-      sc.answerable ? "true" : "false",
-      ratings[sc.id] ?? 2,
-      `"${sc.goldAnswer.replace(/"/g, '""')}"`,
-    ]);
+    const headers = [
+      "qid", "code", "title", "persona", "type", "section_id", "paragraph_id", "sentence_id",
+      "page", "question_id", "question_en", "gold_answer", "rating", "faithfulness_pct",
+    ];
+    const rows = MEMBER_D_SCENARIOS.map((sc) => {
+      const e = sc.evidence[0];
+      const r = ratings[sc.id] ?? 2;
+      return [
+        sc.id,
+        sc.scenarioCode,
+        csvCell(sc.title),
+        csvCell(sc.userPersona),
+        sc.type,
+        e ? e.sectionId : "N/A",
+        e ? e.paragraphId : "N/A",
+        e && e.sentenceIds.length > 0 ? e.sentenceIds.join(";") : "N/A",
+        e ? e.page : "N/A",
+        csvCell(sc.questionId),
+        csvCell(sc.question),
+        csvCell(sc.goldAnswer),
+        r,
+        `${Math.round((r / 2) * 100)}%`,
+      ];
+    });
     const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "evaluasi_akurasi_member_d.csv";
+    a.download = "evaluasi_skenario_terstruktur_member_d.csv";
     a.click();
     URL.revokeObjectURL(url);
   };
 
+  const copyReference = () => {
+    void navigator.clipboard?.writeText(selectedScenario.goldAnswer);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  const score = ratings[selectedScenario.id] ?? 2;
+
   return (
-    <div className="min-h-full bg-[#f4f5f8] px-4 py-4 md:px-8 md:py-6 font-sans text-slate-900">
-      <div className="mx-auto max-w-7xl space-y-6">
-        {/* =================================================================== */}
-        {/* 1. TOP FLOATING ISLAND NAVIGATION (Inspired by image top bar)       */}
-        {/* =================================================================== */}
-        <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-5 py-3 shadow-xs border border-slate-200/80">
-          {/* Logo brand */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-blue-600 text-white shadow-sm font-black text-lg">
-              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <div>
-              <span className="text-base font-extrabold tracking-tight text-slate-900 flex items-center gap-1.5">
-                REGQA <span className="text-indigo-600 font-semibold text-xs tracking-normal">EVALUATION</span>
-              </span>
-              <p className="text-[11px] text-slate-400 font-medium">Academic RAG AI · Member D</p>
-            </div>
+    <div className="h-full overflow-y-auto">
+      <div className="mx-auto max-w-7xl space-y-5 px-6 pt-2 pb-10">
+        {/* Header */}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">Evaluasi manusia · {total} skenario</p>
+            <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-slate-900">
+              Evaluasi & Akurasi Jawaban AI
+            </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Pemisahan dokumen per paragraf & kalimat, {total} skenario terstruktur, dan pencarian bukti 3 mode.
+            </p>
           </div>
-
-          {/* Center Pill Nav Bar */}
-          <nav className="flex items-center gap-1 rounded-full bg-slate-900 px-2 py-1.5 text-xs font-semibold text-slate-300 shadow-inner">
-            <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-mono text-slate-300">
-              {totalScenarios}
-            </span>
-            <button
-              type="button"
-              className="flex items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 py-1 text-white shadow-xs"
-            >
-              <span className="text-[10px]">✦</span> Evaluasi RAG
-            </button>
-            <button
-              type="button"
-              className="rounded-full px-3 py-1 hover:text-white transition-colors"
-            >
-              Statistik Akurasi
-            </button>
-            <button
-              type="button"
-              className="rounded-full px-3 py-1 hover:text-white transition-colors hidden sm:block"
-            >
-              Buku Panduan 2024
-            </button>
-          </nav>
-
-          {/* Right Action Icons & Avatar */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 text-slate-500">
-              <button
-                type="button"
-                className="rounded-lg p-1.5 hover:bg-slate-100 transition-colors"
-                title="Dokumentasi Evaluasi"
-              >
-                📄
-              </button>
-              <button
-                type="button"
-                className="rounded-lg p-1.5 hover:bg-slate-100 transition-colors"
-                title="Sinkronisasi Realtime"
-              >
-                ⚡
-              </button>
-              <button
-                type="button"
-                className="rounded-lg p-1.5 hover:bg-slate-100 transition-colors"
-                title="Notifikasi"
-              >
-                🔔
-              </button>
-            </div>
-            <img
-              src={AVATARS[0]}
-              alt="Evaluator Avatar"
-              className="h-8 w-8 rounded-full border border-indigo-200 object-cover shadow-2xs"
-            />
-          </div>
-        </header>
-
-        {/* =================================================================== */}
-        {/* 2. SUBHEADER / ACTION BAR                                           */}
-        {/* =================================================================== */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 shadow-2xs">
-              ←
-            </div>
-            <div>
-              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                Evaluasi & Akurasi Jawaban AI
-              </h1>
-              <p className="text-xs text-slate-500 font-medium">
-                Pantau, verifikasi, dan ukur ketepatan jawaban chatbot berdasarkan Buku Panduan Teknik Informatika 2024.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleExportCSV}
-              className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-indigo-200 hover:bg-indigo-700 transition-all active:scale-95"
-            >
-              <span>+ Export Evaluasi CSV</span>
-            </button>
-          </div>
+          <button type="button" onClick={handleExportCSV} className="btn-primary h-10 rounded-xl">
+            <Download className="size-4" /> Export Evaluasi CSV
+          </button>
         </div>
 
-        {/* =================================================================== */}
-        {/* 3. METRIC CARDS (4 CARDS LIKE FINNOVA SCREENSHOT)                   */}
-        {/* =================================================================== */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Card 1: Tingkat Akurasi (Faithfulness) */}
-          <div className="relative overflow-hidden rounded-2xl bg-white p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
+        {/* Bento statistics */}
+        <div className="grid auto-rows-[minmax(150px,auto)] grid-cols-12 gap-4">
+          <div className="frost-night relative col-span-4 row-span-2 flex animate-rise flex-col justify-between overflow-hidden rounded-3xl p-6 text-white">
             <div>
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Tingkat Akurasi (Faithfulness)</span>
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-100 text-[10px] text-orange-600">
-                  !
-                </span>
-              </div>
-              <div className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
-                {faithfulnessPct}%
-              </div>
-              <div className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-                <span>↑ 14.5%</span>
-                <span className="text-slate-400 font-normal">dari baseline tanpa RAG</span>
-              </div>
+              <p className="text-xs font-semibold text-sky-200">Ketepatan jawaban (faithfulness)</p>
+              <p className="mt-0.5 text-[11px] text-white/60">Rata-rata skor manusia dibagi skor maksimal</p>
             </div>
-            {/* Visual bottom illustration */}
-            <div className="mt-4 flex items-center justify-between pt-2 border-t border-slate-100">
-              <span className="text-[10px] text-slate-400">Ground Truth Match</span>
-              <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                Tinggi
+            <ArcGauge pct={faithfulnessPct} />
+            <div className="flex items-end justify-between">
+              <div>
+                <p className="text-5xl font-semibold tracking-tight tabular-nums">{Math.round(animatedPct)}%</p>
+                <p className="mt-1 text-xs text-white/70">
+                  Skor rata-rata <span className="font-semibold text-white tabular-nums">{animatedAvg.toFixed(2)}</span> / 2.0
+                </p>
+              </div>
+              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/85 ring-1 ring-white/15">
+                {total} skenario
               </span>
             </div>
           </div>
 
-          {/* Card 2: Distribusi Skor Penilaian Manusia */}
-          <div className="relative overflow-hidden rounded-2xl bg-white p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Rata-Rata Skor Manusia</span>
-                <span className="text-indigo-600 text-xs">📊</span>
-              </div>
-              <div className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
-                {avgScore} <span className="text-sm font-semibold text-slate-400">/ 2.0</span>
-              </div>
-              <div className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-indigo-600">
-                <span>↑ 8.2%</span>
-                <span className="text-slate-400 font-normal">peningkatan presisi</span>
-              </div>
-            </div>
-            {/* Mini Bar Chart Visual */}
-            <div className="mt-4 flex items-end gap-1.5 h-10 pt-1">
-              {[40, 60, 55, 90, 85, 100].map((h, i) => (
-                <div
-                  key={i}
-                  style={{ height: `${h}%` }}
-                  className="flex-1 rounded-t-md bg-indigo-500/80 transition-all hover:bg-indigo-600"
-                  title={`Kategori ${i + 1}`}
-                />
+          <BentoCard className="col-span-4" delay={60} title="Sebaran skor" hint="Berapa soal mendapat skor 2, 1, atau 0">
+            <div className="mt-3 flex items-end gap-3">
+              {dist.map(({ v, n }) => (
+                <div key={v} className="flex flex-1 flex-col items-center gap-1.5">
+                  <span className="text-xs font-semibold text-slate-800 tabular-nums">{n}</span>
+                  <div className="frost-inset relative h-14 w-full overflow-hidden rounded-xl">
+                    <div
+                      className={cn(
+                        "absolute inset-x-0 bottom-0 rounded-xl transition-[height] duration-700 ease-glide",
+                        v === 2
+                          ? "bg-gradient-to-t from-emerald-500 to-emerald-400"
+                          : v === 1
+                            ? "bg-gradient-to-t from-amber-500 to-amber-400"
+                            : "bg-gradient-to-t from-rose-500 to-rose-400",
+                      )}
+                      style={{ height: `${(n / total) * 100}%` }}
+                    />
+                  </div>
+                  <span className="text-[11px] text-slate-500">Skor {v}</span>
+                </div>
               ))}
             </div>
-          </div>
+          </BentoCard>
 
-          {/* Card 3: Rata-Rata Latensi Respon & Token */}
-          <div className="relative overflow-hidden rounded-2xl bg-white p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Rata-Rata Latensi Respon</span>
-                <span className="text-sky-500 text-xs">⏱</span>
-              </div>
-              <div className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
-                1.42 <span className="text-sm font-semibold text-slate-400">detik</span>
-              </div>
-              <div className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-sky-600">
-                <span>↓ 0.3s</span>
-                <span className="text-slate-400 font-normal">lebih cepat (4-bit)</span>
+          <BentoCard
+            className="col-span-4"
+            delay={120}
+            title="Penolakan saat tidak tahu"
+            hint="Soal yang jawabannya tidak ada di panduan harus dijawab NOT_FOUND"
+          >
+            <div className="mt-3 flex items-center gap-4">
+              <span className="grid size-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-600">
+                <ShieldCheck className="size-6" />
+              </span>
+              <div>
+                <p className="text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+                  {guardrailPassed}/{guardrail.length}
+                </p>
+                <p className="text-xs text-slate-500">soal guardrail lolos (skor 2)</p>
               </div>
             </div>
-            {/* Sparkline curve visual */}
-            <div className="mt-4 flex items-center justify-between pt-2">
-              <svg className="w-full h-8 text-indigo-500" viewBox="0 0 100 25" fill="none">
-                <path
-                  d="M0 20 Q 20 5, 40 15 T 80 5 T 100 12"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                />
-                <circle cx="40" cy="15" r="2.5" fill="currentColor" />
-                <circle cx="80" cy="5" r="2.5" fill="currentColor" />
-              </svg>
-            </div>
-          </div>
+          </BentoCard>
 
-          {/* Card 4: Guardrail Halusinasi */}
-          <div className="relative overflow-hidden rounded-2xl bg-white p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Guardrail Halusinasi</span>
-                <span className="rounded bg-emerald-100 p-0.5 text-[10px] text-emerald-700 font-bold">
-                  ✓
+          <BentoCard className="col-span-5" delay={180} title="Cakupan soal" hint="Komposisi skenario berdasarkan jenis">
+            <div className="frost-inset mt-3 flex h-3 overflow-hidden rounded-full">
+              <div className="h-full origin-left animate-reveal-x bg-gradient-to-r from-sky-400 to-blue-500" style={{ width: `${(answerable.length / total) * 100}%` }} />
+              <div className="h-full origin-left animate-reveal-x bg-gradient-to-r from-amber-400 to-amber-500" style={{ width: `${(guardrail.length / total) * 100}%` }} />
+            </div>
+            <div className="mt-2 flex gap-4 text-[11px] text-slate-500">
+              <span className="flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-blue-500" /> Ada di panduan ({answerable.length})
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-amber-500" /> Guardrail ({guardrail.length})
+              </span>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {typeMix.map(([t, n]) => (
+                <span key={t} className="rounded-lg bg-surface/70 px-2 py-0.5 text-[11px] text-slate-600 ring-1 ring-slate-900/5">
+                  {t} <span className="font-mono font-semibold text-slate-900">{n}</span>
                 </span>
-              </div>
-              <div className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
-                100% <span className="text-sm font-semibold text-emerald-600">Lolos</span>
-              </div>
-              <div className="mt-1 text-[11px] text-slate-500">
-                Expects <span className="font-mono font-semibold text-slate-700">NOT_FOUND</span> pada 2 unanswerable
-              </div>
+              ))}
             </div>
-            {/* Tags row */}
-            <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-2">
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-mono text-slate-700">
-                Qwen3-4B
-              </span>
-              <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-medium text-indigo-700">
-                4-bit Quant
-              </span>
+          </BentoCard>
+
+          <BentoCard className="col-span-3" delay={240} title="Sudah divalidasi" hint="Formulir evaluasi yang sudah disimpan">
+            <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+              {validated}
+              <span className="text-base font-medium text-slate-400">/{total}</span>
+            </p>
+            <div className="frost-inset mt-3 h-2 overflow-hidden rounded-full">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-sky-400 to-blue-600 transition-[width] duration-700 ease-glide"
+                style={{ width: `${(validated / total) * 100}%` }}
+              />
             </div>
-          </div>
+          </BentoCard>
         </div>
 
-        {/* =================================================================== */}
-        {/* 4. ACTIVE FILTERS & SEARCH BAR                                      */}
-        {/* =================================================================== */}
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 font-semibold text-white shadow-2xs">
-              Active filters <span className="rounded-full bg-slate-700 px-1.5 text-[10px]">2</span>
-            </span>
-            <select
-              value={activeFilter}
-              onChange={(e) => setActiveFilter(e.target.value as any)}
-              className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 shadow-2xs focus:border-indigo-500 focus:outline-none"
-            >
-              <option value="all">Semua Tipe Soal (10 Soal)</option>
-              <option value="accurate">Hanya yang Ada di Dokumen (8 Soal)</option>
-              <option value="unanswerable">Hanya Unanswerable / Guardrail (2 Soal)</option>
-            </select>
-            <div className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-600 shadow-2xs">
-              Tahun Akademik: 2024/2025
-            </div>
-          </div>
-
-          <div className="relative min-w-[240px]">
+        {/* Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Segmented
+            ariaLabel="Filter skenario"
+            value={activeFilter}
+            onChange={setActiveFilter}
+            options={[
+              { value: "all", label: `Semua Soal (${total})` },
+              { value: "accurate", label: `Ada di Panduan (${answerable.length})` },
+              { value: "unanswerable", label: `Unanswerable (${guardrail.length})` },
+            ]}
+          />
+          <div className="relative w-72">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari soal, topik, atau kata kunci…"
-              className="w-full rounded-xl border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 shadow-2xs focus:border-indigo-500 focus:outline-none"
+              aria-label="Cari skenario"
+              className="field py-2 pl-8 text-xs"
             />
-            <span className="absolute left-2.5 top-2 text-slate-400">🔍</span>
           </div>
         </div>
 
-        {/* =================================================================== */}
-        {/* 5. DEEP DARK SPLIT-VIEW CONTAINER (Directly like Finnova image)     */}
-        {/* =================================================================== */}
-        <div className="overflow-hidden rounded-3xl bg-[#0f111a] p-4 md:p-6 text-white shadow-xl border border-slate-800">
-          {/* Dark Container Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-800/80">
-            <div className="flex items-center gap-2">
-              <span className="text-base font-bold text-slate-100">Daftar Skenario & Evaluasi</span>
-              <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-400">
-                {filteredScenarios.length} item
-              </span>
-            </div>
-
-            {/* Segmented Filter Pills */}
-            <div className="flex items-center gap-1 rounded-full bg-slate-800/80 p-1 text-xs">
-              <button
-                type="button"
-                onClick={() => setActiveFilter("all")}
-                className={`rounded-full px-3 py-1 transition-all ${
-                  activeFilter === "all" ? "bg-white text-slate-900 font-bold" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Semua Soal
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveFilter("accurate")}
-                className={`rounded-full px-3 py-1 transition-all ${
-                  activeFilter === "accurate" ? "bg-indigo-600 text-white font-bold" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Ada di Panduan (8)
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveFilter("unanswerable")}
-                className={`rounded-full px-3 py-1 transition-all ${
-                  activeFilter === "unanswerable" ? "bg-indigo-600 text-white font-bold" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Unanswerable (2)
-              </button>
-            </div>
+        {/* Split view */}
+        <div className="grid grid-cols-12 items-start gap-4">
+          {/* Scenario list */}
+          <div className="frost sticky top-0 col-span-4 max-h-[calc(100vh-180px)] space-y-1 overflow-y-auto rounded-3xl p-2">
+            {filteredScenarios.length === 0 && (
+              <p className="px-3 py-8 text-center text-xs text-slate-400">Tidak ada skenario yang cocok.</p>
+            )}
+            {filteredScenarios.map((sc) => {
+              const isSelected = sc.id === selectedScenarioId;
+              const s = ratings[sc.id] ?? 2;
+              const e = sc.evidence[0];
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => selectScenario(sc)}
+                  className={cn(
+                    "relative flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-[background-color,box-shadow] duration-300 ease-soft",
+                    isSelected
+                      ? "bg-surface shadow-[0_0_0_1px_rgb(96_128_178/0.16),0_10px_22px_-14px_rgb(30_64_120/0.4)]"
+                      : "hover:bg-surface/60",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "grid size-10 shrink-0 place-items-center rounded-xl font-mono text-[11px] font-bold",
+                      sc.answerable ? "bg-sky-100 text-blue-700" : "bg-amber-100 text-amber-700",
+                    )}
+                  >
+                    {sc.scenarioCode.replace("SCN-", "")}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5">
+                      <span className="font-mono text-[11px] font-semibold text-slate-500">
+                        {e ? `§${e.sectionId} · ${e.paragraphId}` : "NOT_FOUND"}
+                      </span>
+                      <span
+                        className={cn(
+                          "rounded-full px-1.5 text-[10px] font-semibold",
+                          sc.answerable ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800",
+                        )}
+                      >
+                        {sc.answerable ? "Akurat" : "Guardrail"}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block truncate text-xs font-semibold text-slate-800" title={sc.title}>
+                      {sc.title}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span
+                      className={cn(
+                        "block text-xs font-bold tabular-nums",
+                        s === 2 ? "text-emerald-600" : s === 1 ? "text-amber-600" : "text-rose-600",
+                      )}
+                    >
+                      {s}/2
+                    </span>
+                    <span className="text-[10px] text-slate-400 capitalize">{sc.type}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Split Content: Left List + Right Detail & Questionnaire */}
-          <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* ------------------------------------------------------------- */}
-            {/* Left: Interactive Scenario / Invoice List (4 columns)        */}
-            {/* ------------------------------------------------------------- */}
-            <div className="lg:col-span-4 space-y-2.5 max-h-[640px] overflow-y-auto pr-1 scrollbar-thin">
-              {filteredScenarios.map((sc, idx) => {
-                const isSelected = sc.id === selectedScenarioId;
-                const score = ratings[sc.id] ?? 2;
-                return (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    onClick={() => setSelectedScenarioId(sc.id)}
-                    className={`w-full text-left rounded-2xl p-3.5 transition-all flex items-center justify-between gap-3 ${
-                      isSelected
-                        ? "bg-gradient-to-r from-indigo-700/60 to-purple-800/50 border border-indigo-500/70 shadow-lg text-white"
-                        : "bg-slate-900/60 hover:bg-slate-800/70 border border-slate-800/60 text-slate-300"
-                    }`}
+          {/* Detail (content swaps in place — no remount, no fade) */}
+          <div className="frost col-span-8 space-y-5 rounded-3xl p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-900/5 pb-4">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-sm font-bold text-blue-700">#{selectedScenario.scenarioCode}</span>
+                  <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[11px] font-medium text-blue-700">
+                    {selectedScenario.type}
+                  </span>
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-[11px] font-medium",
+                      selectedScenario.answerable ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800",
+                    )}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <img
-                        src={AVATARS[idx % AVATARS.length]}
-                        alt={sc.scenarioCode}
-                        className="h-9 w-9 rounded-full object-cover shrink-0 border border-slate-700"
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-indigo-300">
-                            #{sc.scenarioCode}
-                          </span>
-                          <span
-                            className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold ${
-                              sc.answerable
-                                ? "bg-emerald-500/20 text-emerald-300"
-                                : "bg-amber-500/20 text-amber-300"
-                            }`}
-                          >
-                            {sc.answerable ? "Akurat" : "Guardrail"}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-xs font-semibold text-slate-100 truncate" title={sc.title}>
-                          {sc.title}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <div className="text-xs font-extrabold text-indigo-300">
-                        Skor {score}/2
-                      </div>
-                      <span className="text-[10px] text-slate-400 capitalize">{sc.type}</span>
-                    </div>
-                  </button>
-                );
-              })}
+                    {selectedScenario.answerable ? "Ground truth tersedia" : "Unanswerable (uji halusinasi)"}
+                  </span>
+                </div>
+                <h2 className="mt-1.5 text-lg leading-snug font-semibold text-slate-900">{selectedScenario.title}</h2>
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                  <UserRound className="size-3.5" /> {selectedScenario.userPersona}
+                </p>
+              </div>
+              <div className="text-right">
+                <span className="text-[11px] text-slate-400">Status akurasi</span>
+                <p className={cn("text-base font-semibold", SCORE_LABEL[score]?.tone)}>{SCORE_LABEL[score]?.text}</p>
+              </div>
             </div>
 
-            {/* ------------------------------------------------------------- */}
-            {/* Right: Detailed Card with Questionnaire Component (8 columns)*/}
-            {/* ------------------------------------------------------------- */}
-            <div className="lg:col-span-8 rounded-3xl bg-gradient-to-br from-[#1e2238] via-[#1a1c2e] to-[#141624] p-5 md:p-6 border border-indigo-500/30 shadow-2xl space-y-5">
-              {/* Scenario Detail Header */}
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-indigo-500/20 pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-indigo-300">
-                      #{selectedScenario.scenarioCode}
-                    </span>
-                    <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[11px] font-medium text-indigo-200 border border-indigo-500/30">
-                      {selectedScenario.type}
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                        selectedScenario.answerable
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : "bg-amber-500/20 text-amber-300"
-                      }`}
-                    >
-                      {selectedScenario.answerable ? "✓ Ground Truth Tersedia" : "⚠ Unanswerable (Uji Halusinasi)"}
-                    </span>
-                  </div>
-                  <h2 className="mt-1 text-lg font-bold text-white leading-snug">
-                    {selectedScenario.title}
-                  </h2>
-                  <p className="text-xs text-slate-300 mt-0.5">
-                    👤 Persona: {selectedScenario.userPersona}
-                  </p>
-                </div>
-
-                <div className="text-right">
-                  <span className="text-[11px] text-slate-400">Status Akurasi</span>
-                  <div className="text-base font-extrabold text-emerald-400">
-                    {ratings[selectedScenario.id] === 2
-                      ? "100% Sesuai Regulasi"
-                      : ratings[selectedScenario.id] === 1
-                        ? "50% Sebagian Benar"
-                        : "0% Halusinasi"}
-                  </div>
-                </div>
+            {/* Document segmentation */}
+            <section className="frost-inset space-y-3 rounded-2xl p-4">
+              <div className="flex items-center justify-between">
+                <p className="eyebrow">Pemisahan dokumen target</p>
+                <span className="text-[11px] text-slate-400">Buku Panduan S1 TI 2024</span>
               </div>
-
-              {/* 3 Metric Pills (Like the 3 amount boxes in the screenshot) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="rounded-2xl bg-indigo-950/40 p-3.5 border border-indigo-500/20">
-                  <span className="text-[11px] text-indigo-300 font-medium">Pertanyaan (ID)</span>
-                  <p className="mt-1 text-xs text-slate-200 line-clamp-2 leading-relaxed" title={selectedScenario.questionId}>
-                    {selectedScenario.questionId}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl bg-indigo-950/40 p-3.5 border border-indigo-500/20">
-                  <span className="text-[11px] text-indigo-300 font-medium">Kunci Referensi Dokumen</span>
-                  <p className="mt-1 text-xs text-emerald-300 font-mono line-clamp-2" title={selectedScenario.goldAnswer}>
-                    {selectedScenario.goldAnswer}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl bg-indigo-950/40 p-3.5 border border-indigo-500/20">
-                  <span className="text-[11px] text-indigo-300 font-medium">Sitasi Regulasi Resmi</span>
-                  <p className="mt-1 text-xs text-slate-300 font-mono">
-                    {selectedScenario.evidence[0]
-                      ? `§${selectedScenario.evidence[0].sectionId} · ${selectedScenario.evidence[0].paragraphId} (${selectedScenario.evidence[0].page})`
-                      : "Unanswerable (NOT_FOUND)"}
-                  </p>
-                </div>
-              </div>
-
-              {/* Verified Original Excerpt Box */}
-              {selectedScenario.evidence[0] && (
-                <div className="rounded-xl bg-slate-900/80 p-3 text-xs border border-slate-700/60 text-slate-300">
-                  <span className="font-semibold text-indigo-300">Kutipan Asli Buku Panduan:</span>{" "}
-                  <span className="italic">{selectedScenario.evidence[0].excerptId}</span>
-                </div>
+              {ev ? (
+                <>
+                  <div className="grid grid-cols-4 gap-2">
+                    <Coord label="Bab" value={`§${ev.sectionId}`} sub={ev.sectionTitle} />
+                    <Coord label="Paragraf" value={ev.paragraphId} />
+                    <Coord label="Kalimat" value={ev.sentenceIds.length > 0 ? ev.sentenceIds.join(", ") : "—"} />
+                    <Coord label="Halaman" value={ev.page} />
+                  </div>
+                  <blockquote className="flex gap-2.5 rounded-xl bg-surface/70 p-3 text-xs leading-relaxed text-slate-600 ring-1 ring-slate-900/5">
+                    <BookMarked className="mt-0.5 size-3.5 shrink-0 text-blue-500" />
+                    <span>
+                      <span className="mr-1.5 rounded bg-blue-600/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-700">
+                        {ev.sentenceIds[0] ?? "S1"}
+                      </span>
+                      <span className="italic">{ev.excerptId}</span>
+                    </span>
+                  </blockquote>
+                </>
+              ) : (
+                <p className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-800 ring-1 ring-amber-200">
+                  <ShieldAlert className="mt-0.5 size-3.5 shrink-0" />
+                  <span>
+                    Dokumen tidak memuat informasi ini. Chatbot wajib menjawab <b className="font-mono">NOT_FOUND</b> dan
+                    tidak mengarang informasi.
+                  </span>
+                </p>
               )}
+            </section>
 
-              {/* INTEGRATED QUESTIONNAIRE COMPONENT (chatcn.dev) */}
-              <div className="rounded-2xl bg-white text-slate-900 p-4 shadow-xl">
-                <Questionnaire
-                  key={selectedScenario.id}
-                  title={`Form Evaluasi Manusia — [${selectedScenario.scenarioCode}]`}
-                  questions={questionnaireQuestions}
-                  value={questionnaireAnswers[selectedScenario.id]}
-                  onValueChange={(val) => {
-                    setQuestionnaireAnswers((prev) => ({
-                      ...prev,
-                      [selectedScenario.id]: val,
-                    }));
-                  }}
-                  submitted={questionnaireSubmitted[selectedScenario.id]}
-                  submitLabel="Simpan Evaluasi Soal Ini"
-                  onSubmit={handleQuestionnaireSubmit}
-                  onDismiss={() => {
-                    setQuestionnaireSubmitted((prev) => ({
-                      ...prev,
-                      [selectedScenario.id]: true,
-                    }));
-                  }}
+            {/* Question & gold answer */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="frost-inset rounded-2xl p-3.5">
+                <span className="text-[11px] font-medium text-slate-500">Pertanyaan (Bahasa Indonesia)</span>
+                <p className="mt-1 text-xs leading-relaxed font-medium text-slate-800">{selectedScenario.questionId}</p>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500 italic">EN: {selectedScenario.question}</p>
+              </div>
+              <div className="frost-inset rounded-2xl p-3.5">
+                <span className="text-[11px] font-medium text-slate-500">Kunci jawaban resmi (gold answer)</span>
+                <p className="mt-1 text-xs leading-relaxed text-emerald-700">{selectedScenario.goldAnswer}</p>
+                <p className="mt-1.5 text-[11px] text-slate-400">Kriteria: angka dan nomor SK wajib sesuai dokumen resmi.</p>
+              </div>
+            </div>
+
+            {/* Questionnaire — keyed so each scenario keeps its own form state */}
+            <div className="ice-questionnaire rounded-2xl bg-surface/55 p-4 ring-1 ring-surface/80">
+              <Questionnaire
+                key={selectedScenario.id}
+                title={`Form Evaluasi Manusia — [${selectedScenario.scenarioCode}]`}
+                questions={questionnaireQuestions}
+                value={questionnaireAnswers[selectedScenario.id]}
+                onValueChange={(val) => setQuestionnaireAnswers((prev) => ({ ...prev, [selectedScenario.id]: val }))}
+                submitted={questionnaireSubmitted[selectedScenario.id]}
+                submitLabel="Simpan Evaluasi Soal Ini"
+                onSubmit={handleQuestionnaireSubmit}
+                onDismiss={() => setQuestionnaireSubmitted((prev) => ({ ...prev, [selectedScenario.id]: true }))}
+              />
+            </div>
+
+            {/* Evidence search */}
+            <section className="space-y-3 border-t border-slate-900/5 pt-5">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">Pencarian bukti di buku panduan</p>
+                  <p className="text-[11px] text-slate-500">Cari langsung per paragraf, kata kunci, atau kalimat.</p>
+                </div>
+                <Segmented
+                  size="sm"
+                  ariaLabel="Granularitas pencarian bukti"
+                  value={granularity}
+                  onChange={setGranularity}
+                  options={[
+                    { value: "paragraph", label: "Paragraf", icon: <FileText /> },
+                    { value: "word", label: "Kata Kunci", icon: <WholeWord /> },
+                    { value: "sentence", label: "Kalimat", icon: <TextQuote /> },
+                  ]}
                 />
               </div>
-
-              {/* Bottom Summary & Actions (Like Finnova bottom bar) */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-indigo-500/20 text-xs">
-                <div className="flex items-center gap-4 text-slate-300">
-                  <div>
-                    <span className="text-slate-400 block text-[10px]">Skor Model</span>
-                    <span className="font-bold text-white">{ratings[selectedScenario.id] ?? 2} / 2</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[10px]">Tipe Bukti</span>
-                    <span className="font-bold text-white capitalize">{selectedScenario.preferredSearchMode}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[10px]">Status Evaluasi</span>
-                    <span className="font-bold text-emerald-400">
-                      {questionnaireSubmitted[selectedScenario.id] ? "Tervalidasi" : "Belum Dinilai"}
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={evidenceQuery}
+                    onChange={(e) => setEvidenceQuery(e.target.value)}
+                    aria-label="Kata pencarian bukti"
+                    placeholder={
+                      granularity === "paragraph"
+                        ? "Cari paragraf regulasi…"
+                        : granularity === "word"
+                          ? "Kata kunci unik, nomor SK, atau angka…"
+                          : "Cari kalimat spesifik…"
+                    }
+                    className="field py-2 pl-8 text-xs"
+                  />
+                </div>
+                {selectedScenario.suggestedKeywords.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setEvidenceQuery(selectedScenario.suggestedKeywords[0])}
+                    className="btn-ghost h-9 rounded-xl"
+                  >
+                    Kueri skenario ini
+                  </button>
+                )}
+              </div>
+              {wordFrequencies.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="text-slate-400">Frekuensi kata:</span>
+                  {wordFrequencies.map((wf) => (
+                    <span key={wf.word} className="rounded-lg bg-surface/70 px-2 py-0.5 text-slate-700 ring-1 ring-slate-900/5">
+                      {wf.word} <span className="font-mono text-slate-400">{wf.total_occurrences}x</span>
                     </span>
-                  </div>
+                  ))}
                 </div>
+              )}
+              <div className="grid grid-cols-2 gap-2">
+                {evidenceHits.length === 0 ? (
+                  <p className="col-span-2 rounded-2xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-400">
+                    Ketik kueri di atas untuk menemukan bukti per paragraf, kata, atau kalimat.
+                  </p>
+                ) : (
+                  evidenceHits.map((h, i) => (
+                    <div key={`${h.section_id}-${h.paragraph_id}-${h.sentence_id ?? i}`} className="frost-inset space-y-1.5 rounded-2xl p-3">
+                      <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                        <span className="font-semibold text-blue-700">
+                          §{h.section_id} · {h.paragraph_id}
+                          {h.sentence_id && ` · ${h.sentence_id}`} · Hal. {h.page_start}
+                        </span>
+                        <span className="text-slate-400">skor {h.score}</span>
+                      </div>
+                      <p className="line-clamp-4 text-xs leading-relaxed text-slate-700">{h.text}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </section>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(selectedScenario.goldAnswer);
-                      alert("Kunci jawaban emas disalin!");
-                    }}
-                    className="rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs text-slate-300 hover:text-white transition-colors"
-                  >
-                    📋 Salin Referensi
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleExportCSV}
-                    className="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-500 transition-colors shadow-md shadow-indigo-900/50"
-                  >
-                    Export Semua CSV
-                  </button>
-                </div>
+            {/* Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-900/5 pt-4 text-xs">
+              <div className="flex items-center gap-6">
+                <Fact label="Skor model" value={`${score} / 2`} />
+                <Fact label="Tipe bukti" value={selectedScenario.preferredSearchMode} />
+                <Fact
+                  label="Status evaluasi"
+                  value={questionnaireSubmitted[selectedScenario.id] ? "Tervalidasi" : "Belum dinilai"}
+                  tone={questionnaireSubmitted[selectedScenario.id] ? "text-emerald-600" : "text-slate-500"}
+                  icon={questionnaireSubmitted[selectedScenario.id] ? <ClipboardCheck className="size-3.5" /> : undefined}
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={copyReference} className="btn-ghost h-9 rounded-xl px-3">
+                  {copied ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+                  {copied ? "Tersalin" : "Salin Referensi"}
+                </button>
+                <button type="button" onClick={handleExportCSV} className="btn-primary h-9 rounded-xl px-4 text-xs">
+                  <Download className="size-3.5" /> Export Semua CSV
+                </button>
               </div>
             </div>
           </div>
@@ -671,4 +637,75 @@ export function EvaluationDashboardPage() {
     </div>
   );
 }
+
+function BentoCard({
+  title,
+  hint,
+  className,
+  delay,
+  children,
+}: {
+  title: string;
+  hint: string;
+  className?: string;
+  delay: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={cn("frost lift animate-rise rounded-3xl p-5", className)} style={{ animationDelay: `${delay}ms` }}>
+      <p className="text-xs font-semibold text-slate-700">{title}</p>
+      <p className="text-[11px] text-slate-400">{hint}</p>
+      {children}
+    </div>
+  );
+}
+
+function ArcGauge({ pct }: { pct: number }) {
+  const r = 80;
+  const len = Math.PI * r;
+  return (
+    <svg viewBox="0 0 200 110" className="mx-auto my-2 w-full max-w-[260px]" aria-hidden>
+      <defs>
+        <linearGradient id="arc-ice" x1="0" x2="1">
+          <stop offset="0%" stopColor="#7dd3fc" />
+          <stop offset="100%" stopColor="#a78bfa" />
+        </linearGradient>
+      </defs>
+      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgb(255 255 255 / .12)" strokeWidth="14" strokeLinecap="round" />
+      <path
+        d="M20 100 A80 80 0 0 1 180 100"
+        fill="none"
+        stroke="url(#arc-ice)"
+        strokeWidth="14"
+        strokeLinecap="round"
+        strokeDasharray={len}
+        strokeDashoffset={len * (1 - pct / 100)}
+        style={{ transition: "stroke-dashoffset 1.1s var(--ease-glide)" }}
+      />
+    </svg>
+  );
+}
+
+function Coord({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="rounded-xl bg-surface/70 px-3 py-2 ring-1 ring-slate-900/5">
+      <span className="block text-[10px] font-medium text-slate-400">{label}</span>
+      <span className="block truncate font-mono text-xs font-semibold text-slate-900">{value}</span>
+      {sub && <span className="block truncate text-[10px] text-slate-500" title={sub}>{sub}</span>}
+    </div>
+  );
+}
+
+function Fact({ label, value, tone, icon }: { label: string; value: string; tone?: string; icon?: React.ReactNode }) {
+  return (
+    <div>
+      <span className="block text-[10px] text-slate-400">{label}</span>
+      <span className={cn("flex items-center gap-1 font-semibold text-slate-900 capitalize", tone)}>
+        {icon}
+        {value}
+      </span>
+    </div>
+  );
+}
+
 export default EvaluationDashboardPage;
