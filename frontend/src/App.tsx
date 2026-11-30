@@ -15,8 +15,9 @@ import { ComparePlaceholder } from "./features/compare";
 import { QuestionsPage } from "./features/questions";
 import { ReviewPage } from "./features/review";
 import { TelemetryPlaceholder } from "./features/telemetry";
+import { EvaluationDashboardPage } from "./features/evaluation";
 
-type Page = "chat" | "compare" | "review" | "questions";
+type Page = "chat" | "compare" | "review" | "questions" | "evaluation";
 
 export function App() {
   const [page, setPage] = useState<Page>("chat");
@@ -60,6 +61,11 @@ export function App() {
               active={page === "questions"}
               onClick={() => setPage("questions")}
             />
+            <NavButton
+              label="📊 Akurasi & Evaluasi"
+              active={page === "evaluation"}
+              onClick={() => setPage("evaluation")}
+            />
           </nav>
         </div>
       </header>
@@ -79,6 +85,11 @@ export function App() {
         )}
         {page === "review" && <ReviewPage />}
         {page === "questions" && <QuestionsPage />}
+        {page === "evaluation" && (
+          <div className="h-full overflow-y-auto">
+            <EvaluationDashboardPage />
+          </div>
+        )}
       </main>
 
       {/* ============================================================ */}
