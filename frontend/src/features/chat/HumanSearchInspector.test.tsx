@@ -24,9 +24,10 @@ describe("HumanSearchInspector", () => {
     );
 
     expect(screen.getByText(/Human Evidence Search/i)).toBeInTheDocument();
-    expect(screen.getByText(/📄 Paragraf/i)).toBeInTheDocument();
-    expect(screen.getByText(/🔍 Kata Kunci/i)).toBeInTheDocument();
-    expect(screen.getByText(/🔤 Kalimat/i)).toBeInTheDocument();
+    // Granularity tabs are now icon + label segments (emoji prefixes removed).
+    expect(screen.getByRole("button", { name: "Paragraf" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Kata Kunci" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Kalimat" })).toBeInTheDocument();
   });
 
   it("calls onSelectQuestion when 'Tanyakan ke Chat' is clicked", () => {
