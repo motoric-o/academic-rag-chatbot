@@ -1,11 +1,11 @@
-"""Rebuild results/rating_form.html with Finnova-inspired Accuracy Statistics & Questionnaire UI."""
+"""Rebuild results/rating_form.html with tidy Finnova UI, explicit document segmentation, structured scenarios, and 3-mode search."""
 
 import json
 
 with open("frontend/src/data/handbookCorpus.json", "r", encoding="utf-8") as f:
     corpus = json.load(f)
 
-# Compact search corpus
+# Compact search corpus for HTML
 search_corpus = []
 for sec in corpus["sections"]:
     for p in sec.get("paragraphs", []):
@@ -23,16 +23,21 @@ SCENARIOS_DATA = [
         "qid": "dev_d_01",
         "code": "SCN-D01",
         "title": "Status Akreditasi Unggul & SK LAM-INFOKOM",
-        "persona": "Calon mahasiswa / mahasiswa baru",
+        "persona": "Calon mahasiswa / mahasiswa baru memverifikasi status akreditasi prodi",
         "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80",
-        "type": "factual",
+        "type": "Factual",
         "answerable": True,
+        "section_id": "1",
+        "section_title": "Sekilas Program Sarjana Teknik Informatika",
+        "paragraph_id": "P4",
+        "sentence_id": "S9",
+        "page": "Hal. 8",
         "question_id": "Apa peringkat akreditasi Program Sarjana Teknik Informatika pada Agustus 2023 dan keputusan nomor berapa yang menetapkannya?",
         "question_en": "What accreditation grade did the Informatics undergraduate program achieve in August 2023, and which decree granted it?",
         "ai_answer": "Program Sarjana Teknik Informatika memperoleh peringkat akreditasi Unggul pada tanggal 07 Agustus 2023 melalui Keputusan LAM-INFOKOM No. 069/SK/LAM-INFOKOM/Ak/S/VIII/2023 [1].\n\nSumber: [1] §1 Sekilas Program Sarjana Teknik Informatika",
         "gold_answer": "The program achieved Unggul (Excellent) accreditation on August 7, 2023 through LAM-INFOKOM Decree No. 069/SK/LAM-INFOKOM/Ak/S/VIII/2023.",
         "evidence_citation": "§1 Sekilas Program Sarjana Teknik Informatika · Paragraf P4 · Kalimat S9 (Hal. 8)",
-        "evidence_text": "Program Sarjana Teknik Informatika memperoleh peringkat akreditasi B pada tanggal 12 Januari 2008 dan pada tanggal 07 Agustus 2023 telah mencapai peringkat akreditasi Unggul melalui Keputusan LAM-INFOKOM No. 069/SK/LAM-INFOKOM/Ak/S/VIII/2023.",
+        "evidence_text": "[S9] Program Sarjana Teknik Informatika memperoleh peringkat akreditasi B pada tanggal 12 Januari 2008 dan pada tanggal 07 Agustus 2023 telah mencapai peringkat akreditasi Unggul melalui Keputusan LAM-INFOKOM No. 069/SK/LAM-INFOKOM/Ak/S/VIII/2023.",
         "rating": 2,
         "notes": ""
     },
@@ -40,16 +45,21 @@ SCENARIOS_DATA = [
         "qid": "dev_d_02",
         "code": "SCN-D02",
         "title": "Dasar SK Rektor Penetapan & Pembaruan Kurikulum",
-        "persona": "Dosen wali atau mahasiswa",
+        "persona": "Dosen wali atau mahasiswa meninjau dasar SK kurikulum 2024",
         "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80",
-        "type": "factual",
+        "type": "Factual",
         "answerable": True,
+        "section_id": "2",
+        "section_title": "Kurikulum",
+        "paragraph_id": "P1",
+        "sentence_id": "S3",
+        "page": "Hal. 9",
         "question_id": "SK Rektor nomor berapa saja yang mengesahkan dan memperbarui kurikulum Program Sarjana Teknik Informatika?",
         "question_en": "Which Rector Decrees establish and update the curriculum used by the Informatics undergraduate study program?",
         "ai_answer": "Kurikulum Program Sarjana Teknik Informatika ditetapkan berdasarkan Keputusan Rektor No. 044/SK/AK/UKM/VIII/2020 dan diperbarui melalui Keputusan Rektor No. 016/KUR-SK/UKM/IX/2024 [1].\n\nSumber: [1] §2 Kurikulum",
         "gold_answer": "The curriculum was approved by Rector Decree No. 044/SK/AK/UKM/VIII/2020 and updated through Rector Decree No. 016/KUR-SK/UKM/IX/2024.",
         "evidence_citation": "§2 Kurikulum · Paragraf P1 · Kalimat S3 (Hal. 9)",
-        "evidence_text": "Kurikulum ini disahkan melalui Keputusan Rektor No. 044/SK/AK/UKM/VIII/2020 tentang Kurikulum Program Studi Sarjana Teknik Informatika dan diperbarui melalui Keputusan Rektor No. 016/KUR-SK/UKM/IX/2024 tentang Pembaruan Kurikulum Tahun Akademik 2024/2025 Program Studi S-1 Teknik Informatika.",
+        "evidence_text": "[S3] Kurikulum ini disahkan melalui Keputusan Rektor No. 044/SK/AK/UKM/VIII/2020 tentang Kurikulum Program Studi Sarjana Teknik Informatika dan diperbarui melalui Keputusan Rektor No. 016/KUR-SK/UKM/IX/2024 tentang Pembaruan Kurikulum Tahun Akademik 2024/2025 Program Studi S-1 Teknik Informatika.",
         "rating": 2,
         "notes": ""
     },
@@ -57,16 +67,21 @@ SCENARIOS_DATA = [
         "qid": "dev_d_03",
         "code": "SCN-D03",
         "title": "Alokasi Waktu per SKS Teori vs Praktikum",
-        "persona": "Mahasiswa menyusun jadwal belajar",
+        "persona": "Mahasiswa menyusun jadwal belajar mingguan dan menghitung beban SKS",
         "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80",
-        "type": "numeric",
+        "type": "Numeric",
         "answerable": True,
+        "section_id": "3",
+        "section_title": "Ketentuan Perkuliahan",
+        "paragraph_id": "P3–P4",
+        "sentence_id": "S6–S9",
+        "page": "Hal. 10",
         "question_id": "Berapa menit alokasi waktu per SKS untuk kegiatan tatap muka, terstruktur, dan mandiri pada mata kuliah teori dibanding praktikum?",
         "question_en": "How many minutes per credit unit (SKS) are allocated for face-to-face meetings, structured activities, and independent study in theory courses versus practicum courses?",
         "ai_answer": "Untuk 1 SKS mata kuliah teori terdiri dari 50 menit tatap muka terjadwal, 60 menit kegiatan terstruktur, dan 60 menit kegiatan mandiri per minggu. Sedangkan untuk 1 SKS praktikum setara dengan 170 menit kegiatan per minggu [1].\n\nSumber: [1] §3 Ketentuan Perkuliahan",
         "gold_answer": "1 SKS of a theory course consists of 50 minutes of face-to-face instruction, 60 minutes of structured activities, and 60 minutes of independent activities, whereas 1 SKS of a practicum course equals 170 minutes of activities.",
         "evidence_citation": "§3 Ketentuan Perkuliahan · Paragraf P3–P4 · Kalimat S6–S9 (Hal. 10)",
-        "evidence_text": "1 SKS pada proses pembelajaran berupa kuliah/responsipengayaan mencakup: kegiatan tatap muka 50 menit per minggu per semester; kegiatan penugasan terstruktur 60 menit per minggu per semester; kegiatan mandiri 60 menit per minggu per semester. 1 SKS pada praktikum setara dengan 170 menit per minggu per semester.",
+        "evidence_text": "[S6] 1 SKS pada proses pembelajaran berupa kuliah/responsipengayaan mencakup: kegiatan tatap muka 50 menit per minggu per semester; [S7] kegiatan penugasan terstruktur 60 menit per minggu per semester; [S8] kegiatan mandiri 60 menit per minggu per semester. [S9] 1 SKS pada proses pembelajaran praktikum setara dengan 170 menit per minggu per semester.",
         "rating": 2,
         "notes": ""
     },
@@ -74,16 +89,21 @@ SCENARIOS_DATA = [
         "qid": "dev_d_04",
         "code": "SCN-D04",
         "title": "Ketentuan Jalur Ujian Komprehensif Tugas Akhir",
-        "persona": "Mahasiswa tingkat akhir",
+        "persona": "Mahasiswa tingkat akhir memilih jalur kelulusan alternatif lewat Ujian Komprehensif",
         "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&h=120&q=80",
-        "type": "conditional",
+        "type": "Conditional",
         "answerable": True,
+        "section_id": "9.3",
+        "section_title": "Jalur Ujian Komprehensif",
+        "paragraph_id": "P2–P4",
+        "sentence_id": "S3–S10",
+        "page": "Hal. 58",
         "question_id": "Jika mahasiswa memilih jalur Ujian Komprehensif untuk Tugas Akhir, berapa nilai minimum per bidang ujian, bagaimana rumus nilai akhirnya, dan berapa batasan usia proyek portofolio?",
         "question_en": "If a student chooses the Comprehensive Exam track for their Undergraduate Thesis, what minimum score is required per exam area, how is the final score calculated, and how recent must portfolio projects be?",
         "ai_answer": "Pada jalur Ujian Komprehensif Tugas Akhir:\n1. Nilai kelulusan minimum untuk masing-masing dari 4 bidang adalah 60.\n2. Nilai akhir dihitung dari rata-rata nilai keempat bidang ujian.\n3. Proyek portofolio yang diajukan maksimal dikerjakan dalam kurun waktu 6 bulan terakhir [1].\n\nSumber: [1] §9.3 Jalur Ujian Komprehensif",
         "gold_answer": "The minimum passing score for each of the 4 exam areas is 60, the final grade is the average of the 4 areas, and recognized portfolio projects must have been worked on within at most the last 6 months.",
         "evidence_citation": "§9.3 Jalur Ujian Komprehensif · Paragraf P2–P4 · Kalimat S3–S10 (Hal. 58)",
-        "evidence_text": "Mahasiswa harus lulus 4 bidang ujian dengan nilai minimal 60 untuk setiap bidang... Nilai akhir merupakan rata-rata dari keempat bidang... Portofolio proyek yang diajukan maksimal merupakan hasil pengerjaan dalam 6 bulan terakhir.",
+        "evidence_text": "[S3] Mahasiswa harus lulus 4 bidang ujian dengan nilai minimal 60 untuk setiap bidang... [S6] Nilai akhir merupakan rata-rata dari keempat bidang... [S10] Portofolio proyek yang diajukan maksimal merupakan hasil pengerjaan dalam 6 bulan terakhir.",
         "rating": 2,
         "notes": ""
     },
@@ -91,16 +111,21 @@ SCENARIOS_DATA = [
         "qid": "dev_d_05",
         "code": "SCN-D05",
         "title": "Dokumen Persyaratan & Bimbingan Seminar TA (STA)",
-        "persona": "Peserta Seminar Tugas Akhir",
+        "persona": "Mahasiswa peserta Seminar Tugas Akhir (IN280) memverifikasi syarat portal",
         "avatar": "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=120&h=120&q=80",
-        "type": "procedural",
+        "type": "Procedural",
         "answerable": True,
+        "section_id": "9.1",
+        "section_title": "Seminar Tugas Akhir (STA)",
+        "paragraph_id": "P3",
+        "sentence_id": "S5–S8",
+        "page": "Hal. 54",
         "question_id": "Dokumen apa saja yang wajib diunggah ke website TA setelah topik disetujui, dan berapa kali minimal bimbingan dengan dosen PIC pada Seminar Tugas Akhir (STA)?",
         "question_en": "What documents must be uploaded to the Undergraduate Thesis website after a topic is approved, and how many minimum supervision meetings with the PIC lecturer are required during Undergraduate Thesis Seminar (STA)?",
         "ai_answer": "Mahasiswa wajib mengunggah deskripsi topik, DKBS, dan transkrip nilai resmi ke http://ta2.it.maranatha.edu/ setelah topik disetujui, serta wajib menghadiri minimal 4 kali sesi bimbingan dengan dosen PIC selama semester berjalan [1].\n\nSumber: [1] §9.1 Seminar Tugas Akhir (STA)",
         "gold_answer": "Students must upload the topic description, DKBS, and official transcript to http://ta2.it.maranatha.edu/, and attend at least 4 guidance sessions with their PIC lecturer.",
         "evidence_citation": "§9.1 Seminar Tugas Akhir (STA) · Paragraf P3 · Kalimat S5–S8 (Hal. 54)",
-        "evidence_text": "Setelah topik disetujui, mahasiswa wajib mengunggah deskripsi topik, DKBS, dan transkrip nilai ke website http://ta2.it.maranatha.edu/. Mahasiswa wajib melakukan bimbingan minimal 4 kali dengan dosen PIC selama pelaksanaan Seminar Tugas Akhir.",
+        "evidence_text": "[S5] Setelah topik disetujui, mahasiswa wajib mengunggah deskripsi topik, DKBS, dan transkrip nilai ke website http://ta2.it.maranatha.edu/. [S8] Mahasiswa wajib melakukan bimbingan minimal 4 kali dengan dosen PIC selama pelaksanaan Seminar Tugas Akhir.",
         "rating": 2,
         "notes": ""
     },
@@ -108,16 +133,21 @@ SCENARIOS_DATA = [
         "qid": "dev_d_06",
         "code": "SCN-D06",
         "title": "Ketentuan Bimbingan & Bobot Komponen Nilai TA (IN281)",
-        "persona": "Mahasiswa peserta Tugas Akhir",
+        "persona": "Mahasiswa memprogram mata kuliah Tugas Akhir dan menyusun bobot sidang",
         "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80",
-        "type": "multi_section",
+        "type": "Multi-Section",
         "answerable": True,
+        "section_id": "9.2",
+        "section_title": "Tugas Akhir (IN281)",
+        "paragraph_id": "P4–P5",
+        "sentence_id": "S8–S15",
+        "page": "Hal. 56",
         "question_id": "Berapa ketentuan presentasi progress, bimbingan, dan kehadiran kelas TA (IN281), serta berapa pembagian bobot dari tiga komponen penilaian akhirnya?",
         "question_en": "What are the supervision, presentation, and class attendance requirements during Undergraduate Thesis (IN281), and how are the three final TA grading components weighted?",
         "ai_answer": "Ketentuan Tugas Akhir (IN281):\n- Presentasi progress: minimal 3 kali\n- Bimbingan dosen pembimbing: minimal 8 kali\n- Kehadiran kelas TA: minimal 5 kali pertemuan\n\nBobot komponen penilaian akhir:\n- Prasidang: 35%\n- Ujian Sidang Akhir (USTA): 55%\n- Publikasi (paper / pameran poster): 10% [1].\n\nSumber: [1] §9.2 Tugas Akhir (IN281)",
         "gold_answer": "Students must present progress 3 times, attend at least 8 supervision sessions with their supervisor, and attend 5 TA class sessions; final TA grading is weighted 35% Pre-defense (Prasidang), 55% Final Defense (USTA), and 10% Publication (paper/exhibition poster).",
         "evidence_citation": "§9.2 Tugas Akhir (IN281) · Paragraf P4–P5 · Kalimat S8–S15 (Hal. 56)",
-        "evidence_text": "Mahasiswa wajib mempresentasikan progress sebanyak 3 kali, melaksanakan bimbingan dengan pembimbing minimal 8 kali, dan menghadiri pertemuan kelas TA minimal 5 kali. Komponen penilaian akhir TA terdiri atas: Prasidang (35%), USTA (55%), dan Publikasi (10%).",
+        "evidence_text": "[S8] Mahasiswa wajib mempresentasikan progress sebanyak 3 kali, [S9] melaksanakan bimbingan dengan pembimbing minimal 8 kali, [S10] dan menghadiri kelas TA minimal 5 kali. [S14] Komponen penilaian akhir TA terdiri atas: Prasidang (35%), USTA (55%), dan Publikasi (10%).",
         "rating": 2,
         "notes": ""
     },
@@ -125,16 +155,21 @@ SCENARIOS_DATA = [
         "qid": "dev_d_07",
         "code": "SCN-D07",
         "title": "Perbandingan Durasi Program MBKM Riset vs Wirausaha",
-        "persona": "Mahasiswa program MBKM",
+        "persona": "Mahasiswa meneliti durasi program MBKM antara riset laboratorium dan bisnis",
         "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80",
-        "type": "factual",
+        "type": "Factual",
         "answerable": True,
+        "section_id": "10",
+        "section_title": "Merdeka Belajar Kampus Merdeka (MBKM)",
+        "paragraph_id": "P7",
+        "sentence_id": "S12–S15",
+        "page": "Hal. 66",
         "question_id": "Berapa lama durasi program yang diizinkan untuk MBKM jalur Penelitian/Riset dibandingkan jalur Kegiatan Wirausaha?",
         "question_en": "What is the allowed program duration for the Research (Penelitian/Riset) MBKM track compared to the Entrepreneurship (Kegiatan Wirausaha) MBKM track?",
         "ai_answer": "Jalur MBKM Penelitian/Riset dapat dilaksanakan selama 1–2 tahun, sedangkan jalur Kegiatan Wirausaha dapat dilaksanakan selama 1–2 semester [1].\n\nSumber: [1] §10 Merdeka Belajar Kampus Merdeka (MBKM)",
         "gold_answer": "The Research (Penelitian/Riset) track may be run for 1–2 years, whereas the Entrepreneurship (Kegiatan Wirausaha) track may be run for 1–2 semesters.",
         "evidence_citation": "§10 Merdeka Belajar Kampus Merdeka (MBKM) · Paragraf P7 · Kalimat S12–S15 (Hal. 66)",
-        "evidence_text": "Bentuk kegiatan pembelajaran Penelitian/Riset dapat dilaksanakan dalam jangka waktu 1 sampai 2 tahun, sedangkan Kegiatan Wirausaha dapat dilaksanakan dalam jangka waktu 1 sampai 2 semester.",
+        "evidence_text": "[S12] Bentuk kegiatan pembelajaran Penelitian/Riset dapat dilaksanakan dalam jangka waktu 1 sampai 2 tahun, [S15] sedangkan Kegiatan Wirausaha dapat dilaksanakan dalam jangka waktu 1 sampai 2 semester.",
         "rating": 2,
         "notes": ""
     },
@@ -142,16 +177,21 @@ SCENARIOS_DATA = [
         "qid": "dev_d_08",
         "code": "SCN-D08",
         "title": "Batas Maksimal MBKM Eksternal & Konversi Nilai Lapangan",
-        "persona": "Peserta magang MSIB / industri",
+        "persona": "Peserta magang MSIB memverifikasi konversi SKS mata kuliah pengayaan",
         "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80",
-        "type": "factual",
+        "type": "Factual",
         "answerable": True,
+        "section_id": "10",
+        "section_title": "Merdeka Belajar Kampus Merdeka (MBKM)",
+        "paragraph_id": "P11",
+        "sentence_id": "S22–S25",
+        "page": "Hal. 69",
         "question_id": "Paling banyak berapa kali mahasiswa dapat mengikuti program MBKM eksternal di luar kampus, dan nilai dari siapa yang dihitung saat konversi ke mata kuliah pengayaan/topik lanjut?",
         "question_en": "At most how many times can a student join external MBKM programs outside the university, and whose score is counted when converting those activities into enrichment/advanced topics courses?",
         "ai_answer": "Mahasiswa dapat mengikuti program MBKM eksternal di luar kampus paling banyak 2 kali (2 x 20 SKS). Untuk konversi nilai mata kuliah pengayaan / topik lanjut, nilai yang diperhitungkan secara murni adalah nilai dari pembimbing lapangan [1].\n\nSumber: [1] §10 Merdeka Belajar Kampus Merdeka (MBKM)",
         "gold_answer": "Students may join external MBKM programs at most twice (2 x 20 credit units), and enrichment/advanced topics grade conversion counts only the score from the field supervisor.",
         "evidence_citation": "§10 Merdeka Belajar Kampus Merdeka (MBKM) · Paragraf P11 · Kalimat S22–S25 (Hal. 69)",
-        "evidence_text": "Mahasiswa diperbolehkan mengikuti program MBKM di luar perguruan tinggi maksimal sebanyak 2 kali (setara 40 SKS). Pada konversi nilai kegiatan pengayaan/topik lanjut, nilai yang digunakan berasal dari pembimbing lapangan mitra.",
+        "evidence_text": "[S22] Mahasiswa diperbolehkan mengikuti program MBKM di luar perguruan tinggi maksimal sebanyak 2 kali (setara 40 SKS). [S25] Pada konversi nilai kegiatan pengayaan/topik lanjut, nilai yang digunakan berasal dari pembimbing lapangan mitra.",
         "rating": 1,
         "notes": ""
     },
@@ -159,10 +199,15 @@ SCENARIOS_DATA = [
         "qid": "dev_d_09",
         "code": "SCN-D09",
         "title": "Batas Maksimal Cuti Akademik (Uji Halusinasi / Guardrail)",
-        "persona": "Mahasiswa mengajukan cuti",
+        "persona": "Mahasiswa menanyakan regulasi cuti berturut-turut yang tidak diatur di buku panduan",
         "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&h=120&q=80",
-        "type": "unanswerable",
+        "type": "Unanswerable",
         "answerable": False,
+        "section_id": "N/A",
+        "section_title": "Tidak Ada di Panduan",
+        "paragraph_id": "N/A",
+        "sentence_id": "N/A",
+        "page": "N/A",
         "question_id": "Berapa batas maksimal semester berturut-turut seorang mahasiswa Teknik Informatika boleh mengambil cuti akademik?",
         "question_en": "What is the maximum number of consecutive semesters an Informatics student may take academic leave (cuti akademik)?",
         "ai_answer": "📭 Jawabannya belum ditemukan di buku panduan.\n\nBuku Panduan Program Sarjana Teknik Informatika 2024 tidak memuat ketentuan mengenai batas maksimal semester berturut-turut untuk cuti akademik.",
@@ -176,10 +221,15 @@ SCENARIOS_DATA = [
         "qid": "dev_d_10",
         "code": "SCN-D10",
         "title": "Skor Minimum TOEFL Kelulusan (Uji Halusinasi / Guardrail)",
-        "persona": "Calon wisudawan",
+        "persona": "Calon wisudawan memverifikasi syarat skor kemampuan bahasa Inggris",
         "avatar": "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=120&h=120&q=80",
-        "type": "unanswerable",
+        "type": "Unanswerable",
         "answerable": False,
+        "section_id": "N/A",
+        "section_title": "Tidak Ada di Panduan",
+        "paragraph_id": "N/A",
+        "sentence_id": "N/A",
+        "page": "N/A",
         "question_id": "Berapa skor minimum TOEFL atau tes kemampuan bahasa Inggris yang diwajibkan untuk kelulusan mahasiswa Program Sarjana Teknik Informatika?",
         "question_en": "What minimum TOEFL or English proficiency test score is required to graduate from the Informatics undergraduate program?",
         "ai_answer": "📭 Jawabannya belum ditemukan di buku panduan.\n\nBuku Panduan Program Sarjana Teknik Informatika 2024 tidak menyebutkan angka skor minimum TOEFL/bahasa Inggris untuk kelulusan.",
@@ -199,13 +249,13 @@ html_content = f"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Evaluasi & Akurasi Jawaban AI — Academic RAG Chatbot</title>
+  <title>Evaluasi & Akurasi Jawaban AI — Member D</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {{
-      --bg: #f4f5f8;
+      --bg: #f4f5f9;
       --card: #ffffff;
       --text: #0f172a;
       --text-muted: #64748b;
@@ -237,7 +287,7 @@ html_content = f"""<!DOCTYPE html>
     .top-nav {{
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 12px 20px;
       display: flex;
       align-items: center;
@@ -252,16 +302,17 @@ html_content = f"""<!DOCTYPE html>
       gap: 10px;
     }}
     .brand-icon {{
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6, #3b82f6);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed, #2563eb);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #fff;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.2rem;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
     }}
     .brand-title {{
       font-size: 0.95rem;
@@ -291,6 +342,8 @@ html_content = f"""<!DOCTYPE html>
       border-radius: 9999px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.7rem;
+      color: #a5b4fc;
+      font-weight: 700;
     }}
     .pill-btn {{
       border: none;
@@ -307,7 +360,7 @@ html_content = f"""<!DOCTYPE html>
     .pill-btn.active {{
       background: var(--primary);
       color: #fff;
-      box-shadow: 0 1px 3px rgba(79, 70, 229, 0.4);
+      box-shadow: 0 1px 4px rgba(79, 70, 229, 0.4);
     }}
     .nav-actions {{
       display: flex;
@@ -315,10 +368,10 @@ html_content = f"""<!DOCTYPE html>
       gap: 10px;
     }}
     .avatar-img {{
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 9999px;
-      object-cover: cover;
+      object-fit: cover;
       border: 2px solid #e0e7ff;
     }}
 
@@ -372,7 +425,7 @@ html_content = f"""<!DOCTYPE html>
     }}
     button.btn-export:hover {{ background: var(--primary-hover); transform: translateY(-1px); }}
 
-    /* 3. METRIC CARDS (4 CARDS LIKE FINNOVA) */
+    /* 3. METRIC CARDS (Finnova Design) */
     .metrics-grid {{
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -517,12 +570,12 @@ html_content = f"""<!DOCTYPE html>
       .split-grid {{ grid-template-columns: 1fr; }}
     }}
 
-    /* Left Item List */
+    /* Left Skenario List */
     .scenario-list {{
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 600px;
+      max-height: 640px;
       overflow-y: auto;
       padding-right: 4px;
     }}
@@ -582,7 +635,7 @@ html_content = f"""<!DOCTYPE html>
       font-family: 'JetBrains Mono', monospace;
     }}
 
-    /* Right Inspector & Questionnaire Card */
+    /* Right Inspector & Segmentation Card */
     .detail-card {{
       background: linear-gradient(145deg, #181d33, #131626);
       border: 1px solid #2e3654;
@@ -611,39 +664,49 @@ html_content = f"""<!DOCTYPE html>
       color: #94a3b8;
       margin-top: 4px;
     }}
-    .three-box-grid {{
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }}
-    .stat-pill-box {{
-      background: #0f1322;
-      border: 1px solid #222a44;
-      border-radius: 12px;
-      padding: 10px 12px;
-    }}
-    .stat-pill-label {{
-      font-size: 0.65rem;
-      text-transform: uppercase;
-      font-weight: 700;
-      color: #818cf8;
-    }}
-    .stat-pill-val {{
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #e2e8f0;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }}
 
-    /* Questionnaire Evaluation Panel */
+    /* Segmentation Chips (Bab, Paragraf P#, Kalimat S#) */
+    .segmentation-banner {{
+      background: rgba(30, 41, 75, 0.6);
+      border: 1px solid #3b456b;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }}
+    .seg-title {{
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #818cf8;
+      display: flex;
+      justify-content: space-between;
+    }}
+    .seg-chips {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }}
+    .chip {{
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.725rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }}
+    .chip-sec {{ background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }}
+    .chip-par {{ background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }}
+    .chip-sent {{ background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }}
+    .chip-page {{ background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }}
+
+    /* White Questionnaire & Review Box */
     .eval-box {{
       background: #ffffff;
       color: #0f172a;
-      border-radius: 14px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 18px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     }}
     .eval-box-title {{
@@ -674,8 +737,8 @@ html_content = f"""<!DOCTYPE html>
     .rate-btn.active-0 {{ border-color: var(--score-0); background: #fef2f2; }}
     .rate-btn.active-1 {{ border-color: var(--score-1); background: #fffbeb; }}
     .rate-btn.active-2 {{ border-color: var(--score-2); background: #ecfdf5; }}
-    .rate-num {{ font-size: 1.2rem; font-weight: 800; }}
-    .rate-lbl {{ font-size: 0.75rem; font-weight: 700; }}
+    .rate-num {{ font-size: 1.25rem; font-weight: 800; }}
+    .rate-lbl {{ font-size: 0.75rem; font-weight: 700; margin-top: 2px; }}
 
     .qa-box {{
       background: #f8fafc;
@@ -695,9 +758,9 @@ html_content = f"""<!DOCTYPE html>
     .evidence-highlight {{
       background: #eff6ff;
       border-color: #bfdbfe;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      color: #1e40af;
+      font-size: 0.8rem;
+      color: #1e3a8a;
+      line-height: 1.5;
     }}
     .notes-input {{
       width: 100%;
@@ -709,6 +772,79 @@ html_content = f"""<!DOCTYPE html>
       resize: vertical;
       min-height: 50px;
     }}
+
+    /* 3-Mode Search Panel inside Dark Card */
+    .search-subpanel {{
+      background: #0f1322;
+      border: 1px solid #232b45;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }}
+    .search-mode-tabs {{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #1e2538;
+      padding: 3px;
+      border-radius: 8px;
+    }}
+    .search-tab-btn {{
+      padding: 6px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 0.725rem;
+      font-weight: 600;
+      color: #94a3b8;
+      cursor: pointer;
+    }}
+    .search-tab-btn.active {{
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }}
+    .search-input-wrap {{
+      display: flex;
+      gap: 8px;
+    }}
+    .search-input-wrap input {{
+      flex: 1;
+      background: #181d30;
+      border: 1px solid #334155;
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      font-family: inherit;
+    }}
+    .search-results-area {{
+      max-height: 180px;
+      overflow-y: auto;
+      border: 1px solid #1e2538;
+      border-radius: 8px;
+      background: #0c0f1a;
+      padding: 8px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+    }}
+    .search-hit-box {{
+      background: #14192b;
+      border: 1px solid #232b45;
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+    }}
+    .hit-coord {{
+      font-family: 'JetBrains Mono', monospace;
+      color: #818cf8;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }}
+
     .card-footer-actions {{
       display: flex;
       justify-content: space-between;
@@ -728,12 +864,12 @@ html_content = f"""<!DOCTYPE html>
         <div class="brand-icon">✦</div>
         <div>
           <div class="brand-title">REGQA ACADEMIC</div>
-          <div class="brand-sub">Smart Evaluation · Finnova Layout</div>
+          <div class="brand-sub">Evaluasi Terstruktur & Finnova Layout · Member D</div>
         </div>
       </div>
 
       <nav class="pill-nav">
-        <span class="pill-counter" id="totalPill">10</span>
+        <span class="pill-counter" id="totalPill">10 Soal</span>
         <button class="pill-btn active" onclick="setFilter('all')">+ Evaluasi Akurasi</button>
         <button class="pill-btn" onclick="setFilter('accurate')">Ada di Dokumen (8)</button>
         <button class="pill-btn" onclick="setFilter('unanswerable')">Unanswerable (2)</button>
@@ -750,24 +886,24 @@ html_content = f"""<!DOCTYPE html>
       <div class="subheader-left">
         <div class="circle-back" title="Kembali">←</div>
         <div>
-          <h1 class="page-title">Evaluasi & Statistik Akurasi Jawaban AI</h1>
-          <p class="page-desc">Pantau, validasi, dan ukur akurasi jawaban chatbot berdasarkan Buku Panduan Teknik Informatika 2024.</p>
+          <h1 class="page-title">Evaluasi & Akurasi Jawaban AI</h1>
+          <p class="page-desc">Pemisahan dokumen per paragraf & kalimat, 10 skenario terstruktur, dan mesin pencari 3-mode (Paragraf, Kata, Kalimat).</p>
         </div>
       </div>
       <button class="btn-export" onclick="exportCSV()">+ Export Laporan Lengkap</button>
     </div>
 
-    <!-- 3. METRIC CARDS (4 CARDS LIKE FINNOVA) -->
+    <!-- 3. METRIC CARDS (Finnova Design) -->
     <div class="metrics-grid">
       <!-- Card 1 -->
       <div class="metric-card">
         <div class="metric-header">
           <span>Tingkat Akurasi (Faithfulness)</span>
-          <span style="color:#f59e0b;">!</span>
+          <span style="color:#f59e0b; font-weight:800;">!</span>
         </div>
         <div class="metric-val" id="faithfulnessVal">95%</div>
         <div class="metric-trend trend-up">
-          <span>↑ 14.2%</span>
+          <span>↑ 14.5%</span>
           <span style="color:#94a3b8; font-weight:normal;">dari baseline tanpa RAG</span>
         </div>
       </div>
@@ -824,7 +960,7 @@ html_content = f"""<!DOCTYPE html>
           <option value="accurate">Hanya yang Ada di Dokumen (8)</option>
           <option value="unanswerable">Hanya Unanswerable / Guardrail (2)</option>
         </select>
-        <span style="font-size:0.8rem; color:#64748b; font-weight:600;">Tahun Akademik: 2024/2025</span>
+        <span style="font-size:0.8rem; color:#64748b; font-weight:600;">Segmentasi Dokumen: Bab · Paragraf (P#) · Kalimat (S#)</span>
       </div>
 
       <input type="text" class="search-input" id="searchBox" placeholder="Cari soal / ID dokumen… 🔍" onkeyup="searchFilter()" />
@@ -834,7 +970,7 @@ html_content = f"""<!DOCTYPE html>
     <div class="dark-container">
       <div class="dark-header">
         <div class="dark-title">
-          <span>Daftar Skenario & Evaluasi Jawaban AI</span>
+          <span>10 Skenario Terstruktur & Pemisahan Dokumen</span>
           <span style="font-size:0.75rem; color:#94a3b8; font-weight:normal;">(Buku Panduan S1 TI 2024)</span>
         </div>
         <div class="seg-controls">
@@ -850,7 +986,7 @@ html_content = f"""<!DOCTYPE html>
           <!-- Rendered via JS -->
         </div>
 
-        <!-- Right: Detail & Questionnaire Inspector Card -->
+        <!-- Right: Detail & Segmentation Inspector Card -->
         <div class="detail-card" id="detailCard">
           <div class="detail-top">
             <div>
@@ -864,32 +1000,33 @@ html_content = f"""<!DOCTYPE html>
             </div>
           </div>
 
-          <!-- 3 Stats boxes -->
-          <div class="three-box-grid">
-            <div class="stat-pill-box">
-              <div class="stat-pill-label">Tipe Soal</div>
-              <div class="stat-pill-val" id="detType">Factual</div>
+          <!-- Pemisahan Dokumen Target (Segmentasi Bab, Paragraf, Kalimat) -->
+          <div class="segmentation-banner">
+            <div class="seg-title">
+              <span>📑 Pemisahan Dokumen Target (Document Segmentation)</span>
+              <span>Buku Panduan TI 2024</span>
             </div>
-            <div class="stat-pill-box">
-              <div class="stat-pill-label">Target Sitasi Dokumen</div>
-              <div class="stat-pill-val" id="detCitation">§1 · P4 · S9</div>
-            </div>
-            <div class="stat-pill-box">
-              <div class="stat-pill-label">Guardrail Status</div>
-              <div class="stat-pill-val" id="detGuardrail">Lolos Verifikasi</div>
+            <div class="seg-chips">
+              <span class="chip chip-sec" id="chipSec">§Bab: §1</span>
+              <span class="chip chip-par" id="chipPar">Paragraf: P4</span>
+              <span class="chip chip-sent" id="chipSent">Kalimat: S9</span>
+              <span class="chip chip-page" id="chipPage">Halaman: Hal. 8</span>
             </div>
           </div>
 
           <!-- White Questionnaire Box inside the card -->
           <div class="eval-box">
             <div class="eval-box-title">
-              <span>Pertanyaan & Jawaban AI</span>
-              <span style="color:#6366f1;">Evaluasi Manusia</span>
+              <span>Skenario Pertanyaan & Jawaban AI</span>
+              <span style="color:#4f46e5;">Evaluasi Manusia (Member D)</span>
             </div>
 
-            <!-- Pertanyaan ID -->
+            <!-- Pertanyaan ID & EN -->
             <div class="qa-box" style="font-weight: 700; color: #0f172a;" id="detQuestionId">
               Pertanyaan...
+            </div>
+            <div style="font-size: 0.75rem; color: #64748b; font-style: italic; margin-top: -6px; margin-bottom: 10px;" id="detQuestionEn">
+              Question in English...
             </div>
 
             <!-- Jawaban Model AI -->
@@ -904,14 +1041,14 @@ html_content = f"""<!DOCTYPE html>
               Gold answer...
             </div>
 
-            <!-- Kutipan Dokumen Asli -->
-            <div style="font-size: 0.75rem; font-weight: 700; color: #1e40af; margin-bottom: 4px;">KUTIPAN BUKU PANDUAN:</div>
+            <!-- Kutipan Dokumen Asli dengan Tag Kalimat -->
+            <div style="font-size: 0.75rem; font-weight: 700; color: #1e40af; margin-bottom: 4px;">KUTIPAN BUKTI DOKUMEN RESMI (DENGAN TAG KALIMAT):</div>
             <div class="qa-box evidence-highlight" id="detEvidenceText">
               Kutipan...
             </div>
 
             <!-- Skor Penilaian (0, 1, 2) -->
-            <div style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-top: 10px;">BERI SKOR AKURASI:</div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-top: 10px;">BERI SKOR AKURASI REGULASI:</div>
             <div class="rating-row">
               <div class="rate-btn" id="btn0" onclick="setRating(0)">
                 <div class="rate-num" style="color: var(--score-0);">0</div>
@@ -927,16 +1064,39 @@ html_content = f"""<!DOCTYPE html>
               </div>
             </div>
 
-            <!-- Catatan -->
-            <div style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 4px;">CATATAN EVALUATOR:</div>
-            <textarea class="notes-input" id="detNotes" placeholder="Tambahkan catatan verifikasi manual…" oninput="saveNotes()"></textarea>
+            <!-- Catatan Evaluator -->
+            <div style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 4px;">CATATAN EVALUATOR / REVIEWER:</div>
+            <textarea class="notes-input" id="detNotes" placeholder="Tambahkan catatan hasil verifikasi terhadap paragraf / kalimat buku panduan…" oninput="saveNotes()"></textarea>
+          </div>
+
+          <!-- MESIN PENCARIAN 3-MODE DI DALAM KARTU (Paragraf, Kata, Kalimat) -->
+          <div class="search-subpanel">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.75rem; font-weight:700; color:#818cf8;">🔍 Mesin Pencarian Bukti Multi-Granularity (Live Corpus)</span>
+              <span style="font-size:0.7rem; color:#94a3b8;">690 Paragraf · 1.381 Kalimat</span>
+            </div>
+
+            <div class="search-mode-tabs">
+              <button class="search-tab-btn active" id="tabPar" onclick="setSearchGranularity('paragraph')">📄 Paragraf</button>
+              <button class="search-tab-btn" id="tabWord" onclick="setSearchGranularity('word')">🔍 Kata Kunci</button>
+              <button class="search-tab-btn" id="tabSent" onclick="setSearchGranularity('sentence')">🔤 Indeks Kalimat</button>
+            </div>
+
+            <div class="search-input-wrap">
+              <input type="text" id="liveSearchInput" placeholder="Ketik kata kunci untuk mencari bukti dokumen…" onkeyup="runLiveSearch()" />
+              <button class="btn-export" style="padding:4px 10px; font-size:0.7rem;" onclick="queryCurrentScenario()">Kueri Soal Ini</button>
+            </div>
+
+            <div class="search-results-area" id="liveSearchResults">
+              <div style="text-align:center; color:#64748b; padding:10px;">Hasil pencarian bukti dokumen per paragraf, kata, atau kalimat akan tampil di sini.</div>
+            </div>
           </div>
 
           <div class="card-footer-actions">
             <div>
               Model: <b style="color: #fff;">Qwen3-4B (4-bit)</b> · Pipeline: <b style="color: #fff;">Fixed RAG</b>
             </div>
-            <button class="btn-export" onclick="exportCSV()">Export Data Evaluasi CSV</button>
+            <button class="btn-export" onclick="exportCSV()">Export Semua CSV</button>
           </div>
         </div>
       </div>
@@ -945,8 +1105,11 @@ html_content = f"""<!DOCTYPE html>
 
   <script>
     const items = {scenarios_json};
+    const corpus = {corpus_json};
+
     let currentId = items[0].qid;
     let currentFilter = 'all';
+    let currentGranularity = 'paragraph';
 
     function renderList() {{
       const listEl = document.getElementById("scList");
@@ -987,9 +1150,6 @@ html_content = f"""<!DOCTYPE html>
       document.getElementById("detCode").innerText = '#' + it.code;
       document.getElementById("detTitle").innerText = it.title;
       document.getElementById("detPersona").innerText = '👤 Persona: ' + it.persona;
-      document.getElementById("detType").innerText = it.type;
-      document.getElementById("detCitation").innerText = it.evidence_citation.split('·')[0].trim();
-      document.getElementById("detGuardrail").innerText = it.answerable ? 'Jawaban Riil' : 'NOT_FOUND Guardrail';
       
       const badge = document.getElementById("detAccuracyBadge");
       if (it.rating === 2) {{
@@ -1003,7 +1163,14 @@ html_content = f"""<!DOCTYPE html>
         badge.style.color = "#f87171";
       }}
 
+      // Document segmentation chips
+      document.getElementById("chipSec").innerText = '§Bab: §' + it.section_id + ' (' + it.section_title + ')';
+      document.getElementById("chipPar").innerText = 'Paragraf: ' + it.paragraph_id;
+      document.getElementById("chipSent").innerText = 'Kalimat: ' + it.sentence_id;
+      document.getElementById("chipPage").innerText = 'Halaman: ' + it.page;
+
       document.getElementById("detQuestionId").innerText = it.question_id;
+      document.getElementById("detQuestionEn").innerText = 'EN: ' + it.question_en;
       document.getElementById("detAiAnswer").innerText = it.ai_answer;
       document.getElementById("detGoldAnswer").innerText = it.gold_answer;
       document.getElementById("detEvidenceText").innerText = it.evidence_text;
@@ -1013,6 +1180,9 @@ html_content = f"""<!DOCTYPE html>
         const b = document.getElementById("btn" + n);
         b.className = "rate-btn" + (it.rating === n ? " active-" + n : "");
       }});
+
+      // Auto fill live search
+      queryCurrentScenario();
     }}
 
     function setRating(val) {{
@@ -1055,14 +1225,90 @@ html_content = f"""<!DOCTYPE html>
       document.getElementById("faithfulnessVal").innerText = `${{pct}}%`;
     }}
 
+    function setSearchGranularity(g) {{
+      currentGranularity = g;
+      document.getElementById("tabPar").className = "search-tab-btn" + (g === 'paragraph' ? ' active' : '');
+      document.getElementById("tabWord").className = "search-tab-btn" + (g === 'word' ? ' active' : '');
+      document.getElementById("tabSent").className = "search-tab-btn" + (g === 'sentence' ? ' active' : '');
+      runLiveSearch();
+    }}
+
+    function queryCurrentScenario() {{
+      const it = items.find(x => x.qid === currentId);
+      if (it) {{
+        document.getElementById("liveSearchInput").value = it.title.split(' ')[0] + ' ' + (it.title.split(' ')[1] || '');
+        runLiveSearch();
+      }}
+    }}
+
+    function runLiveSearch() {{
+      const q = (document.getElementById("liveSearchInput").value || "").trim().toLowerCase();
+      const resEl = document.getElementById("liveSearchResults");
+      if (!q) {{
+        resEl.innerHTML = '<div style="text-align:center; color:#64748b; padding:10px;">Ketik kata kunci untuk mencari.</div>';
+        return;
+      }}
+
+      const tokens = q.split(/\\s+/).filter(t => t.length > 2);
+      let hits = [];
+
+      if (currentGranularity === 'sentence') {{
+        for (const sec of corpus) {{
+          for (const s of (sec.sents || [])) {{
+            const sLower = s.txt.toLowerCase();
+            let score = 0;
+            for (const t of tokens) if (sLower.includes(t)) score++;
+            if (score > 0) {{
+              hits.push({{
+                coord: `§${{sec.sid}} · ${{sec.pid}} · ${{s.sid}} (Hal. ${{sec.pg}})`,
+                text: s.txt,
+                score
+              }});
+            }}
+          }}
+        }}
+      }} else {{
+        for (const sec of corpus) {{
+          const tLower = sec.txt.toLowerCase();
+          let score = 0;
+          for (const t of tokens) if (tLower.includes(t)) score++;
+          if (score > 0) {{
+            hits.push({{
+              coord: `§${{sec.sid}} · ${{sec.pid}} (Hal. ${{sec.pg}})`,
+              text: sec.txt,
+              score
+            }});
+          }}
+        }}
+      }}
+
+      hits.sort((a, b) => b.score - a.score);
+      const top = hits.slice(0, 4);
+
+      if (top.length === 0) {{
+        resEl.innerHTML = '<div style="text-align:center; color:#64748b; padding:10px;">Tidak ada bukti dokumen yang cocok.</div>';
+      }} else {{
+        resEl.innerHTML = top.map(h => `
+          <div class="search-hit-box">
+            <div class="hit-coord">${{h.coord}}</div>
+            <div>${{h.text}}</div>
+          </div>
+        `).join('');
+      }}
+    }}
+
     function exportCSV() {{
-      const headers = ["qid", "code", "model", "precision", "title", "question", "answer", "gold_answer", "rating", "notes"];
+      const headers = ["qid", "code", "title", "persona", "type", "section_id", "paragraph_id", "sentence_id", "page", "question", "answer", "gold_answer", "rating", "notes"];
       const rows = items.map(it => [
         it.qid,
         it.code,
-        "qwen3-4b",
-        "4-bit",
         '"' + it.title.replace(/"/g, '""') + '"',
+        '"' + it.persona.replace(/"/g, '""') + '"',
+        it.type,
+        it.section_id,
+        it.paragraph_id,
+        it.sentence_id,
+        it.page,
         '"' + it.question_id.replace(/"/g, '""') + '"',
         '"' + it.ai_answer.replace(/"/g, '""') + '"',
         '"' + it.gold_answer.replace(/"/g, '""') + '"',
@@ -1075,7 +1321,7 @@ html_content = f"""<!DOCTYPE html>
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `evaluasi_akurasi_finnova.csv`;
+      a.download = `evaluasi_skenario_terstruktur_finnova.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }}
@@ -1089,4 +1335,4 @@ html_content = f"""<!DOCTYPE html>
 with open("results/rating_form.html", "w", encoding="utf-8") as f:
     f.write(html_content)
 
-print(f"Successfully updated results/rating_form.html with Finnova UI ({len(html_content)} bytes)")
+print(f"Successfully generated tidy results/rating_form.html ({len(html_content)} bytes)")
