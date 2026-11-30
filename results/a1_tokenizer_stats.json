@@ -1,0 +1,33 @@
+[
+  {
+    "tokenizer_id": "Qwen/Qwen3-0.6B",
+    "id_stats": {
+      "tokenizer_id": "Qwen/Qwen3-0.6B",
+      "language": "id",
+      "n_sections": 50,
+      "n_nonempty_sections": 50,
+      "total_chars": 135508,
+      "total_tokens": 42510,
+      "mean_tokens_per_section": 850.2,
+      "median_tokens_per_section": 230.5,
+      "p95_tokens_per_section": 1643.15,
+      "max_tokens_per_section": 18564,
+      "chars_per_token": 3.188
+    },
+    "en_stats": {
+      "tokenizer_id": "Qwen/Qwen3-0.6B",
+      "language": "en",
+      "n_sections": 50,
+      "n_nonempty_sections": 50,
+      "total_chars": 135835,
+      "total_tokens": 32399,
+      "mean_tokens_per_section": 647.98,
+      "median_tokens_per_section": 145.0,
+      "p95_tokens_per_section": 1166.9,
+      "max_tokens_per_section": 14594,
+      "chars_per_token": 4.193
+    },
+    "token_ratio_id_over_en": 1.3121,
+    "matched_sections": 50
+  }
+]

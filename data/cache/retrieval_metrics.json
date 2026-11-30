@@ -1,0 +1,13 @@
+{
+  "dataset": "eval",
+  "dev_used_for_chunk_selection": true,
+  "dev": {
+    "questions": 40,
+    "answerable": 32,
+    "recall@1": 0.8125,
+    "recall@3": 0.953125,
+    "recall@4": 0.96875,
+    "recall@5": 0.96875,
+    "mrr@10": 0.9211309523809523
+  }
+}
