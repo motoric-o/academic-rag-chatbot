@@ -1,0 +1,11 @@
+# E4 (Retrieved half): Retrieved context on dev answerable questions (RQ4, exploratory)
+name: "e4_retrieved_dev"
+description: "Retrieved top-4 context on dev answerable questions"
+split: "dev"
+answerable_only: true
+use_context: true
+contexts_cache_path: "data/cache/contexts.jsonl"
+repeats: 3
+models:
+  - "configs/models/local_qwen3_0.6b_4bit.yaml"
+  - "configs/models/local_qwen3_8b_4bit.yaml"

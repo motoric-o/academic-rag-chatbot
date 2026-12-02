@@ -14,6 +14,7 @@ from typing import Any
 # Ensure src is on sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
+from regqa.evaluation.efficiency import compute_efficiency_summary
 from regqa.generation.prompt_builder import PromptBuilder
 from regqa.models.base import GenerationConfig, MockAdapter, ModelAdapter
 from regqa.models.hosted_openai_compat import HostedOpenAICompatAdapter
@@ -115,6 +116,7 @@ def run_experiment(
 
     exp_name = exp_cfg.get("name", Path(config_path).stem)
     split = split_override or exp_cfg.get("split", "dev")
+    answerable_only = bool(exp_cfg.get("answerable_only", False))
     repeats = int(exp_cfg.get("repeats", base_cfg.get("generation", {}).get("repeats", 1)))
     use_context = bool(exp_cfg.get("use_context", True))
     k_context = top_k_context if top_k_context is not None else _load_top_k_context()
@@ -132,8 +134,13 @@ def run_experiment(
         eval_path = Path("tests/fixtures/mini_eval.jsonl")
     all_questions = read_jsonl(eval_path)
     questions = [q for q in all_questions if q.get("split", "dev") == split] or all_questions
+    if answerable_only:
+        questions = [q for q in questions if q.get("answerable", True)]
 
-    logger.info(f"Loaded {len(questions)} questions for split='{split}' from {eval_path}")
+    logger.info(
+        f"Loaded {len(questions)} questions for split='{split}' "
+        f"(answerable_only={answerable_only}) from {eval_path}"
+    )
 
     # Load retrieval cache if RAG mode (§6: cache holds 5, feed top_k_context=4)
     contexts_by_qid: dict[str, list[dict[str, Any]]] = {}
@@ -141,7 +148,10 @@ def run_experiment(
         cache_path = Path(
             contexts_cache_path
             if contexts_cache_path is not None
-            else base_cfg.get("contexts_cache_path", "data/cache/contexts.jsonl")
+            else exp_cfg.get(
+                "contexts_cache_path",
+                base_cfg.get("contexts_cache_path", "data/cache/contexts.jsonl"),
+            )
         )
         if cache_path.is_file():
             for r in read_jsonl(cache_path):
@@ -186,7 +196,17 @@ def run_experiment(
         )
 
         stopped_for_quota = False
+        load_time_s: float | None = None
+        warmup_excluded = 0
         try:
+            load_fn = getattr(adapter, "load", None)
+            if callable(load_fn):
+                load_time_s = float(load_fn())
+            warmup_fn = getattr(adapter, "warmup", None)
+            if callable(warmup_fn):
+                warmup_fn()
+                warmup_excluded = 1
+
             for rep in range(repeats):
                 if stopped_for_quota:
                     break
@@ -237,11 +257,26 @@ def run_experiment(
             if callable(unload):
                 unload()
 
+        all_preds = read_jsonl(pred_file)
+        if all_preds:
+            eff = compute_efficiency_summary(
+                all_preds,
+                model=model_name,
+                precision=str(m_cfg.get("precision", "unknown")),
+                load_time_s=load_time_s,
+                warmup_count=0,
+                enforce_reference_gpu_for_latency=True,
+            )
+            eff_dict = eff.to_dict()
+            eff_dict["warmup_excluded"] = warmup_excluded
+            write_json(output_dir / "efficiency_summary.json", eff_dict)
+
         summary = {
             "exp_name": exp_name,
             "model_name": model_name,
             "run_id": run_id,
             "split": split,
+            "answerable_only": answerable_only,
             "total_questions": len(questions),
             "repeats": repeats,
             "top_k_context": k_context if use_context else 0,

@@ -1,0 +1,13 @@
+{
+  "exp_name": "e0_closed_book",
+  "model_name": "qwen3-8b-4bit",
+  "run_id": "20261202T085815Z",
+  "split": "dev",
+  "answerable_only": true,
+  "total_questions": 32,
+  "repeats": 3,
+  "top_k_context": 0,
+  "total_records": 96,
+  "stopped_for_quota": false,
+  "output_file": "runs/local/e0_closed_book/qwen3-8b-4bit/20261202T085815Z/predictions.jsonl"
+}

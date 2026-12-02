@@ -1,0 +1,2053 @@
+{
+  "provenance": {
+    "timestamp_utc": "2026-12-02T09:26:06.823180+00:00",
+    "git_commit": "44dc932",
+    "eval_path": "data\\eval\\eval_set.jsonl",
+    "eval_sha256": "81afb9c526100794ebcfe472800a53629109fabdcbe0a714c194ddd96f08c19f",
+    "contexts_path": "data\\cache\\contexts.jsonl",
+    "n_resamples": 2000,
+    "seed": 42
+  },
+  "systems": [
+    {
+      "system_id": "qwen3-0.6b-4bit (4bit)",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "predictions_path": "D:\\Personal Documents\\Studies\\College\\Semester 5\\NLP\\academic-rag-chatbot\\runs\\local\\e0_closed_book\\qwen3-0.6b-4bit\\20261202T085815Z\\predictions.jsonl",
+      "n_predictions": 96,
+      "keyfact": {
+        "n_evaluated": 96,
+        "n_unique_questions": 32,
+        "n_answerable": 96,
+        "coverage": 0.8,
+        "strict_correctness": 0.0,
+        "strict_correctness_answerable": 0.0,
+        "soft_keyfact_recall": 0.0312,
+        "format_ok_rate": 0.0,
+        "mean_token_f1": 0.2736,
+        "exact_match_rate": 0.0,
+        "per_question_mean": {
+          "dev_c_01": 0.0,
+          "dev_c_02": 0.0,
+          "dev_c_03": 0.0,
+          "dev_c_04": 0.0,
+          "dev_c_05": 0.0,
+          "dev_c_06": 0.0,
+          "dev_c_07": 0.0,
+          "dev_c_08": 0.0,
+          "dev_a_01": 0.0,
+          "dev_a_02": 0.0,
+          "dev_a_03": 0.0,
+          "dev_a_04": 0.0,
+          "dev_a_05": 0.0,
+          "dev_a_06": 0.0,
+          "dev_a_07": 0.0,
+          "dev_a_08": 0.0,
+          "dev_d_01": 0.0,
+          "dev_d_02": 0.0,
+          "dev_d_03": 0.0,
+          "dev_d_04": 0.0,
+          "dev_d_05": 0.0,
+          "dev_d_06": 0.0,
+          "dev_d_07": 0.0,
+          "dev_d_08": 0.0,
+          "draft_b_01": 0.0,
+          "draft_b_02": 0.0,
+          "draft_b_03": 0.0,
+          "draft_b_04": 0.0,
+          "draft_b_05": 0.0,
+          "draft_b_06": 0.0,
+          "draft_b_07": 0.0,
+          "draft_b_08": 0.0
+        },
+        "per_question_binary": {
+          "dev_c_01": 0,
+          "dev_c_02": 0,
+          "dev_c_03": 0,
+          "dev_c_04": 0,
+          "dev_c_05": 0,
+          "dev_c_06": 0,
+          "dev_c_07": 0,
+          "dev_c_08": 0,
+          "dev_a_01": 0,
+          "dev_a_02": 0,
+          "dev_a_03": 0,
+          "dev_a_04": 0,
+          "dev_a_05": 0,
+          "dev_a_06": 0,
+          "dev_a_07": 0,
+          "dev_a_08": 0,
+          "dev_d_01": 0,
+          "dev_d_02": 0,
+          "dev_d_03": 0,
+          "dev_d_04": 0,
+          "dev_d_05": 0,
+          "dev_d_06": 0,
+          "dev_d_07": 0,
+          "dev_d_08": 0,
+          "draft_b_01": 0,
+          "draft_b_02": 0,
+          "draft_b_03": 0,
+          "draft_b_04": 0,
+          "draft_b_05": 0,
+          "draft_b_06": 0,
+          "draft_b_07": 0,
+          "draft_b_08": 0
+        },
+        "per_question_runs": {
+          "dev_c_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_02": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_04": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_08": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_02": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_04": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_08": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_02": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_04": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_08": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_01": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_02": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_03": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_04": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_05": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_06": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_07": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_08": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "strict_correctness_ci": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 32,
+        "ci_level": 0.95,
+        "n_resamples": 2000,
+        "seed": 42
+      },
+      "citation": {
+        "n_evaluated": 96,
+        "citation_precision": null,
+        "citation_recall": 0.0,
+        "invalid_citation_rate": 0.0,
+        "total_invalid_citations": 0
+      },
+      "abstention": {
+        "n_evaluated": 96,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 96,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "false_answer_rate": null,
+        "over_abstention_rate": 0.0,
+        "n_answerable_with_evidence": 93,
+        "over_abstention_with_evidence": 0.0,
+        "n_answerable_without_evidence": 3,
+        "over_abstention_without_evidence": 0.0
+      },
+      "efficiency": {
+        "model": "qwen3-0.6b-4bit",
+        "precision": "4bit",
+        "hardware_label": "NVIDIA GeForce RTX 3070",
+        "n_samples": 96,
+        "load_time_s": null,
+        "peak_vram_mb": 539.06,
+        "latency_p50_s": 1.3329,
+        "latency_p95_s": 2.7605,
+        "tokens_per_sec": 28.07,
+        "mean_tokens_in": 57.84,
+        "mean_tokens_out": 40.09,
+        "is_reference_hardware": true,
+        "latency_status": "measured",
+        "error_count": 0,
+        "warmup_excluded": 0
+      },
+      "faithfulness": null,
+      "success_targets": {
+        "strict_correctness": {
+          "value": 0.0,
+          "operator": ">=",
+          "target": 0.8,
+          "meets_target": false
+        },
+        "faithfulness": {
+          "value": null,
+          "operator": ">=",
+          "target": 0.9,
+          "meets_target": null
+        },
+        "format_ok_rate": {
+          "value": 0.0,
+          "operator": ">=",
+          "target": 0.95,
+          "meets_target": false
+        },
+        "abstention_recall": {
+          "value": null,
+          "operator": ">=",
+          "target": 0.8,
+          "meets_target": null
+        },
+        "over_abstention_rate": {
+          "value": 0.0,
+          "operator": "<=",
+          "target": 0.1,
+          "meets_target": true
+        }
+      }
+    },
+    {
+      "system_id": "qwen3-8b-4bit (4bit)",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "predictions_path": "D:\\Personal Documents\\Studies\\College\\Semester 5\\NLP\\academic-rag-chatbot\\runs\\local\\e0_closed_book\\qwen3-8b-4bit\\20261202T085815Z\\predictions.jsonl",
+      "n_predictions": 96,
+      "keyfact": {
+        "n_evaluated": 96,
+        "n_unique_questions": 32,
+        "n_answerable": 96,
+        "coverage": 0.8,
+        "strict_correctness": 0.0,
+        "strict_correctness_answerable": 0.0,
+        "soft_keyfact_recall": 0.074,
+        "format_ok_rate": 0.0,
+        "mean_token_f1": 0.2427,
+        "exact_match_rate": 0.0,
+        "per_question_mean": {
+          "dev_c_01": 0.0,
+          "dev_c_02": 0.0,
+          "dev_c_03": 0.0,
+          "dev_c_04": 0.0,
+          "dev_c_05": 0.0,
+          "dev_c_06": 0.0,
+          "dev_c_07": 0.0,
+          "dev_c_08": 0.0,
+          "dev_a_01": 0.0,
+          "dev_a_02": 0.0,
+          "dev_a_03": 0.0,
+          "dev_a_04": 0.0,
+          "dev_a_05": 0.0,
+          "dev_a_06": 0.0,
+          "dev_a_07": 0.0,
+          "dev_a_08": 0.0,
+          "dev_d_01": 0.0,
+          "dev_d_02": 0.0,
+          "dev_d_03": 0.0,
+          "dev_d_04": 0.0,
+          "dev_d_05": 0.0,
+          "dev_d_06": 0.0,
+          "dev_d_07": 0.0,
+          "dev_d_08": 0.0,
+          "draft_b_01": 0.0,
+          "draft_b_02": 0.0,
+          "draft_b_03": 0.0,
+          "draft_b_04": 0.0,
+          "draft_b_05": 0.0,
+          "draft_b_06": 0.0,
+          "draft_b_07": 0.0,
+          "draft_b_08": 0.0
+        },
+        "per_question_binary": {
+          "dev_c_01": 0,
+          "dev_c_02": 0,
+          "dev_c_03": 0,
+          "dev_c_04": 0,
+          "dev_c_05": 0,
+          "dev_c_06": 0,
+          "dev_c_07": 0,
+          "dev_c_08": 0,
+          "dev_a_01": 0,
+          "dev_a_02": 0,
+          "dev_a_03": 0,
+          "dev_a_04": 0,
+          "dev_a_05": 0,
+          "dev_a_06": 0,
+          "dev_a_07": 0,
+          "dev_a_08": 0,
+          "dev_d_01": 0,
+          "dev_d_02": 0,
+          "dev_d_03": 0,
+          "dev_d_04": 0,
+          "dev_d_05": 0,
+          "dev_d_06": 0,
+          "dev_d_07": 0,
+          "dev_d_08": 0,
+          "draft_b_01": 0,
+          "draft_b_02": 0,
+          "draft_b_03": 0,
+          "draft_b_04": 0,
+          "draft_b_05": 0,
+          "draft_b_06": 0,
+          "draft_b_07": 0,
+          "draft_b_08": 0
+        },
+        "per_question_runs": {
+          "dev_c_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_02": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_04": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_08": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_02": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_04": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_08": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_02": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_04": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_08": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_01": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_02": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_03": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_04": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_05": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_06": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_07": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_08": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "strict_correctness_ci": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 32,
+        "ci_level": 0.95,
+        "n_resamples": 2000,
+        "seed": 42
+      },
+      "citation": {
+        "n_evaluated": 96,
+        "citation_precision": null,
+        "citation_recall": 0.0,
+        "invalid_citation_rate": 0.0,
+        "total_invalid_citations": 0
+      },
+      "abstention": {
+        "n_evaluated": 96,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 96,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "false_answer_rate": null,
+        "over_abstention_rate": 0.0,
+        "n_answerable_with_evidence": 93,
+        "over_abstention_with_evidence": 0.0,
+        "n_answerable_without_evidence": 3,
+        "over_abstention_without_evidence": 0.0
+      },
+      "efficiency": {
+        "model": "qwen3-8b-4bit",
+        "precision": "4bit",
+        "hardware_label": "NVIDIA GeForce RTX 3070",
+        "n_samples": 96,
+        "load_time_s": null,
+        "peak_vram_mb": 5852.92,
+        "latency_p50_s": 3.7989,
+        "latency_p95_s": 8.8583,
+        "tokens_per_sec": 21.22,
+        "mean_tokens_in": 57.84,
+        "mean_tokens_out": 90.75,
+        "is_reference_hardware": true,
+        "latency_status": "measured",
+        "error_count": 0,
+        "warmup_excluded": 0
+      },
+      "faithfulness": null,
+      "success_targets": {
+        "strict_correctness": {
+          "value": 0.0,
+          "operator": ">=",
+          "target": 0.8,
+          "meets_target": false
+        },
+        "faithfulness": {
+          "value": null,
+          "operator": ">=",
+          "target": 0.9,
+          "meets_target": null
+        },
+        "format_ok_rate": {
+          "value": 0.0,
+          "operator": ">=",
+          "target": 0.95,
+          "meets_target": false
+        },
+        "abstention_recall": {
+          "value": null,
+          "operator": ">=",
+          "target": 0.8,
+          "meets_target": null
+        },
+        "over_abstention_rate": {
+          "value": 0.0,
+          "operator": "<=",
+          "target": 0.1,
+          "meets_target": true
+        }
+      }
+    },
+    {
+      "system_id": "qwen3-0.6b-4bit (4bit)",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "predictions_path": "D:\\Personal Documents\\Studies\\College\\Semester 5\\NLP\\academic-rag-chatbot\\runs\\local\\e4_oracle_dev\\qwen3-0.6b-4bit\\20261202T090949Z\\predictions.jsonl",
+      "n_predictions": 96,
+      "keyfact": {
+        "n_evaluated": 96,
+        "n_unique_questions": 32,
+        "n_answerable": 96,
+        "coverage": 0.8,
+        "strict_correctness": 0.0,
+        "strict_correctness_answerable": 0.0,
+        "soft_keyfact_recall": 0.0589,
+        "format_ok_rate": 0.2188,
+        "mean_token_f1": 0.0363,
+        "exact_match_rate": 0.0,
+        "per_question_mean": {
+          "dev_c_01": 0.0,
+          "dev_c_02": 0.0,
+          "dev_c_03": 0.0,
+          "dev_c_04": 0.0,
+          "dev_c_05": 0.0,
+          "dev_c_06": 0.0,
+          "dev_c_07": 0.0,
+          "dev_c_08": 0.0,
+          "dev_a_01": 0.0,
+          "dev_a_02": 0.0,
+          "dev_a_03": 0.0,
+          "dev_a_04": 0.0,
+          "dev_a_05": 0.0,
+          "dev_a_06": 0.0,
+          "dev_a_07": 0.0,
+          "dev_a_08": 0.0,
+          "dev_d_01": 0.0,
+          "dev_d_02": 0.0,
+          "dev_d_03": 0.0,
+          "dev_d_04": 0.0,
+          "dev_d_05": 0.0,
+          "dev_d_06": 0.0,
+          "dev_d_07": 0.0,
+          "dev_d_08": 0.0,
+          "draft_b_01": 0.0,
+          "draft_b_02": 0.0,
+          "draft_b_03": 0.0,
+          "draft_b_04": 0.0,
+          "draft_b_05": 0.0,
+          "draft_b_06": 0.0,
+          "draft_b_07": 0.0,
+          "draft_b_08": 0.0
+        },
+        "per_question_binary": {
+          "dev_c_01": 0,
+          "dev_c_02": 0,
+          "dev_c_03": 0,
+          "dev_c_04": 0,
+          "dev_c_05": 0,
+          "dev_c_06": 0,
+          "dev_c_07": 0,
+          "dev_c_08": 0,
+          "dev_a_01": 0,
+          "dev_a_02": 0,
+          "dev_a_03": 0,
+          "dev_a_04": 0,
+          "dev_a_05": 0,
+          "dev_a_06": 0,
+          "dev_a_07": 0,
+          "dev_a_08": 0,
+          "dev_d_01": 0,
+          "dev_d_02": 0,
+          "dev_d_03": 0,
+          "dev_d_04": 0,
+          "dev_d_05": 0,
+          "dev_d_06": 0,
+          "dev_d_07": 0,
+          "dev_d_08": 0,
+          "draft_b_01": 0,
+          "draft_b_02": 0,
+          "draft_b_03": 0,
+          "draft_b_04": 0,
+          "draft_b_05": 0,
+          "draft_b_06": 0,
+          "draft_b_07": 0,
+          "draft_b_08": 0
+        },
+        "per_question_runs": {
+          "dev_c_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_02": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_04": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_08": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_02": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_04": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_08": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_02": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_04": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_08": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_01": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_02": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_03": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_04": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_05": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_06": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_07": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_08": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "strict_correctness_ci": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 32,
+        "ci_level": 0.95,
+        "n_resamples": 2000,
+        "seed": 42
+      },
+      "citation": {
+        "n_evaluated": 96,
+        "citation_precision": 0.8417,
+        "citation_recall": 0.5625,
+        "invalid_citation_rate": 0.0625,
+        "total_invalid_citations": 9
+      },
+      "abstention": {
+        "n_evaluated": 96,
+        "tp": 0,
+        "fn": 0,
+        "fp": 21,
+        "tn": 75,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "false_answer_rate": null,
+        "over_abstention_rate": 0.2188,
+        "n_answerable_with_evidence": 93,
+        "over_abstention_with_evidence": 0.2258,
+        "n_answerable_without_evidence": 3,
+        "over_abstention_without_evidence": 0.0
+      },
+      "efficiency": {
+        "model": "qwen3-0.6b-4bit",
+        "precision": "4bit",
+        "hardware_label": "NVIDIA GeForce RTX 3070",
+        "n_samples": 96,
+        "load_time_s": null,
+        "peak_vram_mb": 732.38,
+        "latency_p50_s": 0.2419,
+        "latency_p95_s": 1.5299,
+        "tokens_per_sec": 26.67,
+        "mean_tokens_in": 431.94,
+        "mean_tokens_out": 14.09,
+        "is_reference_hardware": true,
+        "latency_status": "measured",
+        "error_count": 0,
+        "warmup_excluded": 0
+      },
+      "faithfulness": null,
+      "success_targets": {
+        "strict_correctness": {
+          "value": 0.0,
+          "operator": ">=",
+          "target": 0.8,
+          "meets_target": false
+        },
+        "faithfulness": {
+          "value": null,
+          "operator": ">=",
+          "target": 0.9,
+          "meets_target": null
+        },
+        "format_ok_rate": {
+          "value": 0.2188,
+          "operator": ">=",
+          "target": 0.95,
+          "meets_target": false
+        },
+        "abstention_recall": {
+          "value": null,
+          "operator": ">=",
+          "target": 0.8,
+          "meets_target": null
+        },
+        "over_abstention_rate": {
+          "value": 0.2188,
+          "operator": "<=",
+          "target": 0.1,
+          "meets_target": false
+        }
+      }
+    },
+    {
+      "system_id": "qwen3-8b-4bit (4bit)",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "predictions_path": "D:\\Personal Documents\\Studies\\College\\Semester 5\\NLP\\academic-rag-chatbot\\runs\\local\\e4_oracle_dev\\qwen3-8b-4bit\\20261202T090949Z\\predictions.jsonl",
+      "n_predictions": 96,
+      "keyfact": {
+        "n_evaluated": 96,
+        "n_unique_questions": 32,
+        "n_answerable": 96,
+        "coverage": 0.8,
+        "strict_correctness": 0.5625,
+        "strict_correctness_answerable": 0.5625,
+        "soft_keyfact_recall": 0.6812,
+        "format_ok_rate": 0.9688,
+        "mean_token_f1": 0.525,
+        "exact_match_rate": 0.0,
+        "per_question_mean": {
+          "dev_c_01": 1.0,
+          "dev_c_02": 1.0,
+          "dev_c_03": 0.0,
+          "dev_c_04": 1.0,
+          "dev_c_05": 1.0,
+          "dev_c_06": 0.0,
+          "dev_c_07": 1.0,
+          "dev_c_08": 1.0,
+          "dev_a_01": 0.0,
+          "dev_a_02": 1.0,
+          "dev_a_03": 1.0,
+          "dev_a_04": 1.0,
+          "dev_a_05": 0.0,
+          "dev_a_06": 0.0,
+          "dev_a_07": 1.0,
+          "dev_a_08": 1.0,
+          "dev_d_01": 0.0,
+          "dev_d_02": 1.0,
+          "dev_d_03": 1.0,
+          "dev_d_04": 1.0,
+          "dev_d_05": 0.0,
+          "dev_d_06": 1.0,
+          "dev_d_07": 1.0,
+          "dev_d_08": 1.0,
+          "draft_b_01": 0.0,
+          "draft_b_02": 0.0,
+          "draft_b_03": 0.0,
+          "draft_b_04": 1.0,
+          "draft_b_05": 0.0,
+          "draft_b_06": 0.0,
+          "draft_b_07": 0.0,
+          "draft_b_08": 0.0
+        },
+        "per_question_binary": {
+          "dev_c_01": 1,
+          "dev_c_02": 1,
+          "dev_c_03": 0,
+          "dev_c_04": 1,
+          "dev_c_05": 1,
+          "dev_c_06": 0,
+          "dev_c_07": 1,
+          "dev_c_08": 1,
+          "dev_a_01": 0,
+          "dev_a_02": 1,
+          "dev_a_03": 1,
+          "dev_a_04": 1,
+          "dev_a_05": 0,
+          "dev_a_06": 0,
+          "dev_a_07": 1,
+          "dev_a_08": 1,
+          "dev_d_01": 0,
+          "dev_d_02": 1,
+          "dev_d_03": 1,
+          "dev_d_04": 1,
+          "dev_d_05": 0,
+          "dev_d_06": 1,
+          "dev_d_07": 1,
+          "dev_d_08": 1,
+          "draft_b_01": 0,
+          "draft_b_02": 0,
+          "draft_b_03": 0,
+          "draft_b_04": 1,
+          "draft_b_05": 0,
+          "draft_b_06": 0,
+          "draft_b_07": 0,
+          "draft_b_08": 0
+        },
+        "per_question_runs": {
+          "dev_c_01": [
+            1,
+            1,
+            1
+          ],
+          "dev_c_02": [
+            1,
+            1,
+            1
+          ],
+          "dev_c_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_04": [
+            1,
+            1,
+            1
+          ],
+          "dev_c_05": [
+            1,
+            1,
+            1
+          ],
+          "dev_c_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_07": [
+            1,
+            1,
+            1
+          ],
+          "dev_c_08": [
+            1,
+            1,
+            1
+          ],
+          "dev_a_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_02": [
+            1,
+            1,
+            1
+          ],
+          "dev_a_03": [
+            1,
+            1,
+            1
+          ],
+          "dev_a_04": [
+            1,
+            1,
+            1
+          ],
+          "dev_a_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_07": [
+            1,
+            1,
+            1
+          ],
+          "dev_a_08": [
+            1,
+            1,
+            1
+          ],
+          "dev_d_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_02": [
+            1,
+            1,
+            1
+          ],
+          "dev_d_03": [
+            1,
+            1,
+            1
+          ],
+          "dev_d_04": [
+            1,
+            1,
+            1
+          ],
+          "dev_d_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_06": [
+            1,
+            1,
+            1
+          ],
+          "dev_d_07": [
+            1,
+            1,
+            1
+          ],
+          "dev_d_08": [
+            1,
+            1,
+            1
+          ],
+          "draft_b_01": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_02": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_03": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_04": [
+            1,
+            1,
+            1
+          ],
+          "draft_b_05": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_06": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_07": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_08": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "strict_correctness_ci": {
+        "mean": 0.5625,
+        "ci_low": 0.4062,
+        "ci_high": 0.75,
+        "n": 32,
+        "ci_level": 0.95,
+        "n_resamples": 2000,
+        "seed": 42
+      },
+      "citation": {
+        "n_evaluated": 96,
+        "citation_precision": 0.9,
+        "citation_recall": 0.8594,
+        "invalid_citation_rate": 0.0,
+        "total_invalid_citations": 0
+      },
+      "abstention": {
+        "n_evaluated": 96,
+        "tp": 0,
+        "fn": 0,
+        "fp": 3,
+        "tn": 93,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "false_answer_rate": null,
+        "over_abstention_rate": 0.0312,
+        "n_answerable_with_evidence": 93,
+        "over_abstention_with_evidence": 0.0323,
+        "n_answerable_without_evidence": 3,
+        "over_abstention_without_evidence": 0.0
+      },
+      "efficiency": {
+        "model": "qwen3-8b-4bit",
+        "precision": "4bit",
+        "hardware_label": "NVIDIA GeForce RTX 3070",
+        "n_samples": 96,
+        "load_time_s": null,
+        "peak_vram_mb": 6268.81,
+        "latency_p50_s": 2.356,
+        "latency_p95_s": 9.8857,
+        "tokens_per_sec": 19.48,
+        "mean_tokens_in": 431.94,
+        "mean_tokens_out": 56.59,
+        "is_reference_hardware": true,
+        "latency_status": "measured",
+        "error_count": 0,
+        "warmup_excluded": 0
+      },
+      "faithfulness": null,
+      "success_targets": {
+        "strict_correctness": {
+          "value": 0.5625,
+          "operator": ">=",
+          "target": 0.8,
+          "meets_target": false
+        },
+        "faithfulness": {
+          "value": null,
+          "operator": ">=",
+          "target": 0.9,
+          "meets_target": null
+        },
+        "format_ok_rate": {
+          "value": 0.9688,
+          "operator": ">=",
+          "target": 0.95,
+          "meets_target": true
+        },
+        "abstention_recall": {
+          "value": null,
+          "operator": ">=",
+          "target": 0.8,
+          "meets_target": null
+        },
+        "over_abstention_rate": {
+          "value": 0.0312,
+          "operator": "<=",
+          "target": 0.1,
+          "meets_target": true
+        }
+      }
+    },
+    {
+      "system_id": "qwen3-0.6b-4bit (4bit)",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "predictions_path": "D:\\Personal Documents\\Studies\\College\\Semester 5\\NLP\\academic-rag-chatbot\\runs\\local\\e4_retrieved_dev\\qwen3-0.6b-4bit\\20261202T091715Z\\predictions.jsonl",
+      "n_predictions": 96,
+      "keyfact": {
+        "n_evaluated": 96,
+        "n_unique_questions": 32,
+        "n_answerable": 96,
+        "coverage": 0.8,
+        "strict_correctness": 0.0,
+        "strict_correctness_answerable": 0.0,
+        "soft_keyfact_recall": 0.0104,
+        "format_ok_rate": 0.5312,
+        "mean_token_f1": 0.0,
+        "exact_match_rate": 0.0,
+        "per_question_mean": {
+          "dev_c_01": 0.0,
+          "dev_c_02": 0.0,
+          "dev_c_03": 0.0,
+          "dev_c_04": 0.0,
+          "dev_c_05": 0.0,
+          "dev_c_06": 0.0,
+          "dev_c_07": 0.0,
+          "dev_c_08": 0.0,
+          "dev_a_01": 0.0,
+          "dev_a_02": 0.0,
+          "dev_a_03": 0.0,
+          "dev_a_04": 0.0,
+          "dev_a_05": 0.0,
+          "dev_a_06": 0.0,
+          "dev_a_07": 0.0,
+          "dev_a_08": 0.0,
+          "dev_d_01": 0.0,
+          "dev_d_02": 0.0,
+          "dev_d_03": 0.0,
+          "dev_d_04": 0.0,
+          "dev_d_05": 0.0,
+          "dev_d_06": 0.0,
+          "dev_d_07": 0.0,
+          "dev_d_08": 0.0,
+          "draft_b_01": 0.0,
+          "draft_b_02": 0.0,
+          "draft_b_03": 0.0,
+          "draft_b_04": 0.0,
+          "draft_b_05": 0.0,
+          "draft_b_06": 0.0,
+          "draft_b_07": 0.0,
+          "draft_b_08": 0.0
+        },
+        "per_question_binary": {
+          "dev_c_01": 0,
+          "dev_c_02": 0,
+          "dev_c_03": 0,
+          "dev_c_04": 0,
+          "dev_c_05": 0,
+          "dev_c_06": 0,
+          "dev_c_07": 0,
+          "dev_c_08": 0,
+          "dev_a_01": 0,
+          "dev_a_02": 0,
+          "dev_a_03": 0,
+          "dev_a_04": 0,
+          "dev_a_05": 0,
+          "dev_a_06": 0,
+          "dev_a_07": 0,
+          "dev_a_08": 0,
+          "dev_d_01": 0,
+          "dev_d_02": 0,
+          "dev_d_03": 0,
+          "dev_d_04": 0,
+          "dev_d_05": 0,
+          "dev_d_06": 0,
+          "dev_d_07": 0,
+          "dev_d_08": 0,
+          "draft_b_01": 0,
+          "draft_b_02": 0,
+          "draft_b_03": 0,
+          "draft_b_04": 0,
+          "draft_b_05": 0,
+          "draft_b_06": 0,
+          "draft_b_07": 0,
+          "draft_b_08": 0
+        },
+        "per_question_runs": {
+          "dev_c_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_02": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_04": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_08": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_02": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_04": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_08": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_02": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_03": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_04": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_08": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_01": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_02": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_03": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_04": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_05": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_06": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_07": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_08": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "strict_correctness_ci": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 32,
+        "ci_level": 0.95,
+        "n_resamples": 2000,
+        "seed": 42
+      },
+      "citation": {
+        "n_evaluated": 96,
+        "citation_precision": 0.6538,
+        "citation_recall": 0.3906,
+        "invalid_citation_rate": 0.0312,
+        "total_invalid_citations": 3
+      },
+      "abstention": {
+        "n_evaluated": 96,
+        "tp": 0,
+        "fn": 0,
+        "fp": 51,
+        "tn": 45,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "false_answer_rate": null,
+        "over_abstention_rate": 0.5312,
+        "n_answerable_with_evidence": 93,
+        "over_abstention_with_evidence": 0.5484,
+        "n_answerable_without_evidence": 3,
+        "over_abstention_without_evidence": 0.0
+      },
+      "efficiency": {
+        "model": "qwen3-0.6b-4bit",
+        "precision": "4bit",
+        "hardware_label": "NVIDIA GeForce RTX 3070",
+        "n_samples": 96,
+        "load_time_s": null,
+        "peak_vram_mb": 720.31,
+        "latency_p50_s": 0.5213,
+        "latency_p95_s": 3.1935,
+        "tokens_per_sec": 26.17,
+        "mean_tokens_in": 1103.94,
+        "mean_tokens_out": 15.78,
+        "is_reference_hardware": true,
+        "latency_status": "measured",
+        "error_count": 0,
+        "warmup_excluded": 0
+      },
+      "faithfulness": null,
+      "success_targets": {
+        "strict_correctness": {
+          "value": 0.0,
+          "operator": ">=",
+          "target": 0.8,
+          "meets_target": false
+        },
+        "faithfulness": {
+          "value": null,
+          "operator": ">=",
+          "target": 0.9,
+          "meets_target": null
+        },
+        "format_ok_rate": {
+          "value": 0.5312,
+          "operator": ">=",
+          "target": 0.95,
+          "meets_target": false
+        },
+        "abstention_recall": {
+          "value": null,
+          "operator": ">=",
+          "target": 0.8,
+          "meets_target": null
+        },
+        "over_abstention_rate": {
+          "value": 0.5312,
+          "operator": "<=",
+          "target": 0.1,
+          "meets_target": false
+        }
+      }
+    },
+    {
+      "system_id": "qwen3-8b-4bit (4bit)",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "predictions_path": "D:\\Personal Documents\\Studies\\College\\Semester 5\\NLP\\academic-rag-chatbot\\runs\\local\\e4_retrieved_dev\\qwen3-8b-4bit\\20261202T091715Z\\predictions.jsonl",
+      "n_predictions": 96,
+      "keyfact": {
+        "n_evaluated": 96,
+        "n_unique_questions": 32,
+        "n_answerable": 96,
+        "coverage": 0.8,
+        "strict_correctness": 0.5625,
+        "strict_correctness_answerable": 0.5625,
+        "soft_keyfact_recall": 0.7115,
+        "format_ok_rate": 1.0,
+        "mean_token_f1": 0.5237,
+        "exact_match_rate": 0.0,
+        "per_question_mean": {
+          "dev_c_01": 0.0,
+          "dev_c_02": 1.0,
+          "dev_c_03": 1.0,
+          "dev_c_04": 1.0,
+          "dev_c_05": 1.0,
+          "dev_c_06": 0.0,
+          "dev_c_07": 1.0,
+          "dev_c_08": 1.0,
+          "dev_a_01": 1.0,
+          "dev_a_02": 1.0,
+          "dev_a_03": 1.0,
+          "dev_a_04": 1.0,
+          "dev_a_05": 0.0,
+          "dev_a_06": 1.0,
+          "dev_a_07": 0.0,
+          "dev_a_08": 0.0,
+          "dev_d_01": 0.0,
+          "dev_d_02": 1.0,
+          "dev_d_03": 1.0,
+          "dev_d_04": 1.0,
+          "dev_d_05": 0.0,
+          "dev_d_06": 1.0,
+          "dev_d_07": 1.0,
+          "dev_d_08": 1.0,
+          "draft_b_01": 0.0,
+          "draft_b_02": 0.0,
+          "draft_b_03": 0.0,
+          "draft_b_04": 1.0,
+          "draft_b_05": 0.0,
+          "draft_b_06": 0.0,
+          "draft_b_07": 0.0,
+          "draft_b_08": 0.0
+        },
+        "per_question_binary": {
+          "dev_c_01": 0,
+          "dev_c_02": 1,
+          "dev_c_03": 1,
+          "dev_c_04": 1,
+          "dev_c_05": 1,
+          "dev_c_06": 0,
+          "dev_c_07": 1,
+          "dev_c_08": 1,
+          "dev_a_01": 1,
+          "dev_a_02": 1,
+          "dev_a_03": 1,
+          "dev_a_04": 1,
+          "dev_a_05": 0,
+          "dev_a_06": 1,
+          "dev_a_07": 0,
+          "dev_a_08": 0,
+          "dev_d_01": 0,
+          "dev_d_02": 1,
+          "dev_d_03": 1,
+          "dev_d_04": 1,
+          "dev_d_05": 0,
+          "dev_d_06": 1,
+          "dev_d_07": 1,
+          "dev_d_08": 1,
+          "draft_b_01": 0,
+          "draft_b_02": 0,
+          "draft_b_03": 0,
+          "draft_b_04": 1,
+          "draft_b_05": 0,
+          "draft_b_06": 0,
+          "draft_b_07": 0,
+          "draft_b_08": 0
+        },
+        "per_question_runs": {
+          "dev_c_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_02": [
+            1,
+            1,
+            1
+          ],
+          "dev_c_03": [
+            1,
+            1,
+            1
+          ],
+          "dev_c_04": [
+            1,
+            1,
+            1
+          ],
+          "dev_c_05": [
+            1,
+            1,
+            1
+          ],
+          "dev_c_06": [
+            0,
+            0,
+            0
+          ],
+          "dev_c_07": [
+            1,
+            1,
+            1
+          ],
+          "dev_c_08": [
+            1,
+            1,
+            1
+          ],
+          "dev_a_01": [
+            1,
+            1,
+            1
+          ],
+          "dev_a_02": [
+            1,
+            1,
+            1
+          ],
+          "dev_a_03": [
+            1,
+            1,
+            1
+          ],
+          "dev_a_04": [
+            1,
+            1,
+            1
+          ],
+          "dev_a_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_06": [
+            1,
+            1,
+            1
+          ],
+          "dev_a_07": [
+            0,
+            0,
+            0
+          ],
+          "dev_a_08": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_01": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_02": [
+            1,
+            1,
+            1
+          ],
+          "dev_d_03": [
+            1,
+            1,
+            1
+          ],
+          "dev_d_04": [
+            1,
+            1,
+            1
+          ],
+          "dev_d_05": [
+            0,
+            0,
+            0
+          ],
+          "dev_d_06": [
+            1,
+            1,
+            1
+          ],
+          "dev_d_07": [
+            1,
+            1,
+            1
+          ],
+          "dev_d_08": [
+            1,
+            1,
+            1
+          ],
+          "draft_b_01": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_02": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_03": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_04": [
+            1,
+            1,
+            1
+          ],
+          "draft_b_05": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_06": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_07": [
+            0,
+            0,
+            0
+          ],
+          "draft_b_08": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "strict_correctness_ci": {
+        "mean": 0.5625,
+        "ci_low": 0.375,
+        "ci_high": 0.7188,
+        "n": 32,
+        "ci_level": 0.95,
+        "n_resamples": 2000,
+        "seed": 42
+      },
+      "citation": {
+        "n_evaluated": 96,
+        "citation_precision": 0.875,
+        "citation_recall": 0.9375,
+        "invalid_citation_rate": 0.0,
+        "total_invalid_citations": 0
+      },
+      "abstention": {
+        "n_evaluated": 96,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 96,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "false_answer_rate": null,
+        "over_abstention_rate": 0.0,
+        "n_answerable_with_evidence": 93,
+        "over_abstention_with_evidence": 0.0,
+        "n_answerable_without_evidence": 3,
+        "over_abstention_without_evidence": 0.0
+      },
+      "efficiency": {
+        "model": "qwen3-8b-4bit",
+        "precision": "4bit",
+        "hardware_label": "NVIDIA GeForce RTX 3070",
+        "n_samples": 96,
+        "load_time_s": null,
+        "peak_vram_mb": 6248.24,
+        "latency_p50_s": 2.7083,
+        "latency_p95_s": 7.4962,
+        "tokens_per_sec": 17.53,
+        "mean_tokens_in": 1103.94,
+        "mean_tokens_out": 58.25,
+        "is_reference_hardware": true,
+        "latency_status": "measured",
+        "error_count": 0,
+        "warmup_excluded": 0
+      },
+      "faithfulness": null,
+      "success_targets": {
+        "strict_correctness": {
+          "value": 0.5625,
+          "operator": ">=",
+          "target": 0.8,
+          "meets_target": false
+        },
+        "faithfulness": {
+          "value": null,
+          "operator": ">=",
+          "target": 0.9,
+          "meets_target": null
+        },
+        "format_ok_rate": {
+          "value": 1.0,
+          "operator": ">=",
+          "target": 0.95,
+          "meets_target": true
+        },
+        "abstention_recall": {
+          "value": null,
+          "operator": ">=",
+          "target": 0.8,
+          "meets_target": null
+        },
+        "over_abstention_rate": {
+          "value": 0.0,
+          "operator": "<=",
+          "target": 0.1,
+          "meets_target": true
+        }
+      }
+    }
+  ],
+  "pairwise_stats": [
+    {
+      "system_a": "qwen3-0.6b-4bit (4bit)",
+      "system_b": "qwen3-8b-4bit (4bit)",
+      "paired_bootstrap": {
+        "mean_a": 0.0,
+        "mean_b": 0.5625,
+        "mean_diff": 0.5625,
+        "ci_low": 0.4062,
+        "ci_high": 0.7188,
+        "n_paired": 32,
+        "is_inconclusive": false
+      },
+      "mcnemar": {
+        "n_paired": 32,
+        "n11": 0,
+        "n10_correct_to_wrong": 0,
+        "n01_wrong_to_correct": 18,
+        "n00": 14,
+        "p_value": 8e-06,
+        "p_value_holm": 8e-06
+      },
+      "flips": {
+        "n_paired": 32,
+        "correct_to_wrong": 0,
+        "wrong_to_correct": 18,
+        "net_gain": 18,
+        "flip_rate": 0.5625,
+        "correct_to_wrong_qids": [],
+        "wrong_to_correct_qids": [
+          "dev_a_01",
+          "dev_a_02",
+          "dev_a_03",
+          "dev_a_04",
+          "dev_a_06",
+          "dev_c_02",
+          "dev_c_03",
+          "dev_c_04",
+          "dev_c_05",
+          "dev_c_07",
+          "dev_c_08",
+          "dev_d_02",
+          "dev_d_03",
+          "dev_d_04",
+          "dev_d_06",
+          "dev_d_07",
+          "dev_d_08",
+          "draft_b_04"
+        ],
+        "repeat_instability_a": null,
+        "repeat_instability_b": null
+      }
+    }
+  ]
+}
