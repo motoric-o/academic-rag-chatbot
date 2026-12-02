@@ -1,0 +1,17 @@
+{
+  "model": "qwen3-0.6b-4bit",
+  "precision": "4bit",
+  "hardware_label": "NVIDIA GeForce RTX 3070",
+  "n_samples": 96,
+  "load_time_s": 2.9533,
+  "peak_vram_mb": 539.06,
+  "latency_p50_s": 1.3329,
+  "latency_p95_s": 2.7605,
+  "tokens_per_sec": 28.07,
+  "mean_tokens_in": 57.84,
+  "mean_tokens_out": 40.09,
+  "is_reference_hardware": true,
+  "latency_status": "measured",
+  "error_count": 0,
+  "warmup_excluded": 1
+}

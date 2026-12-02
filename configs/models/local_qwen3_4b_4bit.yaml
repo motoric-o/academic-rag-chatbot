@@ -2,8 +2,8 @@
 name: "qwen3-4b-4bit"
 family: "qwen3"
 provider: "local_hf"
-hf_model_id: "Qwen/Qwen3-4B"  # [VERIFY] pin exact revision hash once verified
-revision: null
+hf_model_id: "Qwen/Qwen3-4B"
+revision: "1cfa9a7208912126459214e8b04321603b3df60c"
 params_b: 4.0
 active_params_b: 4.0
 precision: "4bit"

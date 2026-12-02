@@ -1,0 +1,11 @@
+# E4 (Oracle half): Oracle context on dev answerable questions (RQ4, exploratory)
+name: "e4_oracle_dev"
+description: "Oracle gold-section context on dev answerable questions"
+split: "dev"
+answerable_only: true
+use_context: true
+contexts_cache_path: "data/cache/contexts_oracle.jsonl"
+repeats: 3
+models:
+  - "configs/models/local_qwen3_0.6b_4bit.yaml"
+  - "configs/models/local_qwen3_8b_4bit.yaml"
