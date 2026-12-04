@@ -1,0 +1,13 @@
+{
+  "exp_name": "e3_hosted_dev",
+  "model_name": "hosted_groq_qwen_27b",
+  "run_id": "20261204_dev",
+  "split": "dev",
+  "answerable_only": false,
+  "total_questions": 40,
+  "repeats": 3,
+  "top_k_context": 4,
+  "total_records": 120,
+  "stopped_for_quota": false,
+  "output_file": "runs\\hosted\\e3_hosted_dev\\hosted_groq_qwen_27b\\20261204_dev\\predictions.jsonl"
+}

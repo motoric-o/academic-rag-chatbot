@@ -79,7 +79,13 @@ Copy `.env.example` to `.env` and fill in any keys required for your role. Never
 
 ### Member C — Hosted Models, Pipeline & Backend API
 - **Scope:** `src/regqa/models/base.py`, `hosted_openai_compat.py`, `rate_limiter.py`, `src/regqa/generation/`, `src/regqa/pipeline.py`, `src/regqa/api/`, `scripts/run_experiment.py`, shared configs & utils
-- **Notes:** _TBD by Member C._
+- **Notes:**
+  - Confirmed Groq free-tier model IDs & live limits (`x-ratelimit-limit-requests: 1000` RPD, `x-ratelimit-limit-tokens: 8000` TPM) for `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, and `qwen/qwen3.8-27b`.
+  - Backend `/api/ask` and `/api/compare` default to `replay` mode, serving saved predictions from `runs/` mapped against `data/eval/eval_set.jsonl`, `data/cache/contexts.jsonl`, and `data/source_en/corpus.json` (with canned fallback).
+- **Commands:**
+  - Unit tests: `pytest tests/hosted/ -v`
+  - Hosted dev-split run: `python scripts/run_experiment.py --config configs/experiments/e3_hosted_dev.yaml --run-id <run_id>`
+  - Export OpenAPI schema: `python scripts/export_openapi.py`
 
 ### Member D — Frontend & Model-Based Evaluation
 - **Scope:** `frontend/` (except `compare/` and `telemetry/`), `faithfulness.py`, `judge.py`, `error_taxonomy.py`, `scripts/evaluate.py`, `results/`

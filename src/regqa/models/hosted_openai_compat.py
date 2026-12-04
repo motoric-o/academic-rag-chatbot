@@ -72,11 +72,12 @@ class HostedOpenAICompatAdapter(ModelAdapter):
         messages: list[dict[str, str]],
         gen_config: GenerationConfig,
     ) -> GenerationResult:
-        """Call Groq API with rate limiting, retry backoff, and telemetry capture."""
-        estimated_prompt_tokens = sum(len(m.get("content", "").split()) for m in messages) * 2
-        estimated_tokens = estimated_prompt_tokens + gen_config.max_new_tokens
+        """Call Groq API with rate limiting, header sync, retry backoff, and telemetry."""
+        word_count = sum(len(m.get("content", "").split()) for m in messages)
+        estimated_prompt_tokens = max(16, int(word_count * 1.4))
+        estimated_tokens = estimated_prompt_tokens + min(gen_config.max_new_tokens, 128)
 
-        max_retries = 3
+        max_retries = 4
         last_error = None
 
         for attempt in range(max_retries):
@@ -95,8 +96,12 @@ class HostedOpenAICompatAdapter(ModelAdapter):
                     kwargs["extra_body"] = {"reasoning_effort": self.reasoning_effort}
 
                 start_time = time.perf_counter()
-                response = client.chat.completions.create(**kwargs)
+                raw_response = client.chat.completions.with_raw_response.create(**kwargs)
                 latency = time.perf_counter() - start_time
+
+                response = raw_response.parse()
+                resp_headers = {k.lower(): v for k, v in raw_response.headers.items()}
+                self.rate_limiter.update_from_headers(resp_headers)
 
                 choice = response.choices[0]
                 raw_output = choice.message.content or ""
@@ -130,13 +135,14 @@ class HostedOpenAICompatAdapter(ModelAdapter):
                 if "429" in err_str or "rate_limit" in err_str.lower():
                     retry_after: float | None = None
                     headers = getattr(getattr(e, "response", None), "headers", None)
-                    if headers and "retry-after" in {k.lower(): v for k, v in headers.items()}:
-                        raw_ra = {k.lower(): v for k, v in headers.items()}["retry-after"]
-                        try:
-                            retry_after = float(raw_ra)
-                        except (ValueError, TypeError):
-                            retry_after = None
-                    wait_s = retry_after if retry_after is not None else 5.0 * (attempt + 1)
+                    if headers:
+                        lower_headers = {k.lower(): v for k, v in headers.items()}
+                        if "retry-after" in lower_headers:
+                            try:
+                                retry_after = float(lower_headers["retry-after"])
+                            except (ValueError, TypeError):
+                                retry_after = None
+                    wait_s = retry_after if retry_after is not None else 8.0 * (attempt + 1)
                     logger.warning(
                         f"Groq 429 rate limit hit for {self.model_id}. "
                         f"Backing off {wait_s:.1f}s... (attempt {attempt + 1})"
