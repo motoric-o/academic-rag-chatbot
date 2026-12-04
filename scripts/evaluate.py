@@ -49,7 +49,10 @@ def cmd_evaluate(args: argparse.Namespace) -> None:
     )
     from regqa.evaluation.abstention import evaluate_abstention_batch
     from regqa.evaluation.citation import evaluate_citation_batch
-    from regqa.evaluation.faithfulness import evaluate_faithfulness_batch
+    from regqa.evaluation.faithfulness import (
+        evaluate_faithfulness_batch,
+        validate_nli_against_human,
+    )
     from regqa.evaluation.keyfact import evaluate_keyfact_batch
 
     predictions = load_jsonl(args.predictions)
@@ -67,7 +70,12 @@ def cmd_evaluate(args: argparse.Namespace) -> None:
 
     contexts_by_qid = None
     if args.contexts and Path(args.contexts).is_file():
-        contexts_by_qid = {str(r["qid"]): r for r in load_jsonl(args.contexts)}
+        contexts_by_qid = {}
+        for row in load_jsonl(args.contexts):
+            qid = str(row["qid"])
+            contexts_by_qid[qid] = row
+            if qid.startswith("draft_b_"):
+                contexts_by_qid["dev_b_" + qid.removeprefix("draft_b_")] = row
         cit = evaluate_citation_batch(predictions, eval_set, contexts_by_qid)
         print("\n=== Citation Quality ===")
         print(f"  Citation precision:  {cit['citation_precision']}")
@@ -106,10 +114,20 @@ def cmd_evaluate(args: argparse.Namespace) -> None:
             predictions,
             threshold=args.threshold,
             use_model=not args.no_model,
+            contexts_by_qid=contexts_by_qid,
         )
         print(f"  Mean faithfulness:   {faith_results['mean_faithfulness']:.3f}")
         print(f"  Hallucination rate:  {faith_results['hallucination_rate']:.3f}")
         print(f"  Num predictions:     {faith_results['num_predictions']}")
+
+        if getattr(args, "validate_nli", None):
+            human_labels = load_jsonl(args.validate_nli)
+            nli_val = validate_nli_against_human(faith_results, human_labels)
+            faith_results["human_validation"] = nli_val
+            print(
+                f"  NLI vs Human (n={nli_val['n_compared']}): "
+                f"acc={nli_val['accuracy']:.1%}, F1={nli_val['f1']:.3f}"
+            )
 
         # Save detailed results
         output_path = Path(args.predictions).parent / "faithfulness_results.json"
@@ -140,6 +158,69 @@ def cmd_agreement(args: argparse.Namespace) -> None:
     print(f"  Overlapping items: {result['n_overlap']}")
     print(f"  Exact agreement:   {result['agreement_pct']:.1f}%")
     print(f"  Cohen's kappa:     {result['kappa']:.3f}")
+
+
+def cmd_create_team_sheets(args: argparse.Namespace) -> None:
+    """Split a stratified human-rating sample across 4 raters with 20% overlap."""
+    from regqa.evaluation.judge import build_stratified_rating_sheets
+
+    predictions: list[dict] = []
+    for path in args.predictions:
+        predictions.extend(load_jsonl(path))
+
+    eval_set = load_eval_set(args.eval_set)
+    manifest = build_stratified_rating_sheets(
+        predictions,
+        eval_set,
+        args.output_dir,
+        per_system=args.per_system,
+        overlap_ratio=args.overlap,
+        seed=args.seed,
+    )
+    print("=== Team Human Rating Sheets Created ===")
+    print(f"  Unique sampled items: {manifest['n_unique_items']}")
+    print(f"  Overlap items (20%):  {manifest['n_overlap_items']}")
+    print(f"  Per-rater counts:     {manifest['per_rater_counts']}")
+    print(f"  Output directory:     {args.output_dir}")
+
+
+def cmd_judge(args: argparse.Namespace) -> None:
+    """Run secondary LLM judge (Gemini) and optional human-agreement comparison."""
+    from regqa.evaluation.judge import (
+        evaluate_judge_vs_human,
+        load_human_ratings,
+        run_llm_judge_batch,
+    )
+
+    predictions = load_jsonl(args.predictions)
+    if args.limit is not None:
+        predictions = predictions[: args.limit]
+    eval_set = load_eval_set(args.eval_set)
+
+    dry_run_fn = (
+        (lambda _msgs: '{"rating": 1, "rationale": "DRY_RUN placeholder"}')
+        if args.dry_run
+        else None
+    )
+    result = run_llm_judge_batch(
+        predictions,
+        eval_set,
+        judge_fn=dry_run_fn,
+        model=args.model,
+        delay_s=args.delay,
+    )
+
+    if args.human_ratings and Path(args.human_ratings).is_file():
+        human = load_human_ratings(args.human_ratings)
+        result["judge_vs_human"] = evaluate_judge_vs_human(result["ratings"], human)
+
+    output_path = Path(args.output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("=== LLM Judge Complete ===")
+    print(f"  Rated: {result['n_rated']}/{result['n_total']} (errors={result['n_errors']})")
+    print(f"  Mean rating: {result['mean_rating']:.3f} | Dist: {result['distribution']}")
+    print(f"  Saved: {output_path}")
 
 
 def main() -> None:
@@ -175,6 +256,11 @@ def main() -> None:
         action="store_true",
         help="Skip loading NLI model (placeholder mode)",
     )
+    p_eval.add_argument(
+        "--validate-nli",
+        default=None,
+        help="Optional blind human-labeled JSONL for NLI validation (§11.2)",
+    )
 
     # --- create-rating-sheet ---
     p_sheet = subparsers.add_parser(
@@ -186,6 +272,37 @@ def main() -> None:
     p_sheet.add_argument(
         "--output", default=None, help="Output CSV path"
     )
+
+    # --- create-team-sheets ---
+    p_team = subparsers.add_parser(
+        "create-team-sheets",
+        help="Create stratified 4-rater CSV sheets with 20%% overlap (M7)",
+    )
+    p_team.add_argument(
+        "--predictions", nargs="+", required=True, help="One or more predictions.jsonl paths"
+    )
+    p_team.add_argument("--eval-set", default=None, help="Path to eval_set.jsonl")
+    p_team.add_argument(
+        "--output-dir",
+        default="results/human_rating_team_week3",
+        help="Directory for per-rater CSVs and manifest",
+    )
+    p_team.add_argument("--per-system", type=int, default=60, help="Target sample per system")
+    p_team.add_argument("--overlap", type=float, default=0.20, help="Overlap ratio (default: 0.20)")
+    p_team.add_argument("--seed", type=int, default=42, help="Sampling seed")
+
+    # --- judge ---
+    p_judge = subparsers.add_parser(
+        "judge", help="Run secondary Gemini LLM judge (M7)"
+    )
+    p_judge.add_argument("--predictions", required=True, help="Path to predictions.jsonl")
+    p_judge.add_argument("--eval-set", default=None, help="Path to eval_set.jsonl")
+    p_judge.add_argument("--output", default="results/judge_ratings.json", help="Output JSON path")
+    p_judge.add_argument("--model", default="gemini-2.5-flash", help="Gemini model ID")
+    p_judge.add_argument("--human-ratings", default=None, help="Optional human CSV for kappa")
+    p_judge.add_argument("--limit", type=int, default=None, help="Max predictions to rate")
+    p_judge.add_argument("--delay", type=float, default=0.0, help="Delay seconds between calls")
+    p_judge.add_argument("--dry-run", action="store_true", help="Skip live API call")
 
     # --- agreement ---
     p_agree = subparsers.add_parser(
@@ -200,6 +317,10 @@ def main() -> None:
         cmd_evaluate(args)
     elif args.command == "create-rating-sheet":
         cmd_create_rating_sheet(args)
+    elif args.command == "create-team-sheets":
+        cmd_create_team_sheets(args)
+    elif args.command == "judge":
+        cmd_judge(args)
     elif args.command == "agreement":
         cmd_agreement(args)
     else:

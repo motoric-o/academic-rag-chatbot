@@ -15,7 +15,13 @@ from __future__ import annotations
 
 import csv
 import json
-from dataclasses import dataclass
+import math
+import os
+import random
+import time
+from collections import Counter, defaultdict
+from collections.abc import Callable, Sequence
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -291,3 +297,319 @@ def compute_agreement(
         "n_overlap": len(overlap_keys),
         "agreement_pct": exact_match / len(overlap_keys) * 100,
     }
+
+
+# ---------------------------------------------------------------------------
+#  Secondary LLM judge runner (spec §0.5, §11.1, M7)
+# ---------------------------------------------------------------------------
+
+
+def extract_prediction_answer(prediction: dict[str, Any]) -> str:
+    """Extract generated answer text from a §13 predictions row or simplified dict."""
+    if prediction.get("error") is not None:
+        return f"[ERROR: {prediction.get('error')}]"
+    parsed = prediction.get("parsed")
+    if isinstance(parsed, dict):
+        if parsed.get("abstained"):
+            return "NOT_FOUND"
+        return str(parsed.get("answer_text", ""))
+    return str(prediction.get("answer_text", prediction.get("answer", "")))
+
+
+def call_gemini_judge(
+    messages: list[dict[str, str]],
+    *,
+    model: str = "gemini-2.5-flash",
+    api_key: str | None = None,
+    timeout_s: float = 30.0,
+) -> str:
+    """Call Google Gemini generateContent REST API for secondary LLM judging."""
+    import httpx
+
+    key = api_key or os.getenv("GEMINI_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError(
+            "GEMINI_API_KEY is missing. Add it to .env before running live LLM judge."
+        )
+
+    system_text = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+    user_text = "\n\n".join(m["content"] for m in messages if m["role"] != "system")
+    payload: dict[str, Any] = {
+        "contents": [{"role": "user", "parts": [{"text": user_text}]}],
+        "generationConfig": {"temperature": 0.0, "maxOutputTokens": 256},
+    }
+    if system_text:
+        payload["systemInstruction"] = {"parts": [{"text": system_text}]}
+
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{model}:generateContent?key={key}"
+    )
+    with httpx.Client(timeout=timeout_s) as client:
+        resp = client.post(url, json=payload)
+        resp.raise_for_status()
+        data = resp.json()
+
+    candidates = data.get("candidates") or []
+    if not candidates:
+        raise ValueError(f"Gemini judge returned no candidates: {data}")
+    parts = ((candidates[0].get("content") or {}).get("parts")) or []
+    text = "".join(str(p.get("text", "")) for p in parts).strip()
+    if not text:
+        raise ValueError("Gemini judge returned empty text")
+    return text
+
+
+def run_llm_judge_batch(
+    predictions: Sequence[dict[str, Any]],
+    eval_set: dict[str, dict[str, Any]],
+    *,
+    judge_fn: Callable[[list[dict[str, str]]], str] | None = None,
+    model: str = "gemini-2.5-flash",
+    api_key: str | None = None,
+    delay_s: float = 0.0,
+) -> dict[str, Any]:
+    """Rate a batch of predictions using an LLM judge (custom fn or Gemini API)."""
+    caller = judge_fn or (lambda msgs: call_gemini_judge(msgs, model=model, api_key=api_key))
+
+    ratings: list[JudgeRating] = []
+    errors: list[dict[str, Any]] = []
+    counts: Counter[int] = Counter()
+
+    for idx, pred in enumerate(predictions):
+        qid = str(pred.get("qid", ""))
+        eval_item = eval_set.get(qid, {})
+        question = str(eval_item.get("question", pred.get("question", "")))
+        gold_answer = str(eval_item.get("gold_answer", pred.get("gold_answer", "")))
+        model_answer = extract_prediction_answer(pred)
+
+        messages = build_judge_prompt(question, gold_answer, model_answer)
+        try:
+            raw = caller(messages)
+            parsed = parse_judge_response(raw)
+            jr = JudgeRating(
+                qid=qid,
+                model=str(pred.get("model", "")),
+                precision=str(pred.get("precision", "")),
+                answer=model_answer,
+                gold_answer=gold_answer,
+                rating=parsed["rating"],
+                rationale=parsed["rationale"],
+            )
+            ratings.append(jr)
+            counts[jr.rating] += 1
+        except Exception as exc:  # noqa: BLE001 - log error row & continue batch
+            errors.append(
+                {
+                    "qid": qid,
+                    "model": pred.get("model", ""),
+                    "precision": pred.get("precision", ""),
+                    "error": str(exc),
+                }
+            )
+        if delay_s > 0 and idx + 1 < len(predictions):
+            time.sleep(delay_s)
+
+    n_ok = len(ratings)
+    mean_rating = sum(r.rating for r in ratings) / n_ok if n_ok else 0.0
+    return {
+        "judge_model": model,
+        "n_total": len(predictions),
+        "n_rated": n_ok,
+        "n_errors": len(errors),
+        "mean_rating": round(mean_rating, 4),
+        "distribution": {str(k): counts[k] for k in (0, 1, 2)},
+        "ratings": [asdict(r) for r in ratings],
+        "errors": errors,
+    }
+
+
+def evaluate_judge_vs_human(
+    judge_ratings: Sequence[JudgeRating | dict[str, Any]],
+    human_ratings: Sequence[HumanRating],
+) -> dict[str, Any]:
+    """Compute Cohen's kappa and exact agreement between LLM judge and humans."""
+    judge_map: dict[tuple[str, str, str], int] = {}
+    for jr in judge_ratings:
+        if isinstance(jr, JudgeRating):
+            key = (jr.qid, jr.model, jr.precision)
+            judge_map[key] = jr.rating
+        else:
+            key = (str(jr.get("qid", "")), str(jr.get("model", "")), str(jr.get("precision", "")))
+            judge_map[key] = int(jr["rating"])
+
+    human_map = {(hr.qid, hr.model, hr.precision): hr.rating for hr in human_ratings}
+    overlap = sorted(set(judge_map) & set(human_map))
+    if not overlap:
+        return {"kappa": 0.0, "n_overlap": 0, "agreement_pct": 0.0}
+
+    j_scores = [judge_map[k] for k in overlap]
+    h_scores = [human_map[k] for k in overlap]
+    exact = sum(1 for a, b in zip(j_scores, h_scores, strict=True) if a == b)
+    return {
+        "kappa": round(cohens_kappa(j_scores, h_scores), 4),
+        "n_overlap": len(overlap),
+        "agreement_pct": round(exact / len(overlap) * 100, 2),
+    }
+
+
+# ---------------------------------------------------------------------------
+#  Stratified team rating sheet generator with 20% overlap (spec §0.5, §11.1)
+# ---------------------------------------------------------------------------
+
+
+def _stratified_sample(
+    items: list[dict[str, Any]],
+    eval_set: dict[str, dict[str, Any]],
+    limit: int,
+    rng: random.Random,
+) -> list[dict[str, Any]]:
+    """Sample up to ``limit`` unique-qid items stratified across question type."""
+    seen: dict[str, dict[str, Any]] = {}
+    for item in items:
+        qid = str(item.get("qid", ""))
+        if qid and qid not in seen:
+            seen[qid] = item
+
+    unique_items = list(seen.values())
+    if len(unique_items) <= limit:
+        rng.shuffle(unique_items)
+        return unique_items
+
+    buckets: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for item in unique_items:
+        qtype = str(eval_set.get(str(item.get("qid", "")), {}).get("type", "unknown"))
+        buckets[qtype].append(item)
+
+    for bucket in buckets.values():
+        rng.shuffle(bucket)
+
+    selected: list[dict[str, Any]] = []
+    bucket_keys = sorted(buckets)
+    while len(selected) < limit:
+        progressed = False
+        for key in bucket_keys:
+            if buckets[key] and len(selected) < limit:
+                selected.append(buckets[key].pop())
+                progressed = True
+        if not progressed:
+            break
+    return selected
+
+
+def build_stratified_rating_sheets(
+    predictions: Sequence[dict[str, Any]],
+    eval_set: dict[str, dict[str, Any]],
+    output_dir: str | Path,
+    *,
+    raters: Sequence[str] = ("A", "B", "C", "D"),
+    per_system: int = 60,
+    overlap_ratio: float = 0.20,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Split a stratified human-rating sample across raters with deterministic overlap.
+
+    Writes ``ratings_<rater>.csv`` files (backwards-compatible with ``load_human_ratings``
+    and ``compute_agreement``) plus ``assignment_manifest.json`` under ``output_dir``.
+    """
+    if len(raters) < 2:
+        raise ValueError("At least two raters are required to assign overlap")
+    if not (0.0 <= overlap_ratio <= 1.0):
+        raise ValueError("overlap_ratio must be between 0.0 and 1.0")
+
+    out_dir = Path(output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rng = random.Random(seed)
+
+    by_system: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for pred in predictions:
+        by_system[(str(pred.get("model", "")), str(pred.get("precision", "")))].append(pred)
+
+    sampled: list[dict[str, Any]] = []
+    per_system_sampled: dict[str, int] = {}
+    for sys_key in sorted(by_system):
+        chosen = _stratified_sample(by_system[sys_key], eval_set, per_system, rng)
+        sampled.extend(chosen)
+        per_system_sampled[f"{sys_key[0]} ({sys_key[1]})"] = len(chosen)
+
+    rng.shuffle(sampled)
+    n_total = len(sampled)
+    n_overlap = math.ceil(n_total * overlap_ratio) if n_total and overlap_ratio > 0 else 0
+
+    per_rater_rows: dict[str, list[dict[str, Any]]] = {r: [] for r in raters}
+    overlap_pairs: list[dict[str, str]] = []
+
+    def _row_dict(pred: dict[str, Any], *, is_overlap: bool, partner: str) -> dict[str, Any]:
+        qid = str(pred.get("qid", ""))
+        eval_item = eval_set.get(qid, {})
+        return {
+            "qid": qid,
+            "model": str(pred.get("model", "")),
+            "precision": str(pred.get("precision", "")),
+            "type": str(eval_item.get("type", "")),
+            "question": str(eval_item.get("question", "")),
+            "gold_answer": str(eval_item.get("gold_answer", "")),
+            "answer": extract_prediction_answer(pred),
+            "rating": "",
+            "rater": "",
+            "is_overlap": "yes" if is_overlap else "no",
+            "overlap_partner": partner,
+            "notes": "",
+        }
+
+    for idx, pred in enumerate(sampled):
+        if idx < n_overlap:
+            primary = raters[idx % len(raters)]
+            secondary = raters[(idx + 1) % len(raters)]
+            per_rater_rows[primary].append(_row_dict(pred, is_overlap=True, partner=secondary))
+            per_rater_rows[secondary].append(_row_dict(pred, is_overlap=True, partner=primary))
+            overlap_pairs.append(
+                {
+                    "qid": str(pred.get("qid", "")),
+                    "model": str(pred.get("model", "")),
+                    "precision": str(pred.get("precision", "")),
+                    "rater_1": primary,
+                    "rater_2": secondary,
+                }
+            )
+        else:
+            owner = raters[idx % len(raters)]
+            per_rater_rows[owner].append(_row_dict(pred, is_overlap=False, partner=""))
+
+    fieldnames = [
+        "qid",
+        "model",
+        "precision",
+        "type",
+        "question",
+        "gold_answer",
+        "answer",
+        "rating",
+        "rater",
+        "is_overlap",
+        "overlap_partner",
+        "notes",
+    ]
+    written_files: dict[str, str] = {}
+    for rater, rows in per_rater_rows.items():
+        path = out_dir / f"ratings_{rater}.csv"
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
+        written_files[rater] = str(path)
+
+    manifest = {
+        "n_unique_items": n_total,
+        "n_overlap_items": n_overlap,
+        "overlap_ratio_actual": round(n_overlap / n_total, 4) if n_total else 0.0,
+        "per_rater_counts": {r: len(rows) for r, rows in per_rater_rows.items()},
+        "per_system_sampled": per_system_sampled,
+        "files": written_files,
+        "overlap_pairs": overlap_pairs,
+    }
+    (out_dir / "assignment_manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return manifest

@@ -6,7 +6,9 @@ Uses placeholder mode (no NLI model loaded) to keep tests fast and CPU-only.
 from regqa.evaluation.faithfulness import (
     check_faithfulness,
     evaluate_faithfulness_batch,
+    extract_answer_and_passages,
     split_into_claims,
+    validate_nli_against_human,
 )
 
 
@@ -88,3 +90,57 @@ class TestEvaluateBatch:
     def test_empty_batch(self):
         result = evaluate_faithfulness_batch([], use_model=False)
         assert result["num_predictions"] == 0
+
+    def test_extracts_parsed_answer_and_aliased_context(self):
+        pred = {
+            "qid": "dev_b_01",
+            "model": "qwen3-8b",
+            "precision": "4-bit",
+            "error": None,
+            "parsed": {
+                "answer_text": "Two courses include certification.",
+                "abstained": False,
+                "format_ok": True,
+            },
+        }
+        contexts = {
+            "draft_b_01": {
+                "qid": "draft_b_01",
+                "chunks": [{"text": f"Passage {i}"} for i in range(5)],
+            }
+        }
+        answer, passages = extract_answer_and_passages(pred, contexts_by_qid=contexts, top_k_context=4)
+        assert answer == "Two courses include certification."
+        assert len(passages) == 4
+        assert passages[0] == "Passage 0"
+
+        batch = evaluate_faithfulness_batch([pred], use_model=False, contexts_by_qid=contexts)
+        assert batch["per_prediction"][0]["num_claims"] == 1
+        assert batch["per_prediction"][0]["model"] == "qwen3-8b"
+
+    def test_nli_lowercase_label_and_human_validation(self, monkeypatch):
+        calls = []
+
+        def fake_nli(payload):
+            calls.append(payload)
+            return [{"label": "entailment", "score": 0.91}]
+
+        monkeypatch.setattr("regqa.evaluation.faithfulness._get_nli_pipeline", lambda: fake_nli)
+        res = check_faithfulness(
+            "Maximum load is 40 credits.",
+            ["Students may take up to 40 credit units outside the program."],
+            threshold=0.5,
+            use_model=True,
+        )
+        assert isinstance(calls[0], dict)
+        assert "text" in calls[0] and "text_pair" in calls[0]
+        assert res.faithfulness_score == 1.0
+        assert res.hallucination_flag is False
+
+        val = validate_nli_against_human(
+            {"per_prediction": [{"qid": "q1", "hallucination_flag": False}, {"qid": "q2", "hallucination_flag": True}]},
+            [{"qid": "q1", "faithful": True}, {"qid": "q2", "faithful": False}],
+        )
+        assert val["n_compared"] == 2
+        assert val["accuracy"] == 1.0
+        assert val["f1"] == 1.0
