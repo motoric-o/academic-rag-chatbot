@@ -108,8 +108,16 @@ def run_experiment(
     output_base_dir: str | Path = "runs",
     contexts_cache_path: str | Path | None = None,
     top_k_context: int | None = None,
+    model_filter: str | None = None,
 ) -> None:
     """Execute experiment run across configured models."""
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv()
+    except ImportError:
+        pass
+
     exp_cfg = read_yaml(config_path)
     base_cfg = read_yaml("configs/base.yaml")
     seed_everything(base_cfg.get("seed", 42))
@@ -166,6 +174,8 @@ def run_experiment(
     for model_cfg_path in exp_cfg.get("models", []):
         m_cfg = read_yaml(model_cfg_path)
         model_name = m_cfg.get("name", Path(model_cfg_path).stem)
+        if model_filter and model_filter not in (model_name, str(m_cfg.get("model_id", "")), str(model_cfg_path)):
+            continue
         provider = "local" if "local" in m_cfg.get("provider", "") else "hosted"
 
         output_dir = Path(output_base_dir) / provider / exp_name / model_name / run_id
@@ -219,6 +229,12 @@ def run_experiment(
                     if use_context:
                         if qid in contexts_by_qid:
                             chunks = contexts_by_qid[qid]
+                        elif qid.startswith("dev_b_") and f"draft_b_{qid[6:]}" in contexts_by_qid:
+                            alias_qid = f"draft_b_{qid[6:]}"
+                            logger.warning(
+                                f"Using legacy cache key '{alias_qid}' for '{qid}' (see docs/handoffs/c_to_b.md)"
+                            )
+                            chunks = contexts_by_qid[alias_qid]
                         elif force_mock:
                             chunks = [
                                 {
@@ -252,6 +268,10 @@ def run_experiment(
                     append_jsonl(pred_file, rec)
                     if rec.get("error") is None:
                         completed_keys.add((qid, rep))
+                        if len(completed_keys) % 10 == 0 or len(completed_keys) == len(questions) * repeats:
+                            logger.info(
+                                f"[{model_name}] progress: {len(completed_keys)}/{len(questions) * repeats} completed"
+                            )
         finally:
             unload = getattr(adapter, "unload", None)
             if callable(unload):
@@ -265,7 +285,7 @@ def run_experiment(
                 precision=str(m_cfg.get("precision", "unknown")),
                 load_time_s=load_time_s,
                 warmup_count=0,
-                enforce_reference_gpu_for_latency=True,
+                enforce_reference_gpu_for_latency=(provider == "local"),
             )
             eff_dict = eff.to_dict()
             eff_dict["warmup_excluded"] = warmup_excluded
@@ -298,6 +318,7 @@ def main() -> None:
     parser.add_argument("--run-id", type=str, default=None)
     parser.add_argument("--split", type=str, default=None)
     parser.add_argument("--mock", action="store_true", help="Force MockAdapter execution")
+    parser.add_argument("--model", type=str, default=None, help="Run only matching model name/ID")
     args = parser.parse_args()
 
     run_experiment(
@@ -305,6 +326,7 @@ def main() -> None:
         run_id=args.run_id,
         split_override=args.split,
         force_mock=args.mock,
+        model_filter=args.model,
     )
 
 

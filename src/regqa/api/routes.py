@@ -176,17 +176,8 @@ def ask_question(request: AskRequest) -> AskResponse:
                 api_key=api_key,
                 precision=precision,
             )
-            # Fetch sample context for demo query
-            canned_sec = replay_service.get_section("pasal_12")
-            chunks = (
-                [
-                    {
-                        "text": canned_sec["text"],
-                        "header": f"[{canned_sec['chapter']} > {canned_sec['article']}]",
-                    }
-                ]
-                if canned_sec
-                else []
+            chunks = replay_service.retrieve_context_for_question(
+                request.question, top_k=request.top_k
             )
             messages = prompt_builder.build_rag_messages(request.question, chunks)
             gen_res = adapter.generate(
@@ -204,13 +195,14 @@ def ask_question(request: AskRequest) -> AskResponse:
                 )
 
             parsed = parse_output(gen_res.raw_output)
+            cited_sources = replay_service.build_citations(parsed.cited_ids, chunks)
             return AskResponse(
                 question=request.question,
                 model=request.model_id,
                 precision=precision,
                 mode=mode,
                 answer_text=parsed.answer_text,
-                cited_sources=[],
+                cited_sources=cited_sources,
                 abstained=parsed.abstained,
                 format_ok=parsed.format_ok,
                 tokens_in=gen_res.tokens_in,
