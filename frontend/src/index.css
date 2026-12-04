@@ -1,39 +1,523 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ================================================================== */
+/*  Frosted Ice design system                                          */
+/*  - .glass  → real backdrop blur, ONLY for floating chrome that      */
+/*              content scrolls under (composer, rail, popovers).      */
+/*  - .frost  → dense tinted fill + grain, no backdrop-filter. Sits on */
+/*              a static, already-soft background, so it looks frosted */
+/*              without paying for blur on every scroll frame.         */
+/*  Motion: transform/opacity only, critically damped easing. Nothing  */
+/*  fades in from 0 on interaction (that reads as a blink); page and   */
+/*  theme swaps use the native View Transition cross-fade instead.     */
+/*  Theme: every surface reads tokens below; `.dark` swaps the tokens  */
+/*  and remaps Tailwind's palette (Tokyo Night–inspired dark).         */
+/* ================================================================== */
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+
+  --color-surface: #ffffff;
+
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --animate-rise: rise 0.5s var(--ease-glide) backwards;
+  --animate-fade: fade 0.4s var(--ease-soft) backwards;
+  --animate-slide-in: slide-in 0.45s var(--ease-glide) backwards;
+  --animate-slide-out: slide-out 0.32s var(--ease-soft) both;
+  --animate-pop: pop 0.32s var(--ease-glide) backwards;
+  --animate-reveal-x: reveal-x 0.7s var(--ease-glide) backwards;
+
+  /* Transform-only settle: content is fully visible from the first frame. */
+  @keyframes rise {
+    from {
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      transform: none;
+    }
+  }
+  /* Opacity fades are reserved for overlays (popovers, palette, backdrop). */
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translate3d(28px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes slide-out {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(28px, 0, 0);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 6px, 0) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes reveal-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Theme tokens                                                       */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
+  --rail-w: 420px;
+  --col-w: 768px;
+
+  --canvas: #eef3f9;
+  --canvas-art:
+    radial-gradient(1100px 680px at 6% -8%, #d6ecff 0%, transparent 62%),
+    radial-gradient(900px 620px at 104% 6%, #e7e2ff 0%, transparent 58%),
+    radial-gradient(1200px 760px at 55% 118%, #d5e6fb 0%, transparent 62%),
+    linear-gradient(180deg, #f4f8fd 0%, #ecf2f9 100%);
+  --grain: 0.55;
+
+  --hl: rgb(255 255 255 / 0.95); /* inner top highlight */
+  --edge: rgb(96 128 178 / 0.12); /* hairline ring */
+  --drop: rgb(30 64 120 / 0.28); /* soft cool shadow */
+
+  --glass-bg: rgb(245 249 255 / 0.66);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.22));
+  --glass-border: rgb(255 255 255 / 0.78);
+  --frost-bg: rgb(250 252 255 / 0.8);
+  --frost-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.3));
+  --frost-border: rgb(255 255 255 / 0.85);
+  --inset-bg: rgb(237 243 251 / 0.7);
+  --field-bg: rgb(255 255 255 / 0.7);
+  --field-bg-focus: rgb(255 255 255 / 0.92);
+  --field-border: rgb(255 255 255 / 0.8);
+  --lens-bg: linear-gradient(180deg, rgb(255 255 255 / 0.98), rgb(236 245 255 / 0.86));
+  --night-bg: #0e1a33;
+  --selection-bg: rgb(186 222 255 / 0.8);
+  --selection-fg: #0c2a55;
+  --thumb: rgb(120 145 185 / 0.3);
+}
+
+/* Dark: deep navy canvas, Tokyo Night neutrals, pastel accents. */
+.dark {
+  color-scheme: dark;
+
+  --canvas: #11152a;
+  --canvas-art:
+    radial-gradient(1100px 680px at 6% -8%, rgb(122 162 247 / 0.16) 0%, transparent 62%),
+    radial-gradient(900px 620px at 104% 6%, rgb(187 154 247 / 0.13) 0%, transparent 58%),
+    radial-gradient(1200px 760px at 55% 118%, rgb(125 207 255 / 0.09) 0%, transparent 62%),
+    linear-gradient(180deg, #151a30 0%, #0f1325 100%);
+  --grain: 0.3;
+
+  --hl: rgb(255 255 255 / 0.07);
+  --edge: rgb(169 177 214 / 0.12);
+  --drop: rgb(0 0 0 / 0.5);
+
+  --glass-bg: rgb(27 32 52 / 0.72);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.01));
+  --glass-border: rgb(169 177 214 / 0.14);
+  --frost-bg: rgb(29 35 56 / 0.8);
+  --frost-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0));
+  --frost-border: rgb(169 177 214 / 0.11);
+  --inset-bg: rgb(11 14 28 / 0.42);
+  --field-bg: rgb(14 18 34 / 0.6);
+  --field-bg-focus: rgb(14 18 34 / 0.85);
+  --field-border: rgb(169 177 214 / 0.14);
+  --lens-bg: linear-gradient(180deg, rgb(122 162 247 / 0.24), rgb(122 162 247 / 0.1));
+  --night-bg: #1b2245;
+  --selection-bg: rgb(122 162 247 / 0.35);
+  --selection-fg: #e2e7fb;
+  --thumb: rgb(169 177 214 / 0.22);
+
+  --color-surface: #252c45;
+
+  /* Neutrals (Tokyo Night: fg #c0caf5, fg_dark #a9b1d6, dark5 #737aa2). */
+  --color-slate-50: #171c2e;
+  --color-slate-100: #1d2338;
+  --color-slate-200: #262d45;
+  --color-slate-300: #343c58;
+  --color-slate-400: #6f779c;
+  --color-slate-500: #8b93b8;
+  --color-slate-600: #a9b1d6;
+  --color-slate-700: #b8c0e4;
+  --color-slate-800: #c8d0f2;
+  --color-slate-900: #e2e7fb;
+  --color-slate-950: #f3f5fe;
+
+  /* Accents: tints (50–300) become dark washes, text shades (700+) become
+     Tokyo Night pastels; 400–600 stay as-is for fills and gradients. */
+  --color-blue-50: oklch(0.225 0.030 259.8); --color-blue-100: oklch(0.27 0.047 259.8); --color-blue-200: oklch(0.33 0.064 259.8); --color-blue-300: oklch(0.52 0.107 259.8); --color-blue-700: #7aa2f7; --color-blue-800: oklch(0.86 0.090 259.8); --color-blue-900: oklch(0.905 0.064 259.8); --color-blue-950: oklch(0.94 0.039 259.8);
+  --color-sky-50: oklch(0.225 0.024 237.3); --color-sky-100: oklch(0.27 0.037 237.3); --color-sky-200: oklch(0.33 0.051 237.3); --color-sky-300: oklch(0.52 0.085 237.3); --color-sky-700: #7dcfff; --color-sky-800: oklch(0.86 0.071 237.3); --color-sky-900: oklch(0.905 0.051 237.3); --color-sky-950: oklch(0.94 0.030 237.3);
+  --color-indigo-50: oklch(0.225 0.033 277.1); --color-indigo-100: oklch(0.27 0.051 277.1); --color-indigo-200: oklch(0.33 0.070 277.1); --color-indigo-300: oklch(0.52 0.117 277.1); --color-indigo-700: #a4b1f9; --color-indigo-800: oklch(0.86 0.098 277.1); --color-indigo-900: oklch(0.905 0.070 277.1); --color-indigo-950: oklch(0.94 0.042 277.1);
+  --color-violet-50: oklch(0.225 0.035 292.7); --color-violet-100: oklch(0.27 0.055 292.7); --color-violet-200: oklch(0.33 0.075 292.7); --color-violet-300: oklch(0.52 0.125 292.7); --color-violet-700: #bb9af7; --color-violet-800: oklch(0.86 0.105 292.7); --color-violet-900: oklch(0.905 0.075 292.7); --color-violet-950: oklch(0.94 0.045 292.7);
+  --color-emerald-50: oklch(0.225 0.024 162.5); --color-emerald-100: oklch(0.27 0.037 162.5); --color-emerald-200: oklch(0.33 0.051 162.5); --color-emerald-300: oklch(0.52 0.085 162.5); --color-emerald-700: #73daca; --color-emerald-800: oklch(0.86 0.071 162.5); --color-emerald-900: oklch(0.905 0.051 162.5); --color-emerald-950: oklch(0.94 0.031 162.5);
+  --color-amber-50: oklch(0.225 0.026 70.1); --color-amber-100: oklch(0.27 0.041 70.1); --color-amber-200: oklch(0.33 0.056 70.1); --color-amber-300: oklch(0.52 0.094 70.1); --color-amber-700: #e0af68; --color-amber-800: oklch(0.86 0.079 70.1); --color-amber-900: oklch(0.905 0.056 70.1); --color-amber-950: oklch(0.94 0.034 70.1);
+  --color-rose-50: oklch(0.225 0.034 16.4); --color-rose-100: oklch(0.27 0.054 16.4); --color-rose-200: oklch(0.33 0.074 16.4); --color-rose-300: oklch(0.52 0.123 16.4); --color-rose-700: #f7768e; --color-rose-800: oklch(0.86 0.103 16.4); --color-rose-900: oklch(0.905 0.074 16.4); --color-rose-950: oklch(0.94 0.044 16.4);
+  --color-teal-50: oklch(0.225 0.020 182.5); --color-teal-100: oklch(0.27 0.031 182.5); --color-teal-200: oklch(0.33 0.042 182.5); --color-teal-300: oklch(0.52 0.070 182.5); --color-teal-700: #73daca; --color-teal-800: oklch(0.86 0.059 182.5); --color-teal-900: oklch(0.905 0.042 182.5); --color-teal-950: oklch(0.94 0.025 182.5);
+}
+
+/* The "frozen night" hero tile is dark in both themes: keep its light text. */
+.dark .frost-night {
+  --color-sky-200: oklch(90.1% 0.058 230.902);
+}
+
 @layer base {
-  html {
-    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
-      Roboto, sans-serif;
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply font-sans text-slate-800 antialiased;
+    background-color: var(--canvas);
+    background-image: var(--canvas-art);
+    overflow: hidden;
+  }
+
+  /* Static frost grain across the whole canvas (normal blending = cheap). */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--noise);
+    opacity: var(--grain);
+    z-index: 100;
   }
 
   code,
   pre,
   .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
-      Consolas, monospace;
+    font-family: var(--font-mono);
+    /* Show literal characters ("->" stays "->") — matters for diffs and IDs. */
+    font-variant-ligatures: none;
   }
 
   ::selection {
-    background-color: #dbeafe;
-    color: #1e3a8a;
+    background-color: var(--selection-bg);
+    color: var(--selection-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(59 130 246 / 0.55);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
   }
 }
 
-/* Subtle precision scrollbar */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+@layer components {
+  .glass {
+    background-color: var(--glass-bg);
+    background-image: var(--noise), var(--glass-sheen);
+    -webkit-backdrop-filter: blur(26px) saturate(165%);
+    backdrop-filter: blur(26px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--hl),
+      0 0 0 1px var(--edge),
+      0 22px 50px -24px var(--drop);
+  }
+
+  .frost {
+    background-color: var(--frost-bg);
+    background-image: var(--noise), var(--frost-sheen);
+    border: 1px solid var(--frost-border);
+    box-shadow:
+      inset 0 1px 0 var(--hl),
+      0 0 0 1px var(--edge),
+      0 12px 32px -20px var(--drop);
+  }
+
+  /* Recessed well inside a frost surface. */
+  .frost-inset {
+    background-color: var(--inset-bg);
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.06),
+      inset 0 0 0 1px var(--edge);
+  }
+
+  /* Deep "frozen night" surface for one high-contrast hero tile. */
+  .frost-night {
+    background-color: var(--night-bg);
+    background-image:
+      var(--noise),
+      radial-gradient(600px 300px at 100% 0%, rgb(56 130 246 / 0.35), transparent 60%),
+      radial-gradient(500px 260px at 0% 100%, rgb(139 92 246 / 0.28), transparent 60%);
+    border: 1px solid rgb(148 190 255 / 0.18);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 24px 50px -24px rgb(14 30 70 / 0.6);
+  }
+
+  /* Hover lift: transform + shadow, no overshoot. */
+  .lift {
+    transition:
+      transform 0.35s var(--ease-glide),
+      box-shadow 0.35s var(--ease-glide),
+      border-color 0.25s var(--ease-soft),
+      background-color 0.25s var(--ease-soft);
+  }
+  .lift:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow:
+      inset 0 1px 0 var(--hl),
+      0 0 0 1px var(--edge),
+      0 18px 40px -22px var(--drop);
+  }
+
+  .field {
+    @apply w-full rounded-xl px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400;
+    background-color: var(--field-bg);
+    border: 1px solid var(--field-border);
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.05),
+      0 0 0 1px var(--edge);
+    transition:
+      box-shadow 0.25s var(--ease-soft),
+      background-color 0.25s var(--ease-soft);
+  }
+  .field:focus {
+    outline: none;
+    background-color: var(--field-bg-focus);
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.04),
+      0 0 0 1px rgb(59 130 246 / 0.45),
+      0 0 0 4px rgb(96 165 250 / 0.22);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white;
+    background-image: linear-gradient(180deg, #3d84f7, #1f5fd8);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 0 0 1px rgb(29 78 216 / 0.5),
+      0 8px 18px -8px rgb(37 99 235 / 0.55);
+    transition:
+      transform 0.25s var(--ease-glide),
+      box-shadow 0.25s var(--ease-glide),
+      opacity 0.2s var(--ease-soft),
+      filter 0.25s var(--ease-soft);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      0 0 0 1px rgb(29 78 216 / 0.55),
+      0 12px 24px -10px rgb(37 99 235 / 0.6);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 0 1px rgb(29 78 216 / 0.3);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-700;
+    background-color: var(--field-bg);
+    border: 1px solid var(--field-border);
+    box-shadow:
+      inset 0 1px 0 var(--hl),
+      0 0 0 1px var(--edge);
+    transition:
+      background-color 0.25s var(--ease-soft),
+      color 0.25s var(--ease-soft),
+      transform 0.25s var(--ease-glide);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    @apply bg-surface text-slate-900;
+  }
+  .btn-ghost:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn-ghost:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold tracking-[0.08em] text-slate-500 uppercase;
+  }
+
+  /* Liquid lens: the sliding active pill of the main tab bar. */
+  .lens {
+    background-image: var(--lens-bg);
+    box-shadow:
+      inset 0 1px 0 var(--hl),
+      inset 0 -1px 0 rgb(147 197 253 / 0.3),
+      0 0 0 1px rgb(148 180 230 / 0.35),
+      0 8px 18px -8px rgb(37 99 235 / 0.35);
+  }
+  .lens::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(100deg, rgb(56 189 248 / 0.7), rgb(255 255 255 / 0) 45%, rgb(167 139 250 / 0.6));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Hover popover revealed by a .group parent (CSS only, no JS). */
+  .pop-hint {
+    @apply pointer-events-none absolute z-30 opacity-0;
+    transform: translate3d(0, 4px, 0);
+    transition:
+      opacity 0.22s var(--ease-soft),
+      transform 0.3s var(--ease-glide);
+  }
+  .group:hover > .pop-hint,
+  .group:focus-within > .pop-hint {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Chat column slides left (transform only) to make room for the rail. */
+  .chat-stage {
+    transition: translate 0.55s var(--ease-glide);
+  }
+  .chat-stage[data-rail="open"] {
+    translate: calc(
+        -1 *
+          clamp(
+            0px,
+            var(--rail-w) + 28px - (100% - var(--col-w)) / 2,
+            (100% - var(--col-w)) / 2 - 16px
+          )
+      )
+      0;
+  }
 }
 
+/* ------------------------------------------------------------------ */
+/*  View Transitions (page + theme swaps)                              */
+/* ------------------------------------------------------------------ */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+  animation-timing-function: var(--ease-soft);
+}
+html[data-vt="theme"]::view-transition-old(root),
+html[data-vt="theme"]::view-transition-new(root) {
+  animation-duration: 0.6s;
+}
+
+/* The header stays live during page swaps: only the content cross-fades,
+   so the tab lens glides once and never ghosts or flickers. During a theme
+   swap it joins the root cross-fade like everything else. */
+.app-header {
+  view-transition-name: app-header;
+}
+html[data-vt="theme"] .app-header {
+  view-transition-name: none;
+}
+::view-transition-group(app-header),
+::view-transition-new(app-header) {
+  animation: none;
+}
+::view-transition-old(app-header) {
+  display: none;
+}
+
+/* Thin, translucent scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--thumb) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
 ::-webkit-scrollbar-track {
   background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--thumb);
   border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+/* Questionnaire (chatcn) retinted to the ice palette via its own tokens. */
+.ice-questionnaire {
+  --chatcn-accent: oklch(0.55 0.17 258);
+  --chatcn-primary: oklch(0.52 0.18 260);
+  --chatcn-primary-hover: oklch(0.47 0.18 260);
+  --chatcn-card: oklch(1 0 0 / 0.55);
+  --chatcn-fill: oklch(0.965 0.012 250 / 0.75);
+  --chatcn-fill-hover: oklch(0.94 0.02 250 / 0.85);
+  --chatcn-inset: oklch(0.975 0.01 250 / 0.7);
+  --chatcn-border: oklch(0.9 0.02 250 / 0.85);
+  --chatcn-border-strong: oklch(0.8 0.04 255);
+  --chatcn-radius-lg: 16px;
+  --chatcn-radius-md: 12px;
+}
+.dark .ice-questionnaire {
+  --chatcn-accent: #7aa2f7;
+  --chatcn-primary: #7aa2f7;
+  --chatcn-primary-fg: #11152a;
+  --chatcn-primary-hover: #8fb3fa;
+  --chatcn-card: oklch(0.26 0.03 270 / 0.6);
+  --chatcn-fill: oklch(0.3 0.035 270 / 0.6);
+  --chatcn-fill-hover: oklch(0.34 0.04 270 / 0.7);
+  --chatcn-inset: oklch(0.22 0.03 270 / 0.6);
+  --chatcn-border: oklch(0.4 0.04 270 / 0.6);
+  --chatcn-border-strong: oklch(0.5 0.05 270);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
