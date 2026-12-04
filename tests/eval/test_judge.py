@@ -11,12 +11,17 @@ from pathlib import Path
 import pytest
 
 from regqa.evaluation.judge import (
+    HumanRating,
     build_judge_prompt,
+    build_stratified_rating_sheets,
     cohens_kappa,
     compute_agreement,
     create_rating_sheet_template,
+    evaluate_judge_vs_human,
+    extract_prediction_answer,
     load_human_ratings,
     parse_judge_response,
+    run_llm_judge_batch,
 )
 
 
@@ -220,3 +225,58 @@ class TestComputeAgreement:
             assert result["kappa"] == 1.0
             assert result["n_overlap"] == 2
             assert result["agreement_pct"] == 100.0
+
+
+class TestLLMJudgeAndTeamSplit:
+    """Test secondary LLM judge runner, kappa agreement, and 20% overlap split."""
+
+    def test_run_llm_judge_batch_and_human_agreement(self):
+        preds = [
+            {"qid": "q1", "model": "m1", "precision": "4-bit", "parsed": {"answer_text": "15 credits", "abstained": False}},
+            {"qid": "q2", "model": "m1", "precision": "4-bit", "parsed": {"answer_text": "NOT_FOUND", "abstained": True}},
+            {"qid": "q3", "model": "m1", "precision": "4-bit", "error": "timeout"},
+        ]
+        eval_set = {
+            "q1": {"question": "How many?", "gold_answer": "15 credits", "type": "numeric"},
+            "q2": {"question": "What fee?", "gold_answer": "NOT_FOUND", "type": "unanswerable"},
+            "q3": {"question": "Where?", "gold_answer": "Portal", "type": "factual"},
+        }
+        assert extract_prediction_answer(preds[2]).startswith("[ERROR:")
+
+        responses = iter([
+            '{"rating": 2, "rationale": "Exact match."}',
+            '{"rating": 2, "rationale": "Abstained properly."}',
+            "invalid-json",
+        ])
+        res = run_llm_judge_batch(preds, eval_set, judge_fn=lambda _msgs: next(responses))
+        assert res["n_rated"] == 2
+        assert res["n_errors"] == 1
+        assert res["mean_rating"] == 2.0
+
+        human = [
+            HumanRating(qid="q1", model="m1", precision="4-bit", rating=2, rater="D"),
+            HumanRating(qid="q2", model="m1", precision="4-bit", rating=2, rater="D"),
+        ]
+        agree = evaluate_judge_vs_human(res["ratings"], human)
+        assert agree["n_overlap"] == 2
+        assert agree["kappa"] == 1.0
+        assert agree["agreement_pct"] == 100.0
+
+    def test_build_stratified_rating_sheets_with_overlap(self, tmp_path: Path):
+        preds = [
+            {"qid": f"q{i}", "model": "qwen3-8b", "precision": "4-bit", "parsed": {"answer_text": f"Ans {i}", "abstained": False}}
+            for i in range(10)
+        ]
+        eval_set = {
+            f"q{i}": {"question": f"Q{i}?", "gold_answer": f"Gold {i}", "type": "factual" if i % 2 == 0 else "numeric"}
+            for i in range(10)
+        }
+        manifest = build_stratified_rating_sheets(
+            preds, eval_set, tmp_path, per_system=10, overlap_ratio=0.20, seed=42
+        )
+        assert manifest["n_unique_items"] == 10
+        assert manifest["n_overlap_items"] == 2
+        assert sum(manifest["per_rater_counts"].values()) == 12  # 8 single + 2*2 overlap
+        for rater in ("A", "B", "C", "D"):
+            assert (tmp_path / f"ratings_{rater}.csv").is_file()
+        assert (tmp_path / "assignment_manifest.json").is_file()

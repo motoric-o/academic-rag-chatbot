@@ -169,16 +169,16 @@ def check_faithfulness(
         best_passage_idx = -1
 
         for pidx, passage in enumerate(context_passages):
-            # NLI input: premise=passage, hypothesis=claim
-            nli_input = f"{passage}</s></s>{claim}"
-            preds = nli(nli_input)
-            # preds is a list of dicts: [{"label": "ENTAILMENT", "score": 0.95}, ...]
+            # NLI input pair: premise=passage, hypothesis=claim
+            preds = nli({"text": passage, "text_pair": claim})
+            if isinstance(preds, dict):
+                preds = [preds]
             if isinstance(preds, list) and len(preds) > 0:
                 pred = preds[0]
-                label = pred.get("label", "NEUTRAL")
-                score = pred.get("score", 0.0)
+                label = str(pred.get("label", "NEUTRAL")).strip().upper()
+                score = float(pred.get("score", 0.0))
 
-                if label == "ENTAILMENT" and score > best_entailment_score:
+                if label in ("ENTAILMENT", "ENTAILED") and score > best_entailment_score:
                     best_entailment_score = score
                     best_label = label
                     best_passage_idx = pidx
@@ -209,35 +209,57 @@ def check_faithfulness(
 # ---------------------------------------------------------------------------
 
 
+def extract_answer_and_passages(
+    prediction: dict,
+    contexts_by_qid: dict[str, dict] | None = None,
+    top_k_context: int = 4,
+) -> tuple[str, list[str]]:
+    """Extract answer text and fed context passages from a raw or simplified prediction."""
+    if prediction.get("error") is not None:
+        return "", []
+
+    parsed = prediction.get("parsed")
+    if isinstance(parsed, dict):
+        if parsed.get("abstained"):
+            answer = "NOT_FOUND"
+        else:
+            answer = str(parsed.get("answer_text", ""))
+    else:
+        answer = str(prediction.get("answer", prediction.get("answer_text", "")))
+
+    passages = prediction.get("context_passages")
+    if passages is None and contexts_by_qid is not None:
+        qid = str(prediction.get("qid", ""))
+        ctx = contexts_by_qid.get(qid)
+        if ctx is None and qid.startswith("dev_b_"):
+            ctx = contexts_by_qid.get("draft_b_" + qid.removeprefix("dev_b_"))
+        if ctx is not None:
+            chunks = list(ctx.get("chunks") or [])[:top_k_context]
+            passages = [str(c.get("text", "")) for c in chunks if c.get("text")]
+
+    return answer, list(passages or [])
+
+
 def evaluate_faithfulness_batch(
     predictions: list[dict],
     threshold: float = 0.5,
     use_model: bool = True,
+    contexts_by_qid: dict[str, dict] | None = None,
+    top_k_context: int = 4,
 ) -> dict:
     """Evaluate faithfulness across a batch of predictions.
 
-    Parameters
-    ----------
-    predictions : list[dict]
-        Each dict must have keys: "answer" (str), "context_passages" (list[str]).
-        Optionally: "qid" (str) for identification.
-    threshold : float
-        NLI entailment threshold.
-    use_model : bool
-        Whether to actually load the NLI model.
-
-    Returns
-    -------
-    dict
-        Aggregate metrics and per-prediction results.
+    Supports both pre-expanded dicts (keys: ``answer``, ``context_passages``)
+    and contract §13 ``predictions.jsonl`` rows paired with ``contexts_by_qid``.
     """
     results: list[dict] = []
     total_faithfulness = 0.0
     total_hallucinated = 0
 
     for pred in predictions:
-        answer = pred.get("answer", pred.get("answer_text", ""))
-        passages = pred.get("context_passages", [])
+        answer, passages = extract_answer_and_passages(
+            pred, contexts_by_qid=contexts_by_qid, top_k_context=top_k_context
+        )
         qid = pred.get("qid", "unknown")
 
         fr = check_faithfulness(answer, passages, threshold, use_model)
@@ -245,6 +267,8 @@ def evaluate_faithfulness_batch(
         results.append(
             {
                 "qid": qid,
+                "model": pred.get("model", ""),
+                "precision": pred.get("precision", ""),
                 "faithfulness_score": fr.faithfulness_score,
                 "hallucination_flag": fr.hallucination_flag,
                 "num_claims": fr.num_claims,
@@ -271,4 +295,57 @@ def evaluate_faithfulness_batch(
         "hallucination_rate": total_hallucinated / n,
         "num_predictions": len(predictions),
         "per_prediction": results,
+    }
+
+
+def validate_nli_against_human(
+    nli_batch_result: dict,
+    human_labels: list[dict],
+) -> dict:
+    """Validate NLI faithfulness predictions against a blind human-labeled subset (§11.2).
+
+    Each item in ``human_labels`` needs ``qid`` (plus optional ``model``, ``precision``)
+    and ``faithful`` (bool). Positive class = faithful (no hallucination).
+    """
+    nli_rows = nli_batch_result.get("per_prediction", [])
+    by_composite: dict[tuple[str, str, str], bool] = {}
+    by_qid: dict[str, bool] = {}
+    for row in nli_rows:
+        is_faithful = not bool(row.get("hallucination_flag", False))
+        qid = str(row.get("qid", ""))
+        by_composite[(qid, str(row.get("model", "")), str(row.get("precision", "")))] = is_faithful
+        by_qid.setdefault(qid, is_faithful)
+
+    tp = fp = fn = tn = 0
+    for item in human_labels:
+        qid = str(item.get("qid", ""))
+        key = (qid, str(item.get("model", "")), str(item.get("precision", "")))
+        pred_faithful = by_composite.get(key, by_qid.get(qid))
+        if pred_faithful is None:
+            continue
+        gold_faithful = bool(item["faithful"])
+        if pred_faithful and gold_faithful:
+            tp += 1
+        elif pred_faithful and not gold_faithful:
+            fp += 1
+        elif not pred_faithful and gold_faithful:
+            fn += 1
+        else:
+            tn += 1
+
+    compared = tp + fp + fn + tn
+    accuracy = (tp + tn) / compared if compared else 0.0
+    precision = tp / (tp + fp) if (tp + fp) else 0.0
+    recall = tp / (tp + fn) if (tp + fn) else 0.0
+    f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) else 0.0
+    return {
+        "n_compared": compared,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
+        "accuracy": round(accuracy, 4),
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "f1": round(f1, 4),
     }
