@@ -1,0 +1,17 @@
+{
+  "model": "qwen3-0.6b-fp16",
+  "precision": "fp16",
+  "hardware_label": "NVIDIA GeForce RTX 3070",
+  "n_samples": 330,
+  "load_time_s": 1.9676,
+  "peak_vram_mb": 1397.41,
+  "latency_p50_s": 0.7654,
+  "latency_p95_s": 4.077,
+  "tokens_per_sec": 39.15,
+  "mean_tokens_in": 1213.86,
+  "mean_tokens_out": 48.68,
+  "is_reference_hardware": true,
+  "latency_status": "measured",
+  "error_count": 0,
+  "warmup_excluded": 1
+}

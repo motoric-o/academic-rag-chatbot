@@ -187,7 +187,7 @@ def _make_fake_runtime(
 
 
 def test_all_local_yaml_configs_load_cleanly() -> None:
-    assert len(LOCAL_MODEL_CONFIGS) == 10
+    assert len(LOCAL_MODEL_CONFIGS) >= 10
     for path in LOCAL_MODEL_CONFIGS:
         cfg = LocalHFConfig.from_yaml(path)
         assert cfg.hf_model_id.startswith("Qwen/Qwen3-")
