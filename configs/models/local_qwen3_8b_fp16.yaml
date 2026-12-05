@@ -1,0 +1,17 @@
+# Member A owns configs/models/local_* (see docs/project_spec.md §7.1)
+# Note: 8B fp16 (~16 GB weights) requires Colab Pro+ (L4 24GB / A100 40GB+).
+name: "qwen3-8b-fp16"
+family: "qwen3"
+provider: "local_hf"
+hf_model_id: "Qwen/Qwen3-8B"  # ~8.2B params
+revision: "b968826d9c46dd6066d109eabc6255188de91218"
+params_b: 8.2
+active_params_b: 8.2
+precision: "fp16"
+quantization: null
+generation:
+  enable_thinking: false
+  temperature: 0.0
+  do_sample: false
+  max_new_tokens: 256
+target_hardware: "colab_pro_a100"

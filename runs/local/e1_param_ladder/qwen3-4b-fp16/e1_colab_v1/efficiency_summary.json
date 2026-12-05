@@ -1,0 +1,17 @@
+{
+  "model": "qwen3-4b-fp16",
+  "precision": "fp16",
+  "hardware_label": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "n_samples": 330,
+  "load_time_s": 31.8326,
+  "peak_vram_mb": 8089.95,
+  "latency_p50_s": null,
+  "latency_p95_s": null,
+  "tokens_per_sec": null,
+  "mean_tokens_in": 1213.86,
+  "mean_tokens_out": 65.48,
+  "is_reference_hardware": false,
+  "latency_status": "not_measured_non_reference_gpu",
+  "error_count": 0,
+  "warmup_excluded": 1
+}
