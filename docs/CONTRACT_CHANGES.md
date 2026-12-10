@@ -26,6 +26,6 @@ Per [docs/project_spec.md](project_spec.md) §0.1 & §0.3, cross-scope contracts
 - **Consumers:** Members A, B, D (reporting and evaluation)
 - **Proposed by:** Member A
 - **Change:**
-  1. **20% question-overlap check (Cohen's kappa):** Scoped to Member A's completed/assigned sample (`.tmp/overlap_check_by_A.csv`) as a single-reviewer audit; B/C/D cross-annotation overlap is waived.
-  2. **Human rating sample (§11.1):** Reduced from `≥60 answers per main system + 20% double-rated overlap` across 4 members to a smaller single-rater validation sample (e.g., 20–30 stratified answers on key systems by Member A) to sanity-check automated `keyfact`, `faithfulness`, and `judge` metrics.
-- **Status:** Approved (solo-feasible scope adjustment; report as a limitation in final write-up).
+  1. **20% question-overlap check (Cohen's kappa):** Completely waived for all members (including Member A).
+  2. **Human rating sample (§11.1):** Completely waived for all members; evaluation relies on the automated pipeline (`keyfact`, `citation`, `abstention`, NLI `faithfulness`, and LLM `judge`).
+- **Status:** Approved (solo/timeline scope adjustment; report as a limitation in final write-up).
