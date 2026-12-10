@@ -1,0 +1,16 @@
+{
+  "metric_name": "strict_correctness",
+  "param_axis": "total",
+  "condition": "L-uniform",
+  "n_points": 4,
+  "slope": 0.517097,
+  "intercept": 0.262025,
+  "r_squared": 0.971967,
+  "slope_ci_low": 0.233197,
+  "slope_ci_high": 0.643161,
+  "ci_level": 0.95,
+  "n_resamples": 2000,
+  "seed": 42,
+  "is_inconclusive": false,
+  "caveat": "Empirical log10(params) slope over 4 model sizes only \u2014 do not interpret or claim as a general scaling law (spec \u00a711.6)."
+}
