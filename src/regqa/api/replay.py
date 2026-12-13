@@ -124,7 +124,7 @@ def _model_aliases(model_id: str, precision: str = "") -> list[str]:
 def _experiment_priority(path: Path) -> int:
     """Rank saved run directories so retrieved RAG runs take precedence over closed-book/smoke."""
     parts = [p.lower() for p in path.parts]
-    if any(x in parts for x in ("e3_local_vs_hosted", "e3_hosted_dev", "e1_param_ladder", "e2_quantization")):
+    if any(x in parts for x in ("e3_local_vs_hosted", "e3_hosted_test", "e3_hosted_dev", "e1_param_ladder", "e2_quantization")):
         return 4
     if "e4_retrieved_dev" in parts:
         return 3
@@ -142,7 +142,7 @@ class ReplayService:
         self,
         runs_dir: str | Path = "runs",
         eval_path: str | Path = "data/eval/eval_set.jsonl",
-        contexts_path: str | Path = "data/cache/contexts.jsonl",
+        contexts_path: str | Path = "data/cache/full/contexts.jsonl",
         corpus_path: str | Path = "data/source_en/corpus.json",
     ) -> None:
         self.runs_dir = Path(runs_dir)
@@ -201,18 +201,23 @@ class ReplayService:
             except Exception:
                 pass
 
-        if self.contexts_path.is_file():
-            try:
-                for line in self.contexts_path.read_text(encoding="utf-8").splitlines():
-                    line = line.strip()
-                    if not line:
-                        continue
-                    row = json.loads(line)
-                    qid = str(row.get("qid", ""))
-                    if qid:
-                        self.contexts_by_qid[qid] = list(row.get("chunks", []))
-            except Exception:
-                pass
+        ctx_candidates = [self.contexts_path]
+        if self.contexts_path == Path("data/cache/full/contexts.jsonl"):
+            ctx_candidates.append(Path("data/cache/contexts.jsonl"))
+        for ctx_p in ctx_candidates:
+            if ctx_p.is_file():
+                try:
+                    for line in ctx_p.read_text(encoding="utf-8").splitlines():
+                        line = line.strip()
+                        if not line:
+                            continue
+                        row = json.loads(line)
+                        qid = str(row.get("qid", ""))
+                        if qid:
+                            self.contexts_by_qid[qid] = list(row.get("chunks", []))
+                    break
+                except Exception:
+                    continue
 
     def _load_saved_runs(self) -> None:
         """Scan runs directory for predictions.jsonl files, preferring retrieved RAG repeat 0."""
