@@ -75,7 +75,9 @@ Copy `.env.example` to `.env` and fill in any keys required for your role. Never
 
 ### Member B — Corpus, Retrieval & Deterministic Metrics
 - **Scope:** `src/regqa/ingest/`, `src/regqa/translate/`, `src/regqa/retrieval/`, `configs/retrieval.yaml`, `data/`, deterministic evaluation modules, `scripts/make_tables.py`
-- **Notes:** _TBD by Member B._
+- **Reports:** Run `make report` or `uv run python scripts/make_tables.py` from the repository root. The default evaluates saved predictions against the 110-question test split using `data/cache/full/contexts.jsonl`. It writes `results/report_tables.md` and `results/report_summary.json`.
+- For a dev report, pass `--split dev --predictions <files>` and use `--contexts <cache>` only when every selected run received that cache. Report retrieved and oracle runs with their respective caches.
+- The final automated evaluation follows the [approved scope adjustment](docs/CONTRACT_CHANGES.md#2026-12-10-scope-reduction-for-manual-annotation-tasks). Human ratings and second-annotator agreement are unavailable.
 
 ### Member C — Hosted Models, Pipeline & Backend API
 - **Scope:** `src/regqa/models/base.py`, `hosted_openai_compat.py`, `rate_limiter.py`, `src/regqa/generation/`, `src/regqa/pipeline.py`, `src/regqa/api/`, `scripts/run_experiment.py`, shared configs & utils

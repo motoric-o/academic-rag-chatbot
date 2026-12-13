@@ -40,10 +40,14 @@ def main() -> None:
         help="Use tests/fixtures/mini_eval.jsonl when --eval-set is not present",
     )
     parser.add_argument(
+        "--split",
+        choices=("dev", "test"),
+        help="Select a split (default: test when reporting the official saved runs)",
+    )
+    parser.add_argument(
         "--contexts",
         type=Path,
-        default=Path("data/cache/contexts.jsonl"),
-        help="Optional retrieval cache JSONL for citation & evidence-split metrics",
+        help="Cache actually supplied to all selected runs (default: full cache for test)",
     )
     parser.add_argument(
         "--output-dir",
@@ -67,15 +71,27 @@ def main() -> None:
         else:
             parser.exit(1, f"Eval set not found: {eval_path} (pass --synthetic for fixtures)\n")
 
-    contexts_path = args.contexts if args.contexts and args.contexts.is_file() else None
-    report = build_full_report(
-        pred_paths,
-        eval_path,
-        contexts_path=contexts_path,
-        top_k_context=args.top_k_context,
-        n_resamples=args.resamples,
-        seed=args.seed,
-    )
+    split = args.split
+    if split is None and args.predictions is None and not args.synthetic:
+        if eval_path == Path("data/eval/eval_set.jsonl"):
+            split = "test"
+
+    contexts_path = args.contexts
+    if contexts_path is None and split == "test" and eval_path == Path("data/eval/eval_set.jsonl"):
+        contexts_path = Path("data/cache/full/contexts.jsonl")
+
+    try:
+        report = build_full_report(
+            pred_paths,
+            eval_path,
+            split=split,
+            contexts_path=contexts_path,
+            top_k_context=args.top_k_context,
+            n_resamples=args.resamples,
+            seed=args.seed,
+        )
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"{error}\n")
     json_path, md_path = write_report(report, args.output_dir)
     print(format_report_markdown(report))
     print(f"Wrote {json_path} and {md_path}")
