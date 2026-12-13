@@ -24,3 +24,10 @@ When you next update/rebuild `data/cache/` (or before locking the `test` split c
 ## Temporary Unblocking in Member C Scope
 
 Per §0.1 Rule 2, Member C did not modify `data/cache/`. Instead, `scripts/run_experiment.py` and `src/regqa/api/replay.py` temporarily resolve `dev_b_XX -> draft_b_XX` (with a warning log) when `dev_b_XX` is missing and `draft_b_XX` exists in the cache, keeping predictions logged under the canonical `dev_b_XX` IDs.
+
+## Resolution (2026-12-13)
+
+Both legacy dev caches now use `dev_b_01` through `dev_b_10`.
+Each renamed row matches its counterpart in the frozen full cache. The report
+also resolves old prediction IDs for historical runs, so their files stay
+usable as originally logged.

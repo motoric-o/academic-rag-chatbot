@@ -245,6 +245,7 @@ def flip_analysis(
 def compare_systems_pairwise(
     system_scores: Mapping[str, Mapping[str, int | bool]],
     *,
+    system_repeats: Mapping[str, Mapping[str, Sequence[int | bool]]] | None = None,
     n_resamples: int = 2000,
     seed: int = 42,
 ) -> list[dict[str, Any]]:
@@ -260,9 +261,19 @@ def compare_systems_pairwise(
         vec_a = [int(bool(system_scores[sys_a][q])) for q in common_qids]
         vec_b = [int(bool(system_scores[sys_b][q])) for q in common_qids]
 
-        boot = paired_bootstrap_diff(vec_a, vec_b, n_resamples=n_resamples, seed=seed)
+        repeats_a = [system_repeats[sys_a][q] for q in common_qids] if system_repeats else None
+        repeats_b = [system_repeats[sys_b][q] for q in common_qids] if system_repeats else None
+        means_a = [sum(row) / len(row) for row in repeats_a] if repeats_a else vec_a
+        means_b = [sum(row) / len(row) for row in repeats_b] if repeats_b else vec_b
+        boot = paired_bootstrap_diff(means_a, means_b, n_resamples=n_resamples, seed=seed)
         mcn = exact_mcnemar(vec_a, vec_b)
-        flips = flip_analysis(vec_a, vec_b, qids=common_qids)
+        flips = flip_analysis(
+            vec_a,
+            vec_b,
+            qids=common_qids,
+            repeat_matrix_a=repeats_a,
+            repeat_matrix_b=repeats_b,
+        )
         p_values.append(mcn.p_value)
         raw_pairs.append(
             {

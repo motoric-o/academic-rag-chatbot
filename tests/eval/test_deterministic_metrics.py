@@ -120,11 +120,11 @@ def test_abstention_confusion_matrix_and_evidence_split() -> None:
         "a3": {"qid": "a3", "evidence_in_context": False},
     }
     preds = [
-        {"qid": "u1", "parsed": {"abstained": True}, "error": None},   # TP
+        {"qid": "u1", "parsed": {"abstained": True}, "error": None},  # TP
         {"qid": "u2", "parsed": {"abstained": False}, "error": None},  # FN (false answer)
         {"qid": "a1", "parsed": {"abstained": False}, "error": None},  # TN (ev=True)
-        {"qid": "a2", "parsed": {"abstained": True}, "error": None},   # FP (ev=True)
-        {"qid": "a3", "parsed": {"abstained": True}, "error": None},   # FP (ev=False)
+        {"qid": "a2", "parsed": {"abstained": True}, "error": None},  # FP (ev=True)
+        {"qid": "a3", "parsed": {"abstained": True}, "error": None},  # FP (ev=False)
     ]
     summary = evaluate_abstention_batch(preds, eval_by_qid, contexts_by_qid)
     assert (summary.tp, summary.fn, summary.fp, summary.tn) == (1, 1, 2, 1)
@@ -234,3 +234,55 @@ def test_build_and_write_report_end_to_end(tmp_path: Path) -> None:
     md = md_path.read_text(encoding="utf-8")
     assert "Headline Quality Metrics" in md
     assert "Pairwise Comparisons" in md
+
+
+def test_split_report_separates_runs_and_scores_one_result_per_repeat(tmp_path: Path) -> None:
+    def write_rows(path: Path, rows: list[dict]) -> Path:
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        return path
+
+    eval_path = write_rows(
+        tmp_path / "eval.jsonl",
+        [
+            {"id": "test_a", "split": "test", "answerable": False},
+            {"id": "test_b", "split": "test", "answerable": False},
+            {"id": "dev_b_01", "split": "dev", "answerable": False},
+        ],
+    )
+    response = {
+        "qid": "test_a",
+        "repeat_idx": 0,
+        "model": "same-model",
+        "precision": "fp16",
+        "raw_output": "NOT_FOUND",
+        "error": None,
+    }
+    wrong = {**response, "raw_output": "Yes. Sources: [1]"}
+    retry = {**response, "error": "timeout"}
+    first = write_rows(
+        tmp_path / "first.jsonl", [retry, response, {**wrong, "repeat_idx": 1}, retry]
+    )
+    second = write_rows(tmp_path / "second.jsonl", [response, {**response, "repeat_idx": 1}])
+    dev = write_rows(tmp_path / "dev.jsonl", [{**response, "qid": "draft_b_01"}])
+
+    report = build_full_report([first, second, dev], eval_path, split="test")
+    a, b = report["systems"]
+    assert report["provenance"]["n_questions"] == 2
+    assert a["system_id"] != b["system_id"]
+    assert a["n_saved_rows"] == 4
+    assert a["n_predictions"] == a["n_responses"] == 2
+    assert a["response_coverage"] == b["response_coverage"] == 0.5
+    assert a["metric_intervals"]["strict_correctness"]["mean"] == 0.5
+    assert a["metric_intervals"]["abstention_recall"]["n"] == 1
+    (pair,) = report["pairwise_stats"]
+    assert pair["paired_bootstrap"]["mean_diff"] == 0.5
+    assert pair["mcnemar"]["n11"] == 1
+    assert pair["flips"]["repeat_instability_a"] == 1.0
+    assert pair["flips"]["repeat_instability_b"] == 0.0
+
+    legacy_cache = write_rows(tmp_path / "contexts.jsonl", [{"qid": "draft_b_01", "chunks": []}])
+    dev_report = build_full_report([dev], eval_path, split="dev", contexts_path=legacy_cache)
+    (dev_system,) = dev_report["systems"]
+    assert dev_system["response_coverage"] == 1.0
+    assert dev_system["citation"]["n_evaluated"] == 1
+    assert set(dev_system["keyfact"]["per_question_binary"]) == {"dev_b_01"}
