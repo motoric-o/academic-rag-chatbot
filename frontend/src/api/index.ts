@@ -1,5 +1,5 @@
 /**
- * Public API barrel — re-exports types, client functions, and real handbook index.
+ * Public API barrel — re-exports types and client functions.
  * Owner: Member D (frontend lead).
  */
 
@@ -16,17 +16,4 @@ export type {
   ApiError,
 } from "./types";
 
-export { getHealth, getModels, askQuestion, getSection, setUseMock } from "./client";
-export {
-  HANDBOOK_CORPUS,
-  getRealHandbookSection,
-  searchHandbookEvidence,
-  searchByParagraph,
-  searchByWord,
-  searchBySentence,
-  getWordFrequencySummary,
-  type SearchGranularity,
-  type EvidenceSearchHit,
-  type HandbookSection,
-} from "./documentIndex";
-export { answerFromRealHandbook, getRealSectionDetail } from "./realRetrieval";
+export { getHealth, getModels, askQuestion, getSection } from "./client";

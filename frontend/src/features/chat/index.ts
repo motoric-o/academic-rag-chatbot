@@ -3,5 +3,3 @@
 // answer with citations, NOT_FOUND styling, error/loading states.
 
 export { ChatPage } from "./ChatPage";
-export { HumanSearchInspector } from "./HumanSearchInspector";
-

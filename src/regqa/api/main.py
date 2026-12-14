@@ -5,15 +5,10 @@ Owner: Member C (Francisco Valentino; see docs/project_spec.md §12.1).
 
 from __future__ import annotations
 
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
-try:
-    from dotenv import load_dotenv
-
-    load_dotenv()
-except ImportError:
-    pass
 
 from regqa.api.routes import router
 
