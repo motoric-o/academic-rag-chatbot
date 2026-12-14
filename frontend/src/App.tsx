@@ -5,16 +5,19 @@
  * styling, Chat page, Sources panel, disclaimer, error/empty states).
  *
  * Pages: Chat (Member D) · Compare (Member A) · Review · Questions · Evaluation.
- * Desktop shortcuts: Ctrl/⌘+K opens the palette, Alt+1…5 switches pages.
+ * Pages: … · Hasil Uji (Week 4 test results & scenarios).
+ * Desktop shortcuts: Ctrl/⌘+K opens the palette, Alt+1…6 switches pages.
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BookOpenText, Gauge, GitCompareArrows, Languages, ListChecks, MessageSquareText, Moon, Search, ShieldAlert, Sparkles, Sun } from "lucide-react";
+import { BookOpenText, FlaskConical, Gauge, GitCompareArrows, Languages, ListChecks, MessageSquareText, Moon, Search, ShieldAlert, Sparkles, Sun } from "lucide-react";
 import { ChatPage, type ChatSeed } from "./features/chat/ChatPage";
 import { ComparePlaceholder } from "./features/compare";
 import { QuestionsPage } from "./features/questions";
 import { ReviewPage } from "./features/review";
 import { EvaluationDashboardPage } from "./features/evaluation";
+import { ResultsPage, type AskSeed } from "./features/results";
+import { W4 } from "./data/week4";
 import { MEMBER_D_SCENARIOS } from "./data/memberDScenarios";
 import { Segmented } from "@/components/ui/segmented";
 import { CommandPalette, type CommandItem } from "@/components/ui/command-palette";
@@ -22,14 +25,15 @@ import { smoothSwap } from "@/lib/motion";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-type Page = "chat" | "compare" | "review" | "questions" | "evaluation";
+type Page = "chat" | "compare" | "review" | "questions" | "evaluation" | "results";
 
 const PAGES: { value: Page; label: string; icon: React.ReactNode; hint: string }[] = [
   { value: "chat", label: "Chat", icon: <MessageSquareText />, hint: "Tanya jawab dengan rujukan pasal" },
   { value: "compare", label: "Compare", icon: <GitCompareArrows />, hint: "Bandingkan 2–3 model berdampingan" },
   { value: "review", label: "Review", icon: <Languages />, hint: "Tinjau terjemahan korpus ID → EN" },
   { value: "questions", label: "Questions", icon: <ListChecks />, hint: "Daftar soal evaluasi" },
-  { value: "evaluation", label: "Akurasi & Evaluasi", icon: <Gauge />, hint: "Nilai ketepatan jawaban AI" },
+  { value: "evaluation", label: "Evaluasi", icon: <Gauge />, hint: "Inspeksi skenario & nilai ketepatan jawaban AI" },
+  { value: "results", label: "Hasil Uji", icon: <FlaskConical />, hint: "110 soal test × 14 konfigurasi model (Week 4)" },
 ];
 
 const MOD_KEY = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl";
@@ -45,12 +49,26 @@ export function App() {
   // blank frame between pages; the header is excluded and stays live.
   const goTo = useCallback((next: Page) => smoothSwap(() => setPage(next)), []);
 
+  /** Open a Week 4 test question in Chat, pre-selecting the evaluated model. */
+  const askInChat = useCallback((seed: AskSeed) => {
+    const sys = seed.systemKey ? W4.systems.find((s) => s.key === seed.systemKey) : undefined;
+    smoothSwap(() => {
+      setPage("chat");
+      setChatSeed({
+        text: seed.question,
+        nonce: Date.now(),
+        modelId: sys ? sys.modelId.replace(/-(4bit|8bit|fp16)$/, "") : undefined,
+        precision: sys ? (sys.precision.startsWith("4") ? "4-bit" : sys.precision.startsWith("8") ? "8-bit" : sys.precision) : undefined,
+      });
+    });
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPaletteOpen((o) => !o);
-      } else if (e.altKey && /^[1-5]$/.test(e.key)) {
+      } else if (e.altKey && /^[1-6]$/.test(e.key)) {
         e.preventDefault();
         goTo(PAGES[Number(e.key) - 1].value);
       }
@@ -165,6 +183,7 @@ export function App() {
           {page === "review" && <ReviewPage />}
           {page === "questions" && <QuestionsPage />}
           {page === "evaluation" && <EvaluationDashboardPage />}
+          {page === "results" && <ResultsPage onAsk={askInChat} />}
         </div>
       </main>
 

@@ -12,6 +12,11 @@ import type { AskResponse, SourceCitation } from "../../api/types";
 import { TokenBar } from "@/components/ui/token-meter";
 import { cn } from "@/lib/utils";
 import { attachCitations } from "./citations";
+import { SourceTrail } from "./SourceTrail";
+import { TestVerdict } from "./TestVerdict";
+
+/** "NOT_FOUND" followed by citations/punctuation: a refusal that breaks the output contract. */
+const SOFT_REFUSAL = /^\W*NOT[_ ]FOUND\b/i;
 
 const TINTS = [
   { chip: "bg-sky-100 text-sky-700 ring-sky-300", on: "bg-sky-500 text-white ring-sky-500", bar: "bg-sky-400", tile: "bg-sky-100 text-sky-700" },
@@ -40,8 +45,10 @@ export function AnswerCard({
   }, [sources]);
   const segments = useMemo(() => attachCitations(content, sources), [content, sources]);
 
-  if (response?.abstained) {
+  const softRefusal = !response?.abstained && SOFT_REFUSAL.test(content.trim());
+  if (response?.abstained || softRefusal) {
     return (
+      <div className="space-y-2">
       <div className="frost relative overflow-hidden rounded-2xl rounded-tl-md px-5 py-4">
         <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-amber-300 to-amber-500" />
         <div className="flex items-start gap-3">
@@ -55,8 +62,17 @@ export function AnswerCard({
             <p className="mt-1 text-sm text-slate-500">
               The regulation document does not contain information to answer this question.
             </p>
+            {softRefusal && (
+              <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-violet-100 px-2 py-1 text-xs font-medium text-violet-800">
+                <TriangleAlert className="size-3.5" /> Model menolak, tetapi menambahkan sitasi setelah NOT_FOUND —
+                melanggar kontrak format (kelas K6).
+              </p>
+            )}
           </div>
         </div>
+      </div>
+      {response && <TestVerdict question={response.question} model={response.model} precision={response.precision} />}
+      {response && <ResponseMeta res={response} />}
       </div>
     );
   }
@@ -111,6 +127,10 @@ export function AnswerCard({
           ))}
         </div>
       )}
+
+      {sources.length > 0 && <SourceTrail sources={sources} answer={content} onOpenSource={onOpenSource} />}
+
+      {response && <TestVerdict question={response.question} model={response.model} precision={response.precision} />}
 
       {response && <ResponseMeta res={response} />}
     </div>
@@ -191,6 +211,11 @@ function ResponseMeta({ res }: { res: AskResponse }) {
         <span className="inline-flex items-center gap-1">
           {res.tokens_in} in / {res.tokens_out} out
         </span>
+        {!res.abstained && res.answer_text && (
+          <span className="inline-flex items-center gap-1" title="Panjang jawaban (kata)">
+            {res.answer_text.trim().split(/\s+/).length} kata
+          </span>
+        )}
         {res.peak_vram_mb != null && (
           <span className="inline-flex items-center gap-1">
             <Gauge className="size-3" /> {res.peak_vram_mb} MB VRAM

@@ -91,4 +91,7 @@ Copy `.env.example` to `.env` and fill in any keys required for your role. Never
 
 ### Member D — Frontend & Model-Based Evaluation
 - **Scope:** `frontend/` (except `compare/` and `telemetry/`), `faithfulness.py`, `judge.py`, `error_taxonomy.py`, `scripts/evaluate.py`, `results/`
-- **Notes:** _TBD by Member D._
+- **Notes (Week 4, see [docs/MEMBER_D_WEEK4_REPORT.md](docs/MEMBER_D_WEEK4_REPORT.md)):**
+  - `uv run python scripts/evaluate_week4_test.py` → audit + E5 + error taxonomy + answer classes K1–K11 + Bab/Halaman/Baris attribution for the 110-question test split (writes `results/week4_eval_d/` and the frontend data bundles). Add `--faithfulness` to run the NLI checker (needs the Hugging Face model).
+  - `uv run python scripts/run_judge_week4.py` → batched, resumable Gemini judge over unique answers (needs `GEMINI_API_KEY`).
+  - Frontend: new **Hasil Uji** page (Alt+6) and a **Jejak sumber** panel under every chat answer (Bab › pasal › P#·S# › halaman PDF/cetak › baris, with the original Indonesian line).

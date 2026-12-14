@@ -1,0 +1,69 @@
+{
+  "threshold": 0.5,
+  "runs": [
+    {
+      "group": "E3 hosted dev",
+      "run_dir": "runs/hosted/e3_hosted_dev/hosted_groq_gpt_oss_120b/20261204_dev",
+      "n": 120,
+      "n_answered": 96,
+      "mean_faithfulness": 0.8306,
+      "mean_faithfulness_answered": 0.7883,
+      "hallucination_rate": 0.275
+    },
+    {
+      "group": "E3 hosted dev",
+      "run_dir": "runs/hosted/e3_hosted_dev/hosted_groq_gpt_oss_20b/20261204_dev",
+      "n": 120,
+      "n_answered": 96,
+      "mean_faithfulness": 0.8335,
+      "mean_faithfulness_answered": 0.7919,
+      "hallucination_rate": 0.2917
+    },
+    {
+      "group": "E3 hosted dev",
+      "run_dir": "runs/hosted/e3_hosted_dev/hosted_groq_qwen_27b/20261204_dev",
+      "n": 120,
+      "n_answered": 96,
+      "mean_faithfulness": 0.8696,
+      "mean_faithfulness_answered": 0.8371,
+      "hallucination_rate": 0.225
+    },
+    {
+      "group": "E4 retrieved dev",
+      "run_dir": "runs/local/e4_retrieved_dev/qwen3-0.6b-4bit/20261202T091715Z",
+      "n": 96,
+      "n_answered": 0,
+      "mean_faithfulness": 1.0,
+      "mean_faithfulness_answered": 0.0,
+      "hallucination_rate": 0.0
+    },
+    {
+      "group": "E4 retrieved dev",
+      "run_dir": "runs/local/e4_retrieved_dev/qwen3-8b-4bit/20261202T091715Z",
+      "n": 96,
+      "n_answered": 96,
+      "mean_faithfulness": 0.7604,
+      "mean_faithfulness_answered": 0.7604,
+      "hallucination_rate": 0.3438
+    },
+    {
+      "group": "E4 oracle dev",
+      "run_dir": "runs/local/e4_oracle_dev/qwen3-0.6b-4bit/20261202T090949Z",
+      "n": 96,
+      "n_answered": 9,
+      "mean_faithfulness": 0.9844,
+      "mean_faithfulness_answered": 0.8333,
+      "hallucination_rate": 0.0312
+    },
+    {
+      "group": "E4 oracle dev",
+      "run_dir": "runs/local/e4_oracle_dev/qwen3-8b-4bit/20261202T090949Z",
+      "n": 96,
+      "n_answered": 93,
+      "mean_faithfulness": 0.776,
+      "mean_faithfulness_answered": 0.7688,
+      "hallucination_rate": 0.3438
+    }
+  ],
+  "nli_model": "cross-encoder/nli-deberta-v3-base@6c749ce"
+}

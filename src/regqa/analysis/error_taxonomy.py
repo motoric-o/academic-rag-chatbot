@@ -88,26 +88,41 @@ def classify_errors(
     if answerable and abstained:
         tags.append("over_abstention")
 
-    # 4. Missing key facts
+    # 4. Missing key facts (same normalisation as Member B's strict scorer: numbers,
+    #    number words, percent, punctuation) so "missing" here agrees with strict scoring.
     if answerable and not abstained and key_facts:
-        answer_lower = answer_text.lower()
+        from regqa.evaluation.keyfact import normalize_for_match
+
+        answer_norm = normalize_for_match(answer_text)
         missing = 0
         for fact_variants in key_facts:
-            if not any(v.lower() in answer_lower for v in fact_variants):
+            if not any(
+                normalize_for_match(v) in answer_norm for v in fact_variants if str(v).strip()
+            ):
                 missing += 1
         if missing > 0 and missing == len(key_facts):
             tags.append("missing_key_fact")
         elif missing > 0:
             tags.append("partial_answer")
 
-    # 5. Invalid citations (passage numbers not in context)
-    # This requires knowing the number of context passages provided.
-    # For now, we flag citations > 5 (top-5 cached) as invalid.
-    max_valid_passage = prediction.get("top_k", 5)
+    # 5. Invalid citations: passage numbers outside the fed context (top_k_context = 4
+    #    in every Week 4 run; older callers without top_k keep the previous default 5).
+    max_valid_passage = int(prediction.get("top_k", 5))
     for cid in cited_ids:
         if isinstance(cid, int) and (cid < 1 or cid > max_valid_passage):
             tags.append("invalid_citation")
             break
+
+    # 5b. Wrong citation: answerable, answered, valid citations, but none of the cited
+    #     passages overlaps a gold section (needs the fed chunks in "context_chunks").
+    chunks = prediction.get("context_chunks")
+    gold = {str(s.get("section_id")) for s in eval_item.get("gold_spans") or []}
+    if chunks and gold and answerable and not abstained and format_ok:
+        valid = [c for c in cited_ids if isinstance(c, int) and 1 <= c <= len(chunks)]
+        if valid and not any(
+            {str(x) for x in (chunks[c - 1].get("section_ids") or [])} & gold for c in valid
+        ):
+            tags.append("wrong_citation")
 
     # 6. Hallucination (from faithfulness checker)
     if faithfulness_result and faithfulness_result.get("hallucination_flag", False):
