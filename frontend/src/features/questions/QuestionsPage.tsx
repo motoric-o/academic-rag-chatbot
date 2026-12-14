@@ -18,7 +18,7 @@ const QUESTION_TYPES = [
 function Goal({ label, count, target, tone }: { label: string; count: number; target: number; tone: string }) {
   const pct = target > 0 ? Math.min(100, (count / target) * 100) : 0;
   return (
-    <div className="frost-inset min-w-40 rounded-2xl px-3.5 py-2.5">
+    <div className="frost-inset min-w-28 sm:min-w-40 rounded-2xl px-3.5 py-2.5">
       <span className="text-xs font-semibold text-slate-800 tabular-nums">
         {label}: {count}/{target}
       </span>
@@ -54,7 +54,8 @@ export function QuestionsPage() {
   // "/" focuses search (desktop shortcut), unless typing in a field already.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement;
+      const el = e.target;
+      if (!(el instanceof HTMLElement) || !searchRef.current || searchRef.current.closest("[inert]")) return;
       if (e.key !== "/" || el.closest("input, textarea, [contenteditable]")) return;
       e.preventDefault();
       searchRef.current?.focus();
@@ -114,24 +115,33 @@ export function QuestionsPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-6xl space-y-4 px-6 pt-2 pb-8">
+      <div className="mx-auto max-w-6xl space-y-4 px-3 pt-2 pb-8 sm:px-6">
         {/* Header & progress */}
         <section className="frost rounded-3xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-[0_8px_20px_-8px_rgb(37_99_235/0.6)]">
-                <ListChecks className="size-5" />
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--edge)] bg-[var(--inset-bg)] text-slate-900">
+                <ListChecks className="size-4.5" strokeWidth={1.75} />
               </span>
               <div>
-                <h2 className="text-lg font-semibold tracking-tight text-slate-900">Eval Questions</h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-editorial text-[28px] leading-tight text-slate-900">Eval Questions</h2>
+                  {data.offline_fallback && (
+                    <span className="rounded-full border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[10.5px] font-medium text-amber-800">
+                      Data bawaan · {data.dev_count} dev + {data.test_count} test
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs text-slate-500">
-                  Human-authored questions in <code className="font-mono">data/eval/eval_set.jsonl</code>.
+                  {data.offline_fallback
+                    ? "Skenario Member D dan soal uji Week 4. Daftar dev dan fakta kunci tidak lengkap."
+                    : "Pertanyaan tim dari data/eval/eval_set.jsonl."}
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5">
-              <Goal label="Dev" count={data.dev_count} target={data.dev_target} tone="bg-gradient-to-r from-sky-400 to-blue-600" />
-              <Goal label="Test" count={data.test_count} target={data.test_target} tone="bg-gradient-to-r from-violet-400 to-violet-600" />
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Goal label="Dev" count={data.dev_count} target={data.dev_target} tone="bg-blue-600" />
+              <Goal label="Test" count={data.test_count} target={data.test_target} tone="bg-slate-700" />
               <button type="button" onClick={() => void load()} className="btn-ghost h-9 rounded-xl" aria-label="Refresh">
                 <RefreshCw className="size-3.5" /> Refresh
               </button>
@@ -151,19 +161,19 @@ export function QuestionsPage() {
                   aria-label={`${t}: ${count}`}
                   onClick={() => setTypeFilter(active ? "all" : t)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full py-1 pr-1 pl-3 text-xs font-medium transition-[background-color,color,box-shadow] duration-300 ease-soft",
+                    "inline-flex items-center gap-1.5 rounded-full border py-1 pr-1 pl-3 text-xs font-medium transition-[background-color,color,border-color,scale] duration-[var(--dur-quick)] ease-out active:scale-[0.97] active:duration-[var(--dur-micro)]",
                     active
-                      ? "bg-blue-600 text-white shadow-[0_6px_14px_-6px_rgb(37_99_235/0.7)]"
+                      ? "border-transparent bg-[var(--cta-bg)] text-[var(--cta-fg)]"
                       : count > 0
-                        ? "bg-surface/70 text-slate-700 ring-1 ring-slate-900/5 hover:bg-surface"
-                        : "text-slate-400 ring-1 ring-slate-300/70 ring-inset hover:bg-surface/50",
+                        ? "border-[var(--edge)] bg-[var(--frost-bg)] text-slate-700 hover:border-[var(--edge-strong)]"
+                        : "border-dashed border-[var(--edge)] text-slate-400 hover:border-[var(--edge-strong)]",
                   )}
                 >
                   {t}
                   <span
                     className={cn(
                       "min-w-5 rounded-full px-1.5 text-center font-mono text-[10px] tabular-nums",
-                      active ? "bg-white/25" : "bg-slate-900/5",
+                      active ? "bg-white/20 dark:bg-black/12" : "bg-[var(--inset-bg)]",
                     )}
                   >
                     {count}
@@ -181,7 +191,7 @@ export function QuestionsPage() {
 
           {/* Search + segmented filters */}
           <div className="mt-4 flex flex-wrap items-center gap-2.5">
-            <div className="relative min-w-72 flex-1">
+            <div className="relative min-w-0 flex-[1_1_18rem]">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-slate-400" />
               <input
                 ref={searchRef}
@@ -225,10 +235,11 @@ export function QuestionsPage() {
                   key={tok.key}
                   type="button"
                   onClick={tok.clear}
-                  className="group inline-flex animate-pop items-center gap-1 rounded-lg bg-blue-600/10 py-0.5 pr-1 pl-2 text-[11px] font-medium text-blue-800 transition-colors duration-300 hover:bg-blue-600/15"
+                  title={tok.label}
+                  className="group inline-flex max-w-full animate-pop items-center gap-1 rounded-lg bg-blue-600/10 py-0.5 pr-1 pl-2 text-[11px] font-medium text-blue-800 transition-colors duration-300 hover:bg-blue-600/15"
                 >
-                  {tok.label}
-                  <X className="size-3 opacity-60 transition-opacity group-hover:opacity-100" />
+                  <span className="truncate">{tok.label}</span>
+                  <X className="size-3 shrink-0 opacity-60 transition-opacity group-hover:opacity-100" />
                 </button>
               ))}
             </div>
@@ -239,12 +250,11 @@ export function QuestionsPage() {
         {filtered.length === 0 ? (
           <p className="frost rounded-3xl p-8 text-center text-sm text-slate-500">No questions match the current filters.</p>
         ) : (
-          <div className="grid grid-cols-2 gap-3">
-            {filtered.map((item, i) => (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {filtered.map((item) => (
               <article
                 key={item.id}
-                className="frost lift rounded-3xl p-5"
-                style={{ animationDelay: `${Math.min(i, 10) * 40}ms` }}
+                className="frost rounded-2xl p-5 [contain-intrinsic-size:auto_20rem] [content-visibility:auto] [overflow-wrap:anywhere]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/5 pb-2.5">
                   <div className="flex flex-wrap items-center gap-1.5">

@@ -9,7 +9,7 @@ import { QTYPE_LABEL, QTYPE_ORDER, W4, pct, systemLabel } from "../../data/week4
 export function SectionTitle({ icon, title, hint }: { icon: React.ReactNode; title: string; hint?: string }) {
   return (
     <div>
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 [&_svg]:size-4 [&_svg]:text-blue-600">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900 [&_svg]:size-4 [&_svg]:text-slate-600">
         {icon}
         {title}
       </h3>
@@ -21,7 +21,7 @@ export function SectionTitle({ icon, title, hint }: { icon: React.ReactNode; tit
 export function E5Heatmap() {
   const types = QTYPE_ORDER.filter((t) => W4.typeCounts[t]);
   return (
-    <section className="frost rounded-3xl p-5">
+    <section className="frost rounded-3xl p-5 [contain-intrinsic-size:auto_36rem] [content-visibility:auto]">
       <SectionTitle icon={<BadgeCheck />} title="E5 · Strict correctness per tipe soal" hint="Warna makin hijau = makin benar. Tipe tak terjawab dinilai benar hanya bila model menjawab NOT_FOUND persis (kontrak §8)." />
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[760px] border-separate border-spacing-1 text-[11.5px]">
@@ -47,8 +47,8 @@ export function E5Heatmap() {
                     <td
                       key={t}
                       title={c ? `${pct(v)} [${pct(c.lo)}, ${pct(c.hi)}] · n=${c.n}` : ""}
-                      className="rounded-md py-1.5 text-center font-semibold tabular-nums"
-                      style={{ background: heat(v), color: v > 0.78 ? "white" : "rgb(30 41 59)" }}
+                      className="rounded-md py-1.5 text-center font-semibold text-slate-900 tabular-nums [--heat:0.44] dark:[--heat:0.35]"
+                      style={{ background: heat(v) }}
                     >
                       {c ? pct(v, 0) : "–"}
                     </td>
@@ -64,15 +64,15 @@ export function E5Heatmap() {
 }
 
 function heat(v: number) {
-  // rose (0) → amber (0.5) → emerald (1), perceptually even-ish steps
+  // Apple Sequoia / Radix P3 scale: crisp rose (0) → warm honey (0.5) → fresh jade (1)
   const stops = [
-    [251, 113, 133],
-    [251, 191, 36],
+    [225, 29, 72],
+    [245, 158, 11],
     [16, 185, 129],
   ];
   const x = Math.max(0, Math.min(1, v)) * 2;
   const i = Math.min(1, Math.floor(x));
   const f = x - i;
   const c = stops[i].map((a, k) => Math.round(a + (stops[i + 1][k] - a) * f));
-  return `rgb(${c[0]} ${c[1]} ${c[2]} / ${0.28 + 0.6 * v})`;
+  return `rgb(${c[0]} ${c[1]} ${c[2]} / calc(var(--heat) * ${0.46 + 0.54 * v}))`;
 }

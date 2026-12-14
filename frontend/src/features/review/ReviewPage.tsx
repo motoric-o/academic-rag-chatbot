@@ -36,7 +36,7 @@ function StatusBadge({ section }: { section: CorpusReviewSection }) {
 
 function Progress({ label, value, pct }: { label: string; value: string; pct: number | null }) {
   return (
-    <div className="min-w-32">
+    <div className="min-w-28 sm:min-w-32">
       <div className="flex items-baseline justify-between gap-3 text-[11px]">
         <span className="font-medium text-slate-500">{label}</span>
         <span className="font-semibold text-slate-900 tabular-nums">{value}</span>
@@ -44,7 +44,7 @@ function Progress({ label, value, pct }: { label: string; value: string; pct: nu
       <div className="frost-inset mt-1 h-1.5 overflow-hidden rounded-full">
         {pct !== null && (
           <div
-            className="h-full origin-left animate-reveal-x rounded-full bg-gradient-to-r from-sky-400 to-blue-600"
+            className="h-full origin-left animate-reveal-x rounded-full bg-blue-600"
             style={{ width: `${Math.min(100, pct)}%` }}
           />
         )}
@@ -88,6 +88,7 @@ export function ReviewPage() {
   const [editCorrectedExcerpt, setEditCorrectedExcerpt] = useState("");
   const [editNotes, setEditNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
   async function load() {
@@ -124,10 +125,8 @@ export function ReviewPage() {
     });
   }, [data, filter, search]);
 
-  const selected = useMemo(() => {
-    if (!data) return null;
-    return data.sections.find((s) => s.section_id === selectedId) ?? filteredSections[0] ?? null;
-  }, [data, selectedId, filteredSections]);
+  const selected = filteredSections.find((s) => s.section_id === selectedId) ?? filteredSections[0];
+  const local = data?.offline_fallback;
 
   function openEditor(sec: CorpusReviewSection) {
     setEditTitle(sec.reviewed_title);
@@ -139,12 +138,14 @@ export function ReviewPage() {
     setEditCorrectedExcerpt(sec.review?.corrected_en_excerpt ?? "");
     setEditNotes(sec.review?.notes ?? "");
     setSaveMessage(null);
+    setSaveError(null);
     setIsEditing(true);
   }
 
   async function handleQuickApprove(sec: CorpusReviewSection) {
     setSaving(true);
     setSaveMessage(null);
+    setSaveError(null);
     try {
       const updated = await saveSectionReview({
         section_id: sec.section_id,
@@ -157,11 +158,11 @@ export function ReviewPage() {
         reviewed_title: sec.reviewed_title,
         reviewed_text: sec.reviewed_text,
         notes: "Verified by Member A against Indonesian source",
-      });
-      setSaveMessage(`Approved section ${updated.section_id}`);
+      }, local ? sec : undefined);
+      setSaveMessage(local ? `§${updated.section_id} disetujui di tab ini saja.` : `Approved section ${updated.section_id}`);
       await load();
     } catch (err) {
-      setSaveMessage(err instanceof Error ? err.message : "Save failed");
+      setSaveError(err instanceof Error ? err.message : "Gagal menyimpan.");
     } finally {
       setSaving(false);
     }
@@ -172,6 +173,7 @@ export function ReviewPage() {
     if (!selected) return;
     setSaving(true);
     setSaveMessage(null);
+    setSaveError(null);
     try {
       const updated = await saveSectionReview({
         section_id: selected.section_id,
@@ -184,12 +186,12 @@ export function ReviewPage() {
         reviewed_title: editTitle,
         reviewed_text: editText,
         notes: editNotes,
-      });
+      }, local ? selected : undefined);
       setIsEditing(false);
-      setSaveMessage(`Saved ${updated.review?.status} review for ${updated.section_id}`);
+      setSaveMessage(local ? `§${updated.section_id} tersimpan di tab ini saja.` : `Saved ${updated.review?.status} review for ${updated.section_id}`);
       await load();
     } catch (err) {
-      setSaveMessage(err instanceof Error ? err.message : "Save failed");
+      setSaveError(err instanceof Error ? err.message : "Gagal menyimpan.");
     } finally {
       setSaving(false);
     }
@@ -219,27 +221,38 @@ export function ReviewPage() {
   const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : 0);
 
   return (
-    <div className="flex h-full flex-col gap-4 overflow-hidden px-6 pt-2 pb-4">
+    <div className="flex h-full flex-col gap-4 overflow-y-auto px-3 pt-2 pb-4 sm:px-6 lg:overflow-hidden">
       {/* Top progress bar */}
-      <header className="frost flex flex-wrap items-center justify-between gap-4 rounded-3xl px-5 py-3.5">
+      <header className="frost flex shrink-0 flex-wrap items-center justify-between gap-4 rounded-3xl px-4 py-3.5">
         <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-[0_8px_18px_-8px_rgb(37_99_235/0.6)]">
-            <Languages className="size-4.5" />
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--edge)] bg-[var(--inset-bg)] text-slate-900">
+            <Languages className="size-4.5" strokeWidth={1.75} />
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">Bilingual Corpus Review</h2>
-            <p className="text-[11px] text-slate-500">Bandingkan sumber Indonesia, draf, dan versi tinjauan.</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-editorial text-[28px] leading-tight text-slate-900">Bilingual Corpus Review</h2>
+              {data.offline_fallback && (
+                <span className="rounded-full border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+                  Mode lokal · Hanya di tab ini
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-slate-500">
+              {local
+                ? data.message ?? "Teks Inggris dari buku panduan bawaan. Perubahan tidak dikirim ke server dan hilang saat dimuat ulang."
+                : "Bandingkan sumber Indonesia, draf, dan versi tinjauan."}
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-6">
           <Progress
             label="Reviewed"
             value={`${data.reviewed_count}/${data.total_sections}`}
             pct={pct(data.reviewed_count, data.total_sections)}
           />
           <Progress
-            label="Priority (16)"
+            label={`Priority (${data.priority_total})`}
             value={`${data.priority_reviewed}/${data.priority_total}`}
             pct={pct(data.priority_reviewed, data.priority_total)}
           />
@@ -250,7 +263,7 @@ export function ReviewPage() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <Segmented
             ariaLabel="Mode tampilan"
             value={viewMode}
@@ -264,6 +277,7 @@ export function ReviewPage() {
           <button
             type="button"
             onClick={() => void load()}
+            disabled={saving || isEditing}
             aria-label="Refresh"
             title="Refresh"
             className="btn-ghost size-8 rounded-lg p-0"
@@ -274,9 +288,12 @@ export function ReviewPage() {
       </header>
 
       {/* Main split */}
-      <div className="flex min-h-0 flex-1 gap-4">
+      <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:flex-row">
         {/* Sidebar */}
-        <aside className="frost flex w-80 shrink-0 flex-col overflow-hidden rounded-3xl">
+        <aside
+          inert={isEditing || saving}
+          className="frost flex max-h-80 shrink-0 flex-col overflow-hidden rounded-3xl inert:opacity-60 lg:max-h-none lg:w-72 xl:w-80"
+        >
           <div className="space-y-2.5 border-b border-slate-900/5 p-3">
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-slate-400" />
@@ -318,18 +335,19 @@ export function ReviewPage() {
                       setSelectedId(sec.section_id);
                       setIsEditing(false);
                       setSaveMessage(null);
+                      setSaveError(null);
                     }}
                     className={cn(
-                      "relative w-full rounded-2xl px-3 py-2.5 text-left transition-[background-color,box-shadow] duration-300 ease-soft",
+                      "relative w-full rounded-xl border px-3 py-2.5 text-left transition-[background-color,border-color] duration-[var(--dur-quick)] ease-standard",
                       active
-                        ? "bg-surface shadow-[0_0_0_1px_rgb(96_128_178/0.16),0_8px_18px_-12px_rgb(30_64_120/0.35)]"
-                        : "hover:bg-surface/60",
+                        ? "border-[var(--edge-strong)] bg-[var(--inset-bg)]"
+                        : "border-transparent hover:bg-[var(--inset-bg)]/70",
                     )}
                   >
                     <span
                       aria-hidden
                       className={cn(
-                        "absolute top-3 bottom-3 left-0 w-[3px] origin-center rounded-full bg-blue-500 transition-[opacity,transform] duration-300 ease-glide",
+                        "absolute top-3 bottom-3 left-0 w-[3px] origin-center rounded-full bg-blue-500 transition-[opacity,scale] duration-300 ease-glide",
                         active ? "scale-y-100 opacity-100" : "scale-y-50 opacity-0",
                       )}
                     />
@@ -361,11 +379,11 @@ export function ReviewPage() {
         </aside>
 
         {/* Reading & diff pane */}
-        <section className="min-h-0 flex-1 overflow-y-auto pr-1">
+        <section className="@container min-w-0 flex-1 [overflow-wrap:anywhere] lg:min-h-0 lg:overflow-y-auto lg:pr-1">
           {!selected ? (
             <p className="text-sm text-slate-500">No sections match the current filter.</p>
           ) : (
-            <div className=" space-y-4 pb-2">
+            <div className="space-y-4 pb-2">
               {/* Section header + actions */}
               <div className="frost flex flex-wrap items-start justify-between gap-3 rounded-3xl p-5">
                 <div className="min-w-0">
@@ -385,17 +403,18 @@ export function ReviewPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    disabled={saving}
+                    disabled={saving || isEditing || (local && !selected.draft_text)}
                     onClick={() => void handleQuickApprove(selected)}
-                    className="btn-primary h-9 rounded-xl px-3.5 text-xs [background-image:linear-gradient(180deg,#22c08a,#0f9b6c)] shadow-[inset_0_1px_0_rgb(255_255_255/0.28),0_0_0_1px_rgb(4_120_87/0.5),0_8px_18px_-8px_rgb(5_150_105/0.55)]"
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 text-xs font-semibold text-white transition-[background-color,scale] duration-[var(--dur-quick)] ease-out hover:bg-emerald-800 dark:bg-emerald-600 dark:text-[var(--cta-fg)] dark:hover:bg-emerald-500 enabled:active:scale-[0.97] active:duration-[var(--dur-micro)] disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     <CheckCheck className="size-3.5" /> Approve Section
                   </button>
                   <button
                     type="button"
+                    disabled={saving || (local && !selected.draft_text)}
                     onClick={() => (isEditing ? setIsEditing(false) : openEditor(selected))}
                     className="btn-ghost h-9 rounded-xl px-3.5"
                   >
@@ -405,6 +424,11 @@ export function ReviewPage() {
                 </div>
               </div>
 
+              {saveError && (
+                <p role="alert" className="rounded-2xl bg-rose-50 px-4 py-2.5 text-sm text-rose-800">
+                  {saveError}
+                </p>
+              )}
               {saveMessage && (
                 <div className="animate-rise rounded-2xl bg-blue-50/85 px-4 py-2.5 text-xs text-blue-900 ring-1 ring-blue-200/80">
                   {saveMessage}
@@ -438,7 +462,7 @@ export function ReviewPage() {
                   className="frost animate-rise space-y-4 rounded-3xl p-5 text-xs ring-1 ring-blue-300/50"
                 >
                   <h4 className="text-sm font-semibold text-slate-900">
-                    Edit Reviewed Section &amp; Log to review_log.csv
+                    {local ? "Edit tinjauan lokal" : "Edit Reviewed Section & Log to review_log.csv"}
                   </h4>
                   <div className="flex flex-wrap items-center gap-6">
                     <div className="space-y-1.5">
@@ -465,10 +489,10 @@ export function ReviewPage() {
                             aria-pressed={editErrorType === t}
                             onClick={() => setEditErrorType(t)}
                             className={cn(
-                              "rounded-full px-2.5 py-1 font-mono text-[11px] transition-[background-color,color,box-shadow] duration-300 ease-soft",
+                              "rounded-full border px-2.5 py-1 font-mono text-[11px] transition-[background-color,color,border-color] duration-[var(--dur-quick)] ease-standard",
                               editErrorType === t
-                                ? "bg-blue-600 text-white shadow-[0_6px_14px_-6px_rgb(37_99_235/0.7)]"
-                                : "bg-surface/70 text-slate-600 ring-1 ring-slate-900/5 hover:bg-surface",
+                                ? "border-transparent bg-[var(--cta-bg)] text-[var(--cta-fg)]"
+                                : "border-[var(--edge)] bg-[var(--frost-bg)] text-slate-600 hover:border-[var(--edge-strong)] hover:text-slate-900",
                             )}
                           >
                             {t}
@@ -490,10 +514,12 @@ export function ReviewPage() {
                       className="field font-mono text-xs leading-relaxed"
                     />
                   </label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 gap-2 @2xl:grid-cols-3">
                     <input
                       type="text"
                       placeholder="Source excerpt (required for corrected)"
+                      aria-label="Source excerpt"
+                      required={editStatus === "corrected"}
                       value={editSourceExcerpt}
                       onChange={(e) => setEditSourceExcerpt(e.target.value)}
                       className="field text-xs"
@@ -501,6 +527,8 @@ export function ReviewPage() {
                     <input
                       type="text"
                       placeholder="Draft EN excerpt"
+                      aria-label="Draft EN excerpt"
+                      required={editStatus === "corrected"}
                       value={editDraftExcerpt}
                       onChange={(e) => setEditDraftExcerpt(e.target.value)}
                       className="field text-xs"
@@ -508,6 +536,8 @@ export function ReviewPage() {
                     <input
                       type="text"
                       placeholder="Corrected EN excerpt"
+                      aria-label="Corrected EN excerpt"
+                      required={editStatus === "corrected"}
                       value={editCorrectedExcerpt}
                       onChange={(e) => setEditCorrectedExcerpt(e.target.value)}
                       className="field text-xs"
@@ -515,6 +545,7 @@ export function ReviewPage() {
                   </div>
                   <input
                     type="text"
+                    aria-label="Notes"
                     placeholder="Notes"
                     value={editNotes}
                     onChange={(e) => setEditNotes(e.target.value)}
@@ -528,12 +559,12 @@ export function ReviewPage() {
 
               {/* Content views */}
               {viewMode === "diff" && (
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 @min-[38rem]:grid-cols-2">
                   <TextCard title="Indonesian Source" text={selected.id_text || "(empty section)"} />
                   <DiffViewer
                     draft={selected.draft_text}
                     reviewed={selected.reviewed_text}
-                    onRevertHunk={(text) => {
+                    onRevertHunk={isEditing || saving ? undefined : (text) => {
                       openEditor(selected);
                       setEditText(text);
                       setSaveMessage("Satu perubahan dikembalikan ke draft di editor. Tekan Save Correction untuk mencatatnya.");
@@ -543,7 +574,7 @@ export function ReviewPage() {
               )}
 
               {viewMode === "side-by-side" && (
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 gap-4 @min-[48rem]:grid-cols-3">
                   <TextCard title="Indonesian Source" text={selected.id_text || "(empty)"} />
                   <TextCard title="English Draft" text={selected.draft_text || "(empty)"} />
                   <TextCard title="English Reviewed" text={selected.reviewed_text || "(empty)"} />

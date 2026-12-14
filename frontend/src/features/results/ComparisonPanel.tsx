@@ -105,7 +105,7 @@ const SCENARIOS: Record<
 export function ComparisonPanel() {
   const [scn, setScn] = useState<Scn>("e1");
   return (
-    <div className="space-y-5">
+    <div className="@container space-y-5">
       <Segmented
         ariaLabel="Skenario perbandingan"
         value={scn}
@@ -127,27 +127,54 @@ export function ComparisonPanel() {
 function ScenarioBlock({ id }: { id: Exclude<Scn, "eff"> }) {
   const sc = SCENARIOS[id];
   const systems = sc.systems.map(by);
+  const [selected, setSelected] = useState<W4System>();
+  const active = selected && systems.includes(selected)
+    ? selected
+    : systems.reduce((best, s) => s.strict.mean > best.strict.mean ? s : best);
+  const chart = { active, onSelect: setSelected };
   return (
-    <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-      <div className="frost space-y-4 rounded-3xl p-5">
+    <div className="grid grid-cols-1 gap-4 @min-[54rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div key={id} className="frost animate-rise space-y-4 rounded-3xl p-5">
         <div>
           <span className="rounded-md bg-blue-100 px-1.5 py-0.5 text-[10.5px] font-bold text-blue-700">
             {sc.rq}
           </span>
-          <h3 className="mt-2 text-lg font-semibold tracking-tight text-slate-900">
+          <h3 className="mt-2 text-lg leading-snug font-semibold tracking-tight text-slate-900">
             {sc.title}
           </h3>
         </div>
         <Block icon={<FlaskConical />} title="Yang diubah">
           {sc.varies}
         </Block>
-        <Block icon={<Lock />} title="Yang dikunci (sama untuk semua sistem)">
+        <Block icon={<Lock />} title="Tetap di semua sistem">
           <ul className="list-disc space-y-0.5 pl-4">
             {FIXED.map((f) => (
               <li key={f}>{f}</li>
             ))}
           </ul>
         </Block>
+      </div>
+
+      <div className="frost flex min-w-0 flex-col justify-between gap-5 rounded-3xl p-5">
+        <div>
+          {id === "e1" && <LadderChart {...chart} />}
+          {id === "e2" && <QuantBars {...chart} />}
+          {id === "e3" && <HostedBars systems={systems} {...chart} />}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-[var(--inset-bg)] px-3 py-2 text-xs">
+            <select
+              aria-label="Konfigurasi pada grafik"
+              value={active.key}
+              onChange={(event) => setSelected(by(event.target.value))}
+              className="min-h-7 max-w-full cursor-pointer rounded-md bg-[var(--inset-bg)] pr-1 font-semibold text-slate-800"
+            >
+              {systems.map((s) => <option key={s.key} value={s.key}>{systemLabel(s)}</option>)}
+            </select>
+            <output className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+              <strong>Strict {pct(active.strict.mean)}</strong>
+              <span className="text-[11px] text-slate-500">CI 95% [{pct(active.strict.ci_low)}–{pct(active.strict.ci_high)}]</span>
+            </output>
+          </div>
+        </div>
         <div className="rounded-2xl bg-blue-50/70 p-3 text-[12.5px] leading-relaxed text-slate-700 ring-1 ring-blue-200/60 dark:bg-blue-500/10">
           <p className="mb-1 text-[10.5px] font-semibold tracking-wide text-blue-700 uppercase">
             Bacaan data
@@ -155,13 +182,7 @@ function ScenarioBlock({ id }: { id: Exclude<Scn, "eff"> }) {
           {sc.read()}
         </div>
       </div>
-
-      <div className="frost rounded-3xl p-5">
-        {id === "e1" && <LadderChart />}
-        {id === "e2" && <QuantBars />}
-        {id === "e3" && <HostedBars systems={systems} />}
-        <ScenarioTable systems={systems} />
-      </div>
+      <ScenarioTable systems={systems} {...chart} />
     </div>
   );
 }
@@ -192,7 +213,7 @@ function Block({
 
 const W = 560;
 const H = 240;
-const PAD = { l: 40, r: 16, t: 14, b: 34 };
+const PAD = { l: 49, r: 16, t: 14, b: 34 };
 const yPos = (v: number) => PAD.t + (1 - v) * (H - PAD.t - PAD.b);
 
 function YGrid() {
@@ -206,32 +227,35 @@ function YGrid() {
             y1={yPos(v)}
             y2={yPos(v)}
             stroke="currentColor"
-            className="text-slate-900/8"
+            className={v === 0.8 ? "text-emerald-600/55" : "text-slate-900/8"}
             strokeDasharray={v === 0.8 ? "4 3" : undefined}
           />
           <text
             x={PAD.l - 6}
             y={yPos(v) + 3}
             textAnchor="end"
-            className="fill-slate-400 text-[10px]"
+            className="fill-slate-500 text-[11px]"
           >
             {v * 100}%
           </text>
         </g>
       ))}
-      <text
-        x={PAD.l + 4}
-        y={yPos(0.8) - 4}
-        textAnchor="start"
-        className="fill-emerald-600 text-[9.5px]"
-      >
-        target demo 80%
-      </text>
     </>
   );
 }
 
-function LadderChart() {
+type ChartSelection = { active: W4System; onSelect: (system: W4System) => void };
+
+function mark(s: W4System, { active, onSelect }: ChartSelection) {
+  return {
+    className: "plot-mark",
+    "data-active": s === active,
+    onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType === "mouse") onSelect(s); },
+    onClick: () => onSelect(s),
+  };
+}
+
+function LadderChart(chart: ChartSelection) {
   const sizes = [0.6, 1.7, 4, 8.2];
   const lx = (p: number) =>
     PAD.l +
@@ -240,7 +264,7 @@ function LadderChart() {
   const series = [
     {
       name: "L-uniform (4-bit)",
-      color: "#3b82f6",
+      color: "var(--chart-1)",
       keys: [
         "qwen3-0.6b-4bit",
         "qwen3-1.7b-4bit",
@@ -250,7 +274,7 @@ function LadderChart() {
     },
     {
       name: "L-best",
-      color: "#8b5cf6",
+      color: "var(--chart-2)",
       keys: [
         "qwen3-0.6b-fp16",
         "qwen3-1.7b-fp16",
@@ -260,13 +284,13 @@ function LadderChart() {
     },
   ];
   return (
-    <figure>
+    <figure className="@container/chart">
       <figcaption className="mb-2 text-xs font-semibold text-slate-700">
         Strict correctness vs ukuran (sumbu x log)
       </figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="w-full"
+        className="w-full @max-md/chart:[&_text]:text-[15px]"
         role="img"
         aria-label="Grafik tangga parameter"
       >
@@ -277,7 +301,7 @@ function LadderChart() {
             x={lx(p)}
             y={H - 12}
             textAnchor="middle"
-            className="fill-slate-500 text-[10.5px]"
+            className="fill-slate-500 text-[11px]"
           >
             {p}B
           </text>
@@ -288,7 +312,7 @@ function LadderChart() {
             sys: by(k),
           }));
           return (
-            <g key={s.name}>
+            <g key={s.name} className="plot-line">
               <polyline
                 fill="none"
                 stroke={s.color}
@@ -298,7 +322,11 @@ function LadderChart() {
                   .join(" ")}
               />
               {pts.map((p) => (
-                <g key={p.sys.key}>
+                <g key={p.sys.key} {...mark(p.sys, chart)}>
+                  <rect x={p.x - (si ? 6 : 42)} y={PAD.t} width={48} height={yPos(0) - PAD.t} fill="transparent" />
+                  {chart.active === p.sys && (
+                    <line x1={p.x} x2={p.x} y1={PAD.t} y2={yPos(0)} stroke={s.color} strokeDasharray="3 3" strokeOpacity={0.55} />
+                  )}
                   <line
                     x1={p.x}
                     x2={p.x}
@@ -313,12 +341,10 @@ function LadderChart() {
                     cx={p.x}
                     cy={yPos(p.sys.strict.mean)}
                     r={4.2}
-                    fill="white"
+                    fill={chart.active === p.sys ? s.color : "var(--frost-bg)"}
                     stroke={s.color}
                     strokeWidth={2.2}
-                  >
-                    <title>{`${systemLabel(p.sys)}: ${pct(p.sys.strict.mean)} [${pct(p.sys.strict.ci_low)}, ${pct(p.sys.strict.ci_high)}]`}</title>
-                  </circle>
+                  />
                 </g>
               ))}
             </g>
@@ -330,7 +356,33 @@ function LadderChart() {
   );
 }
 
-function QuantBars() {
+function BarMark({ system, x, width, color, chart }: {
+  system: W4System;
+  x: number;
+  width: number;
+  color: string;
+  chart: ChartSelection;
+}) {
+  const { strict } = system;
+  return (
+    <g {...mark(system, chart)}>
+      <rect x={x} y={PAD.t} width={width} height={yPos(0) - PAD.t} fill="transparent" />
+      <g className="plot-bar">
+        <rect
+          x={x} y={yPos(strict.mean)} width={width} height={yPos(0) - yPos(strict.mean)}
+          rx={4} fill={color}
+        />
+        <line
+          x1={x + width / 2} x2={x + width / 2}
+          y1={yPos(strict.ci_low)} y2={yPos(strict.ci_high)}
+          className="stroke-slate-900/70" strokeWidth={1.4}
+        />
+      </g>
+    </g>
+  );
+}
+
+function QuantBars(chart: ChartSelection) {
   const groups = [
     { size: "0.6B", keys: ["qwen3-0.6b-fp16", null, "qwen3-0.6b-4bit"] },
     {
@@ -340,17 +392,17 @@ function QuantBars() {
     { size: "4B", keys: ["qwen3-4b-fp16", "qwen3-4b-8bit", "qwen3-4b-4bit"] },
     { size: "8B", keys: ["qwen3-8b-fp16", "qwen3-8b-8bit", "qwen3-8b-4bit"] },
   ];
-  const colors = ["#6366f1", "#38bdf8", "#f59e0b"];
+  const colors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
   const gw = (W - PAD.l - PAD.r) / groups.length;
   const bw = gw / 4.2;
   return (
-    <figure>
+    <figure className="@container/chart">
       <figcaption className="mb-2 text-xs font-semibold text-slate-700">
         Strict correctness per presisi, dikelompokkan per ukuran
       </figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="w-full"
+        className="w-full @max-md/chart:[&_text]:text-[15px]"
         role="img"
         aria-label="Grafik kuantisasi"
       >
@@ -361,35 +413,13 @@ function QuantBars() {
               if (!k) return null;
               const s = by(k);
               const x = PAD.l + gi * gw + gw * 0.12 + i * (bw + 4);
-              return (
-                <g key={k}>
-                  <rect
-                    x={x}
-                    y={yPos(s.strict.mean)}
-                    width={bw}
-                    height={yPos(0) - yPos(s.strict.mean)}
-                    rx={4}
-                    fill={colors[i]}
-                    fillOpacity={0.85}
-                  >
-                    <title>{`${systemLabel(s)}: ${pct(s.strict.mean)} [${pct(s.strict.ci_low)}, ${pct(s.strict.ci_high)}]`}</title>
-                  </rect>
-                  <line
-                    x1={x + bw / 2}
-                    x2={x + bw / 2}
-                    y1={yPos(s.strict.ci_low)}
-                    y2={yPos(s.strict.ci_high)}
-                    stroke="rgb(30 41 59 / 0.55)"
-                    strokeWidth={1.4}
-                  />
-                </g>
-              );
+              return <BarMark key={k} system={s} x={x} width={bw} color={colors[i]} chart={chart} />;
             })}
             <text
               x={PAD.l + gi * gw + gw / 2}
               y={H - 12}
               textAnchor="middle"
-              className="fill-slate-500 text-[10.5px]"
+              className="fill-slate-500 text-[11px]"
             >
               {g.size}
             </text>
@@ -407,77 +437,61 @@ function QuantBars() {
   );
 }
 
-function HostedBars({ systems }: { systems: W4System[] }) {
+function HostedBars({ systems, ...chart }: { systems: W4System[] } & ChartSelection) {
   const bw = (W - PAD.l - PAD.r) / systems.length;
   return (
-    <figure>
+    <figure className="@container/chart">
       <figcaption className="mb-2 text-xs font-semibold text-slate-700">
         Strict correctness · label = parameter total / aktif
       </figcaption>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="w-full"
-        role="img"
-        aria-label="Grafik lokal vs hosted"
-      >
-        <YGrid />
-        {systems.map((s, i) => {
-          const x = PAD.l + i * bw + bw * 0.18;
-          const w = bw * 0.64;
-          const hosted = s.provider === "groq";
-          return (
-            <g key={s.key}>
-              <rect
-                x={x}
-                y={yPos(s.strict.mean)}
-                width={w}
-                height={yPos(0) - yPos(s.strict.mean)}
-                rx={5}
-                fill={hosted ? "#8b5cf6" : "#3b82f6"}
-                fillOpacity={0.85}
-              >
-                <title>{`${systemLabel(s)}: ${pct(s.strict.mean)}`}</title>
-              </rect>
-              <line
-                x1={x + w / 2}
-                x2={x + w / 2}
-                y1={yPos(s.strict.ci_low)}
-                y2={yPos(s.strict.ci_high)}
-                stroke="rgb(30 41 59 / 0.55)"
-                strokeWidth={1.4}
-              />
-              <text
-                x={x + w / 2}
-                y={yPos(s.strict.mean) - 6}
-                textAnchor="middle"
-                className="fill-slate-700 text-[10px] font-semibold"
-              >
-                {pct(s.strict.mean, 0)}
-              </text>
-              <text
-                x={x + w / 2}
-                y={H - 20}
-                textAnchor="middle"
-                className="fill-slate-600 text-[9.5px]"
-              >
-                {systemLabel(s).replace("Qwen3 ", "Q3 ")}
-              </text>
-              <text
-                x={x + w / 2}
-                y={H - 8}
-                textAnchor="middle"
-                className="fill-slate-400 text-[9px]"
-              >
-                {s.size}B/{s.active}B
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+      <div className="overflow-x-auto" role="region" aria-label="Grafik per model" tabIndex={0}>
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="w-full min-w-[30rem]"
+          role="img"
+          aria-label="Grafik lokal vs hosted"
+        >
+          <YGrid />
+          {systems.map((s, i) => {
+            const x = PAD.l + i * bw + bw * 0.18;
+            const w = bw * 0.64;
+            const hosted = s.provider === "groq";
+            return (
+              <g key={s.key}>
+                <BarMark system={s} x={x} width={w} color={hosted ? "var(--chart-2)" : "var(--chart-1)"} chart={chart} />
+                <text
+                  x={x + w / 2}
+                  y={yPos(s.strict.ci_high) - 5}
+                  textAnchor="middle"
+                  className="fill-slate-700 text-[10px] font-semibold"
+                >
+                  {pct(s.strict.mean, 0)}
+                </text>
+                <text
+                  x={x + w / 2}
+                  y={H - 20}
+                  textAnchor="middle"
+                  className="fill-slate-600 text-[9.5px]"
+                >
+                  {systemLabel(s).replace("Qwen3 ", "Q3 ")}
+                </text>
+                <text
+                  x={x + w / 2}
+                  y={H - 8}
+                  textAnchor="middle"
+                  className="fill-slate-500 text-[10px]"
+                >
+                  {s.size}B/{s.active}B
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
       <Legend
         items={[
-          { label: "Lokal (Qwen3 8B)", color: "#3b82f6" },
-          { label: "Hosted Groq", color: "#8b5cf6" },
+          { label: "Lokal (Qwen3 8B)", color: "var(--chart-1)" },
+          { label: "Hosted Groq", color: "var(--chart-2)" },
         ]}
       />
     </figure>
@@ -486,7 +500,7 @@ function HostedBars({ systems }: { systems: W4System[] }) {
 
 function Legend({ items }: { items: { label: string; color: string }[] }) {
   return (
-    <div className="mt-1 flex flex-wrap gap-3 text-[11px] text-slate-500">
+    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-slate-500">
       {items.map((it) => (
         <span key={it.label} className="inline-flex items-center gap-1.5">
           <span
@@ -496,109 +510,114 @@ function Legend({ items }: { items: { label: string; color: string }[] }) {
           {it.label}
         </span>
       ))}
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="w-4 border-t border-dashed border-emerald-600" />
+        Target demo 80%
+      </span>
     </div>
   );
 }
 
-function ScenarioTable({ systems }: { systems: W4System[] }) {
+function ScenarioTable({ systems, active, onSelect }: { systems: W4System[] } & ChartSelection) {
   return (
-    <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[760px] text-[11.5px]">
-        <thead className="text-slate-500">
-          <tr className="border-b border-slate-900/5 text-left">
-            <th className="py-1.5 font-medium">Konfigurasi</th>
-            <th className="font-medium">Strict [CI 95%]</th>
-            <th className="font-medium">Soft</th>
-            <th className="font-medium">Format</th>
-            <th
-              className="font-medium"
-              title="Menolak soal tak terjawab secara isi (termasuk yang melanggar format)"
-            >
-              Tolak tak-terjawab
-            </th>
-            <th className="font-medium">Median kata</th>
-            <th className="font-medium">Stabil</th>
-            <th className="font-medium">p50 latensi</th>
-            <th
-              className="font-medium"
-              title="NLI DeBERTa-v3: proporsi klaim jawaban yang di-entail oleh 4 passage konteks (jawaban NOT_FOUND tidak dihitung)"
-            >
-              Faithful
-            </th>
-            <th
-              className="font-medium"
-              title="LLM judge rubrik 0/1/2; dalam kurung: kesepakatan dengan strict key-fact"
-            >
-              Judge 0–2
-            </th>
-          </tr>
-        </thead>
-        <tbody className="tabular-nums">
-          {systems.map((s) => (
-            <tr
-              key={s.key}
-              className="border-b border-slate-900/5 last:border-0"
-            >
-              <td className="py-1.5 font-medium text-slate-700">
-                <span className="inline-flex items-center gap-1.5">
-                  {s.provider === "groq" ? (
-                    <Cloud className="size-3 text-violet-500" />
-                  ) : (
-                    <Cpu className="size-3 text-blue-500" />
-                  )}
-                  {systemLabel(s)}
-                </span>
-              </td>
-              <td className="font-semibold text-slate-800">
-                {pct(s.strict.mean)}{" "}
-                <span className="font-normal text-slate-400">
-                  [{pct(s.strict.ci_low, 0)}–{pct(s.strict.ci_high, 0)}]
-                </span>
-              </td>
-              <td>{pct(s.softRecall, 0)}</td>
-              <td>{pct(s.formatOk, 0)}</td>
-              <td>{pct(s.unans.semantic_refusal, 0)}</td>
-              <td>{s.eff.median_words ?? "–"}</td>
-              <td>{pct(s.stability, 0)}</td>
-              <td
-                title={
-                  s.provider === "groq"
-                    ? "Latensi hosted termasuk jaringan & antrean rate limit free tier"
-                    : s.hw
-                }
+    <div className="frost col-span-full min-w-0 rounded-3xl p-5">
+      <div className="overflow-x-auto" role="region" aria-label="Tabel perbandingan model" tabIndex={0}>
+        <table className="w-full text-right text-xs tabular-nums [&_tr>:first-child]:text-left [&_tr>:not(:first-child)]:pl-4 [&_td]:py-2.5 [&_td]:whitespace-nowrap">
+          <thead className="text-slate-500 [&_th]:pb-2.5 [&_th]:align-bottom [&_th]:font-medium">
+            <tr className="border-b border-slate-900/5">
+              <th>Konfigurasi</th>
+              <th>Strict [CI 95%]</th>
+              <th>Soft</th>
+              <th>Format</th>
+              <th title="Menolak soal tak terjawab secara isi (termasuk yang melanggar format)">
+                Tolak <span className="whitespace-nowrap">tak-terjawab</span>
+              </th>
+              <th>Median kata</th>
+              <th>Stabil</th>
+              <th>p50 latensi</th>
+              <th
+                title="NLI DeBERTa-v3: proporsi klaim jawaban yang di-entail oleh 4 passage konteks (jawaban NOT_FOUND tidak dihitung)"
               >
-                {s.latencyP50 != null ? `${s.latencyP50.toFixed(2)}s` : "–"}
-              </td>
-              <td
-                title={
-                  s.faith
-                    ? `${s.faith.n_answered} jawaban berisi klaim`
-                    : undefined
-                }
-              >
-                {s.faith &&
-                s.faith.mean_faithfulness != null &&
-                s.faith.n_answered >= 10
-                  ? pct(s.faith.mean_faithfulness, 0)
-                  : "–"}
-              </td>
-              <td>
-                {s.judge ? (
-                  <>
-                    {s.judge.mean_rating.toFixed(2)}{" "}
-                    <span className="text-slate-400">
-                      ({pct(s.judge.agreement_with_strict, 0)})
-                    </span>
-                  </>
-                ) : (
-                  "–"
-                )}
-              </td>
+                Faithful
+              </th>
+              <th title="LLM judge rubrik 0/1/2; dalam kurung: kesepakatan dengan strict key-fact">
+                Judge 0–2
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="mt-2 text-[10.5px] text-slate-400">
+          </thead>
+          <tbody>
+            {systems.map((s) => (
+              <tr
+                key={s.key}
+                data-active={active === s}
+                className="border-b border-slate-900/5 transition-colors last:border-0 data-[active=true]:bg-blue-500/10"
+              >
+                <td className="font-medium text-slate-700">
+                  <button
+                    type="button"
+                    aria-pressed={active === s}
+                    onClick={() => onSelect(s)}
+                    className="flex min-h-6 items-center gap-1.5 rounded hover:underline aria-pressed:text-blue-700"
+                  >
+                    {s.provider === "groq" ? (
+                      <Cloud className="size-3 text-violet-500" />
+                    ) : (
+                      <Cpu className="size-3 text-blue-500" />
+                    )}
+                    {systemLabel(s)}
+                  </button>
+                </td>
+                <td className="font-semibold text-slate-800">
+                  {pct(s.strict.mean)}{" "}
+                  <span className="font-normal text-slate-400">
+                    [{pct(s.strict.ci_low, 0)}–{pct(s.strict.ci_high, 0)}]
+                  </span>
+                </td>
+                <td>{pct(s.softRecall, 0)}</td>
+                <td>{pct(s.formatOk, 0)}</td>
+                <td>{pct(s.unans.semantic_refusal, 0)}</td>
+                <td>{s.eff.median_words ?? "–"}</td>
+                <td>{pct(s.stability, 0)}</td>
+                <td
+                  title={
+                    s.provider === "groq"
+                      ? "Latensi hosted termasuk jaringan & antrean rate limit free tier"
+                      : s.hw
+                  }
+                >
+                  {s.latencyP50 != null ? `${s.latencyP50.toFixed(2)}s` : "–"}
+                </td>
+                <td
+                  title={
+                    s.faith
+                      ? `${s.faith.n_answered} jawaban berisi klaim`
+                      : undefined
+                  }
+                >
+                  {s.faith &&
+                  s.faith.mean_faithfulness != null &&
+                  s.faith.n_answered >= 10
+                    ? pct(s.faith.mean_faithfulness, 0)
+                    : "–"}
+                </td>
+                <td>
+                  {s.judge ? (
+                    <>
+                      {s.judge.mean_rating.toFixed(2)}{" "}
+                      <span className="text-slate-400">
+                        ({pct(s.judge.agreement_with_strict, 0)})
+                      </span>
+                    </>
+                  ) : (
+                    "–"
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
         Latensi lokal hanya sebanding antar-run di RTX 3070; run Colab dan
         hosted (jaringan) tidak dibandingkan langsung (spec §0.4, §11.5).
         {W4.judgeModel
@@ -610,20 +629,22 @@ function ScenarioTable({ systems }: { systems: W4System[] }) {
 }
 
 function EfficiencyBlock() {
-  const sys = W4.systems.filter(
-    (s) => s.eff.median_words != null && s.eff.median_words > 0,
+  const sys = W4.systems.filter((s) => s.eff.median_words != null);
+  const ranked = [...W4.systems].sort(
+    (a, b) => b.eff.efficient_correct_rate - a.eff.efficient_correct_rate,
   );
+  const [active, setActive] = useState(ranked[0]);
   const maxW = Math.max(...sys.map((s) => s.eff.median_words ?? 0)) * 1.15;
   const x = (w: number) => PAD.l + (w / maxW) * (W - PAD.l - PAD.r);
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-      <figure className="frost rounded-3xl p-5">
+    <div className="grid grid-cols-1 gap-4 @min-[54rem]:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+      <figure className="frost @container/chart rounded-3xl p-5">
         <figcaption className="mb-2 text-xs font-semibold text-slate-700">
           Panjang jawaban (median kata) vs strict correctness
         </figcaption>
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="w-full"
+          className="w-full @max-md/chart:[&_text]:text-[15px]"
           role="img"
           aria-label="Grafik efisiensi"
         >
@@ -634,34 +655,32 @@ function EfficiencyBlock() {
               x={x(w)}
               y={H - 12}
               textAnchor="middle"
-              className="fill-slate-400 text-[10px]"
+              className="fill-slate-500 text-[11px]"
             >
               {w}
             </text>
           ))}
           {sys.map((s) => (
-            <g key={s.key}>
-              <circle
-                cx={x(s.eff.median_words ?? 0)}
-                cy={yPos(s.strict.mean)}
-                r={5}
-                fill={s.provider === "groq" ? "#8b5cf6" : "#3b82f6"}
-                fillOpacity={0.85}
-              >
-                <title>{`${systemLabel(s)}: ${s.eff.median_words} kata, strict ${pct(s.strict.mean)}`}</title>
-              </circle>
-              <text
-                x={x(s.eff.median_words ?? 0) + 7}
-                y={yPos(s.strict.mean) + 3}
-                className="fill-slate-500 text-[9px]"
-              >
-                {systemLabel(s).replace("Qwen3 ", "Q3 ")}
-              </text>
-            </g>
+            <circle
+              key={s.key}
+              cx={x(s.eff.median_words ?? 0)}
+              cy={yPos(s.strict.mean)}
+              r={5}
+              fill={s.provider === "groq" ? "var(--chart-2)" : "var(--chart-1)"}
+              {...mark(s, { active, onSelect: setActive })}
+              stroke={active === s ? "currentColor" : "none"}
+            >
+              <title>{`${systemLabel(s)}: ${s.eff.median_words} kata, strict ${pct(s.strict.mean)}`}</title>
+            </circle>
           ))}
         </svg>
-        <p className="mt-1 text-[11px] text-slate-500">
-          Kiri-atas = jawaban pendek tetapi lengkap (ideal untuk chatbot).
+        <Legend items={[{ label: "Lokal", color: "var(--chart-1)" }, { label: "Hosted", color: "var(--chart-2)" }]} />
+        <div className="frost-inset mt-3 flex flex-wrap items-baseline justify-between gap-2 rounded-xl px-4 py-3 text-xs">
+          <strong>{systemLabel(active)}</strong>
+          <span className="tabular-nums">{active.eff.median_words ?? "–"} kata · Strict {pct(active.strict.mean)}</span>
+        </div>
+        <p className="mt-3 text-[11px] text-slate-500">
+          Pilih titik atau nama model untuk membaca nilainya.
         </p>
       </figure>
       <div className="frost rounded-3xl p-5">
@@ -673,24 +692,23 @@ function EfficiencyBlock() {
           min(80, maks(25, 2× jawaban gold)) kata. Ukuran "jawaban efisien:
           tidak panjang, tetap jelas".
         </p>
-        <ul className="mt-3 space-y-1.5">
-          {[...W4.systems]
-            .sort(
-              (a, b) =>
-                b.eff.efficient_correct_rate - a.eff.efficient_correct_rate,
-            )
-            .map((s) => (
-              <li
-                key={s.key}
-                className="grid grid-cols-[9.5rem_1fr_3.2rem_4.5rem] items-center gap-2 text-[11.5px]"
+        <p className="mt-3 text-right text-[11px] text-slate-500">Benar &amp; ringkas · Fakta per 100 kata</p>
+        <ul className="mt-1">
+          {ranked.map((s) => (
+            <li key={s.key}>
+              <button
+                type="button"
+                aria-pressed={active.key === s.key}
+                onClick={() => setActive(s)}
+                className="grid min-h-7 w-full grid-cols-[minmax(0,9.5rem)_minmax(1rem,1fr)_2.5rem_3rem] items-center gap-2 rounded-md px-1 py-1 text-left text-xs transition-colors hover:bg-[var(--inset-bg)] aria-pressed:bg-[var(--inset-bg)]"
               >
-                <span className="truncate font-medium text-slate-700">
+                <span className="font-medium text-slate-700">
                   {systemLabel(s)}
                 </span>
                 <span className="h-2 rounded-full bg-slate-900/5">
                   <span
                     className={cn(
-                      "block h-2 rounded-full",
+                      "block h-2 origin-left animate-reveal-x rounded-full",
                       s.provider === "groq" ? "bg-violet-400" : "bg-blue-400",
                     )}
                     style={{ width: `${s.eff.efficient_correct_rate * 100}%` }}
@@ -703,10 +721,11 @@ function EfficiencyBlock() {
                   className="text-right text-slate-400 tabular-nums"
                   title="Fakta kunci per 100 kata"
                 >
-                  {s.eff.keyfacts_per_100_words?.toFixed(1) ?? "–"}/100k
+                  {s.eff.keyfacts_per_100_words?.toFixed(1) ?? "–"}
                 </span>
-              </li>
-            ))}
+              </button>
+            </li>
+          ))}
         </ul>
       </div>
     </div>

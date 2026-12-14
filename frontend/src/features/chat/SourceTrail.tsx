@@ -34,7 +34,7 @@ export function SourceTrail({
   answer: string;
   onOpenSource: (sectionId: string, text: string) => void;
 }) {
-  const [data, setData] = useState<SourceLocatorData | null>(null);
+  const [data, setData] = useState<SourceLocatorData | null>();
   const [lang, setLang] = useState<"id" | "en">("id");
 
   useEffect(() => {
@@ -48,32 +48,32 @@ export function SourceTrail({
   }, []);
 
   const rows = useMemo(() => {
-    if (!data) return [];
-    return sources.map((src) => ({ src, hits: traceSource(data, src.section_id, src.text, answer) }));
+    return sources.map((src) => ({ src, hits: data ? traceSource(data, src.section_id, src.text, answer) : [] }));
   }, [data, sources, answer]);
 
   if (!sources.length) return null;
 
   return (
     <section aria-label="Jejak sumber" className="frost rounded-2xl p-3.5">
-      <header className="mb-2.5 flex items-center justify-between gap-2">
+      <header className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wide text-slate-700 uppercase">
           <MapPin className="size-3.5 text-blue-600" /> Jejak sumber di Buku Panduan
         </h3>
         <button
           type="button"
           onClick={() => setLang((l) => (l === "id" ? "en" : "id"))}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 ring-1 ring-slate-900/10 transition-colors hover:text-slate-800"
+          className="inline-flex items-center gap-1 rounded-lg border border-[var(--edge)] bg-[var(--frost-bg)] px-2 py-1 text-[11px] font-medium text-slate-600 transition-colors duration-[var(--dur-quick)] hover:border-[var(--edge-strong)] hover:text-slate-900"
+          disabled={!data}
           aria-label="Ganti bahasa kutipan"
         >
           <Languages className="size-3" /> {lang === "id" ? "Asli (ID)" : "Dibaca model (EN)"}
         </button>
       </header>
 
-      {!data ? (
+      {data === undefined ? (
         <div className="space-y-2" aria-busy="true">
-          <div className="h-3 w-2/3 rounded-full bg-slate-300/50" />
-          <div className="h-3 w-1/2 rounded-full bg-slate-300/40" />
+          <div className="h-3 w-2/3 rounded-full bg-[var(--inset-bg)]" />
+          <div className="h-3 w-1/2 rounded-full bg-[var(--inset-bg)]" />
         </div>
       ) : (
         <ol className="space-y-2.5">
@@ -88,7 +88,7 @@ export function SourceTrail({
               )}
               <button
                 type="button"
-                onClick={() => onOpenSource(src.section_id, hits[0]?.sentence.en ?? src.text)}
+                onClick={() => onOpenSource(src.section_id, hits[0]?.sentence[lang] || src.text)}
                 className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline"
               >
                 <FileSearch className="size-3" /> Buka pasal lengkap
@@ -104,7 +104,7 @@ export function SourceTrail({
 function TrailRow({ n, hit, lang, first }: { n: number; hit: TrailHit; lang: "id" | "en"; first: boolean }) {
   const { section, sentence } = hit;
   return (
-    <div className={cn(!first && "mt-2 border-t border-slate-900/5 pt-2")}>
+    <div className={cn(!first && "mt-2 border-t border-[var(--edge)] pt-2")}>
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px]">
         {first && (
           <span className="grid h-[18px] min-w-[18px] place-items-center rounded-md bg-slate-800 px-1 font-mono text-[10px] font-bold text-white">

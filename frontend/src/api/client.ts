@@ -23,7 +23,6 @@ import {
   MOCK_MODELS,
   MOCK_SECTIONS,
 } from "./mock-data";
-import { answerFromRealHandbook, getRealSectionDetail } from "./realRetrieval";
 
 function isTestMockEnabled(): boolean {
   try {
@@ -75,10 +74,18 @@ export async function getModels(): Promise<ModelInfo[]> {
   if (forceTestMock) return MOCK_MODELS;
   try {
     const data = await fetchJson<ModelsListResponse>("/api/models");
-    return data.models;
+    if (Array.isArray(data.models)) {
+      return data.models.filter((m) => m && typeof m.id === "string" && m.id && typeof m.name === "string");
+    }
+    return [];
   } catch {
-    return MOCK_MODELS;
+    return MOCK_MODELS.filter((model) => model.family !== "mock");
   }
+}
+
+// Legacy replay fixtures point at pasal_* rather than the real handbook.
+export function isReplayFixture(res: AskResponse): boolean {
+  return res.mode === "replay" && res.cited_sources.some((s) => s.section_id.startsWith("pasal_"));
 }
 
 export async function askQuestion(req: AskRequest): Promise<AskResponse> {
@@ -103,35 +110,16 @@ export async function askQuestion(req: AskRequest): Promise<AskResponse> {
     };
   }
 
-  try {
-    const res = await fetchJson<AskResponse>("/api/ask", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(req),
-    });
-    // Guard against backend legacy canned "pasal_12" placeholder in replay mode
-    const usesLegacyPlaceholder = res.cited_sources.some((s) =>
-      s.section_id.startsWith("pasal_"),
-    );
-    if (res.mode === "replay" && usesLegacyPlaceholder) {
-      return answerFromRealHandbook(
-        req.question,
-        req.model_id ?? "qwen3-4b",
-        req.precision ?? "4-bit",
-        "replay",
-        req.top_k ?? 4,
-      );
-    }
-    return res;
-  } catch {
-    return answerFromRealHandbook(
-      req.question,
-      req.model_id ?? "qwen3-4b",
-      req.precision ?? "4-bit",
-      req.mode ?? "replay",
-      req.top_k ?? 4,
-    );
-  }
+  const res = await fetchJson<AskResponse>("/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  }).catch(() => null);
+
+  if (res && !isReplayFixture(res)) return res;
+
+  const { answerFromRealHandbook } = await import("./realRetrieval");
+  return answerFromRealHandbook(req.question, req.model_id, req.precision, "handbook", req.top_k);
 }
 
 export async function getSection(
@@ -140,16 +128,11 @@ export async function getSection(
   if (forceTestMock) {
     return MOCK_SECTIONS[sectionId] ?? null;
   }
-  const realLocal = getRealSectionDetail(sectionId);
-  try {
-    const remote = await fetchJson<SectionDetailResponse>(
-      `/api/sections/${encodeURIComponent(sectionId)}`,
-    );
-    if (remote && !remote.section_id.startsWith("pasal_")) {
-      return remote;
-    }
-    return realLocal ?? remote;
-  } catch {
-    return realLocal ?? MOCK_SECTIONS[sectionId] ?? null;
-  }
+  const remote = await fetchJson<SectionDetailResponse>(
+    `/api/sections/${encodeURIComponent(sectionId)}`,
+  ).catch(() => null);
+  if (remote && !remote.section_id.startsWith("pasal_")) return remote;
+
+  const { getRealSectionDetail } = await import("./realRetrieval");
+  return getRealSectionDetail(sectionId);
 }

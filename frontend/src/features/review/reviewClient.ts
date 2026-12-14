@@ -1,4 +1,8 @@
 // API client for the Bilingual Corpus Review & Diff viewer.
+// Falls back cleanly to the bundled 50-section handbook corpus + aligned EN source locator
+// when the FastAPI backend is offline (HTTP 500 / network error).
+
+import { loadSourceLocator } from "@/lib/sourceTrail";
 
 export interface ReviewLogEntry {
   section_id: string;
@@ -36,6 +40,7 @@ export interface CorpusReviewResponse {
   priority_reviewed: number;
   error_rate: number | null;
   sections: CorpusReviewSection[];
+  offline_fallback?: boolean;
 }
 
 export interface SaveReviewRequest {
@@ -115,50 +120,119 @@ export const MOCK_REVIEW_RESPONSE: CorpusReviewResponse = {
   ],
 };
 
+// Same bilingual batch as regqa.translate.review_log.PRIORITY.
+const PRIORITY_IDS = new Set(
+  "4.2 6.1.9 6.1.10 6.2.1 6.2.2 8.1 8.2 8.3 8.4 8.5 8.6 8.7 9.1 9.2 9.3 9.4".split(" "),
+);
+
+const localEdits = new Map<string, Partial<CorpusReviewSection>>();
+
+async function buildOfflineReview(): Promise<CorpusReviewResponse> {
+  const [{ default: handbookCorpus }, locator] = await Promise.all([
+    import("../../data/handbookCorpus.json"),
+    loadSourceLocator().catch(() => null),
+  ]);
+
+  const sections: CorpusReviewSection[] = handbookCorpus.sections.map((sec) => {
+    const locSec = locator?.sections[sec.section_id];
+    const enSentences = locSec?.sentences.map((s) => s.en).filter(Boolean).join("\n") ?? "";
+    const local = localEdits.get(sec.section_id);
+
+    const base: CorpusReviewSection = {
+      section_id: sec.section_id,
+      page_start: sec.page_start,
+      page_end: sec.page_end,
+      is_priority: PRIORITY_IDS.has(sec.section_id),
+      id_title: sec.title,
+      id_text: sec.text,
+      draft_title: sec.title_en,
+      draft_text: enSentences,
+      reviewed_title: sec.title_en,
+      reviewed_text: enSentences,
+      has_changes: false,
+      review: null,
+    };
+    return local ? { ...base, ...local } : base;
+  });
+
+  const reviewedCount = sections.filter((s) => s.review !== null).length;
+  const prioritySections = sections.filter((s) => s.is_priority);
+  const priorityReviewed = prioritySections.filter((s) => s.review !== null).length;
+  const errorsFound = sections.filter((s) => s.review && s.review.status !== "approved").length;
+
+  return {
+    available: true,
+    message: locator ? null : "Terjemahan gagal dimuat. Teks Indonesia tetap tersedia untuk dibaca.",
+    total_sections: sections.length,
+    reviewed_count: reviewedCount,
+    priority_total: prioritySections.length,
+    priority_reviewed: priorityReviewed,
+    error_rate: reviewedCount > 0 ? errorsFound / reviewedCount : null,
+    sections,
+    offline_fallback: true,
+  };
+}
+
 export async function fetchReviewSections(): Promise<CorpusReviewResponse> {
   if (isMockMode()) return MOCK_REVIEW_RESPONSE;
-  const res = await fetch("/api/review/sections");
-  if (!res.ok) throw new Error(`API ${res.status}`);
-  return (await res.json()) as CorpusReviewResponse;
+  try {
+    const res = await fetch("/api/review/sections");
+    if (res.ok) {
+      const data = (await res.json()) as CorpusReviewResponse;
+      if (data.available && Array.isArray(data.sections)) return data;
+    }
+  } catch {
+    // Backend offline — fall through to bundled real corpus.
+  }
+  return buildOfflineReview();
 }
 
 export async function saveSectionReview(
   req: SaveReviewRequest,
+  localSection?: CorpusReviewSection,
 ): Promise<CorpusReviewSection> {
-  if (isMockMode()) {
-    return {
+  if (!localSection && !isMockMode()) {
+    const res = await fetch("/api/review/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      throw new Error(typeof body?.detail === "string" ? body.detail : `Gagal menyimpan (HTTP ${res.status}).`);
+    }
+    const saved = (await res.json()) as CorpusReviewSection;
+    if (saved.section_id !== req.section_id || saved.review?.status !== req.status) {
+      throw new Error("Server belum mengonfirmasi penyimpanan.");
+    }
+    return saved;
+  }
+
+  const section = localSection ?? MOCK_REVIEW_RESPONSE.sections.find((s) => s.section_id === req.section_id);
+  if (!section || section.section_id !== req.section_id) throw new Error("Bagian tidak ditemukan.");
+  const saved: CorpusReviewSection = {
+    ...section,
+    reviewed_title: req.reviewed_title,
+    reviewed_text: req.reviewed_text,
+    has_changes: req.reviewed_title !== section.draft_title || req.reviewed_text !== section.draft_text,
+    review: {
       section_id: req.section_id,
-      page_start: 1,
-      page_end: 1,
-      is_priority: true,
-      id_title: "",
-      id_text: "",
-      draft_title: req.reviewed_title,
-      draft_text: req.reviewed_text,
-      reviewed_title: req.reviewed_title,
-      reviewed_text: req.reviewed_text,
-      has_changes: true,
-      review: {
-        section_id: req.section_id,
-        reviewer: req.reviewer,
-        review_date: "2026-11-29",
-        status: req.status,
-        error_type: req.status === "approved" ? "none" : req.error_type,
-        source_excerpt: req.source_excerpt,
-        draft_en_excerpt: req.draft_en_excerpt,
-        corrected_en_excerpt: req.corrected_en_excerpt,
-        notes: req.notes,
-      },
-    };
-  }
-  const res = await fetch("/api/review/save", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(req),
+      reviewer: req.reviewer,
+      review_date: new Date().toISOString().slice(0, 10),
+      status: req.status,
+      error_type: req.status === "approved" ? "none" : req.error_type,
+      source_excerpt: req.source_excerpt,
+      draft_en_excerpt: req.draft_en_excerpt,
+      corrected_en_excerpt: req.corrected_en_excerpt,
+      notes: req.notes,
+    },
+  };
+
+  localEdits.set(req.section_id, {
+    reviewed_title: saved.reviewed_title,
+    reviewed_text: saved.reviewed_text,
+    has_changes: saved.has_changes,
+    review: saved.review,
   });
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`API ${res.status}: ${detail}`);
-  }
-  return (await res.json()) as CorpusReviewSection;
+  return saved;
 }

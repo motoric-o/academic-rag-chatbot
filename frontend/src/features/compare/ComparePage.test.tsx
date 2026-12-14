@@ -36,6 +36,24 @@ describe("ComparePage", () => {
     expect(screen.getByText(/Replay \(canned fixture\)/i)).toBeInTheDocument();
   });
 
+  it("shows results only for the submitted question, precision, mode and models", async () => {
+    render(<ComparePage />);
+    await screen.findByRole("button", { name: /Qwen3 1.7B/ });
+    const compare = screen.getByRole("button", { name: "Compare" });
+    const input = screen.getByLabelText("Comparison question");
+    fireEvent.click(compare);
+    fireEvent.change(input, { target: { value: "A different question" } });
+    await waitFor(() => expect(compare).not.toHaveAttribute("aria-busy"));
+    expect(screen.queryByRole("article")).toBeNull();
+    for (const name of ["8-bit", "Live · Groq", /Qwen3 1.7B/]) {
+      fireEvent.click(compare);
+      expect(await screen.findAllByRole("article")).toHaveLength(2);
+      fireEvent.click(screen.getByRole("button", { name }));
+      expect(screen.queryByRole("article")).toBeNull();
+      expect(screen.queryByText("Comparison Telemetry")).toBeNull();
+    }
+  });
+
   it("distinguishes abstention (NOT_FOUND), format failure, and service errors", async () => {
     render(<ComparePage />);
     await waitFor(() => {

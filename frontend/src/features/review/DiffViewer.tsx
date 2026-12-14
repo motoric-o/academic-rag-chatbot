@@ -64,7 +64,7 @@ export function DiffViewer({
 
   return (
     <div className="frost rounded-3xl p-5">
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h4 className="eyebrow">English Diff (Draft → Reviewed)</h4>
           <p className="mt-1 flex items-center gap-2 text-[11px] text-slate-500">

@@ -31,7 +31,7 @@ export function TestVerdict({ question, model, precision }: { question: string; 
         aria-expanded={open}
         className="flex w-full flex-wrap items-center gap-2 text-left text-[11.5px]"
       >
-        <FlaskConical className="size-3.5 text-indigo-500" />
+        <FlaskConical className="size-3.5 text-slate-500" />
         <span className="font-semibold text-slate-700">Hasil uji {q.qid}</span>
         <span className="text-slate-400">· {QTYPE_LABEL[q.type] ?? q.type} · {systemLabel(sys)}</span>
         <span className={cn("rounded-md px-1.5 py-px font-semibold ring-1", CLASS_TONE[cls].chip)}>
@@ -39,10 +39,10 @@ export function TestVerdict({ question, model, precision }: { question: string; 
         </span>
         {cell.sr != null && <span className="text-slate-500">fakta kunci {Math.round(cell.sr * 100)}%</span>}
         {cell.w > 0 && <span className="text-slate-500">· {cell.w} kata</span>}
-        <ChevronDown className={cn("ml-auto size-3.5 text-slate-400 transition-transform duration-300", open && "rotate-180")} />
+        <ChevronDown className={cn("ml-auto size-3.5 text-slate-400 transition-transform duration-[var(--dur-base)] ease-out", open && "rotate-180")} />
       </button>
       {open && (
-        <div className="mt-2 space-y-1.5 border-t border-slate-900/5 pt-2 text-[12.5px] leading-relaxed">
+        <div className="mt-2 space-y-1.5 border-t border-[var(--edge)] pt-2 text-[12.5px] leading-relaxed">
           <p className="text-slate-500">{def.desc_id}</p>
           <p>
             <span className="font-semibold text-slate-700">Jawaban gold: </span>

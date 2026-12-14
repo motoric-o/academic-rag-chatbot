@@ -33,9 +33,18 @@ describe("SourcesPanel", () => {
       <SourcesPanel sectionId="1.1" onClose={handleClose} />,
     );
 
+    await screen.findByText("Academic Leave");
     const closeBtn = screen.getByLabelText("Close sources panel");
     fireEvent.click(closeBtn);
     expect(handleClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens the cited Indonesian sentence across PDF line breaks", async () => {
+    const text = "pada tanggal 12 Januari 2008 dan pada tanggal 07 Agustus 2023";
+    render(<SourcesPanel sectionId="1" highlightText={text} onClose={vi.fn()} />);
+    expect(await screen.findByText(text, { selector: "mark" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Paragraf & Kalimat/ }));
+    expect(screen.getByText(text, { selector: "mark" })).toBeInTheDocument();
   });
 
   it("displays error when section is not found", async () => {

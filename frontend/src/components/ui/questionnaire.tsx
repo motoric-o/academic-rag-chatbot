@@ -174,7 +174,7 @@ const iconNode: IconNode = [
 const CheckIcon: Icon = /* @__PURE__ */ createIcon("check", iconNode)
 
 /** The answer as one readable line, for the summary and for the agent. */
-export function describeAnswer(q: QuestionnaireQuestion, a: QuestionnaireAnswer | undefined) {
+function describeAnswer(q: QuestionnaireQuestion, a: QuestionnaireAnswer | undefined) {
   if (!a || a.skipped || !isAnswered(q, a)) return undefined
   if (q.type === "text") return a.text?.trim()
   return (a.choices ?? [])
@@ -204,7 +204,7 @@ interface ButtonProps extends React.ComponentProps<"button"> {
 
 const base = cn(
   "chatcn-focus inline-flex shrink-0 items-center justify-center gap-1.5 font-medium whitespace-nowrap select-none",
-  "ease-(--chatcn-ease-standard) transition-[background-color,color,box-shadow,scale] duration-150",
+  "ease-(--chatcn-ease-standard) transition-[background-color,color,scale] duration-150",
   "active:scale-(--chatcn-press-scale) active:duration-100 disabled:pointer-events-none disabled:opacity-50",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0",
 )
@@ -742,7 +742,7 @@ export function Questionnaire({
         ) : null}
       </div>
 
-      <footer className="border-(color:--chatcn-border)/70 flex items-center gap-1.5 border-t py-2 ps-2 pe-2">
+      <footer className="border-(color:--chatcn-border)/70 flex flex-wrap items-center gap-1.5 border-t py-2 ps-2 pe-2">
         {step > 0 ? (
           <Button size="sm" onClick={(event) => go(step - 1, event.detail === 0)}>
             <ArrowLeftIcon className="rtl:-scale-x-100" />
@@ -761,7 +761,12 @@ export function Questionnaire({
         </span>
         <span className="flex-1" />
         {reviewing ? (
-          <Button size="sm" variant="solid" onClick={() => onSubmit?.(answers)}>
+          <Button
+            size="sm"
+            variant="solid"
+            disabled={questions.some((q) => q.required && !isAnswered(q, answers[q.id]))}
+            onClick={() => onSubmit?.(answers)}
+          >
             {submitLabel}
           </Button>
         ) : question ? (

@@ -78,7 +78,7 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
 function Heading({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="grid size-9 place-items-center rounded-xl bg-blue-600/10 text-blue-600">
+      <span className="grid size-9 place-items-center rounded-xl border border-[var(--edge)] bg-[var(--inset-bg)] text-slate-700">
         <Activity className="size-4" />
       </span>
       <div>
@@ -137,10 +137,10 @@ export function TelemetryPanel({
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
         <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-blue-500" /> Token masuk (pertanyaan + kutipan)
+          <span className="size-2 rounded-full bg-blue-600" /> Token masuk (pertanyaan + kutipan)
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-violet-500" /> Token keluar (jawaban)
+          <span className="size-2 rounded-full bg-slate-400" /> Token keluar (jawaban)
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-px bg-rose-500" /> Batas prompt {PROMPT_TOKEN_BUDGET.toLocaleString("en-US")}
@@ -167,38 +167,38 @@ export function TelemetryPanel({
               const latencyPct = Math.min(100, Math.round((row.latency_s / maxLatency) * 100));
               const vramPct =
                 row.peak_vram_mb !== null ? Math.min(100, Math.round((row.peak_vram_mb / maxVram) * 100)) : 0;
-              const delay = 120 + i * 80;
+              const delay = Math.min(i, 5) * 35;
 
               return (
                 <tr
                   key={`${row.model}-${row.precision}`}
-                  className="animate-rise text-slate-700 [&>td]:bg-surface/55 [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
-                  style={{ animationDelay: `${i * 60}ms` }}
+                  className="animate-rise text-slate-700 [&>td]:bg-[var(--inset-bg)] [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
+                  style={{ animationDelay: `${delay}ms` }}
                 >
                   <td className="px-3 py-3 font-semibold text-slate-900">{row.model}</td>
                   <td className="px-3 py-3">
-                    <span className="rounded-md bg-slate-900/5 px-1.5 py-0.5 font-mono text-[11px]">{row.precision}</span>
+                    <span className="rounded-md border border-[var(--edge)] bg-[var(--frost-bg)] px-1.5 py-0.5 font-mono text-[11px]">{row.precision}</span>
                   </td>
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-2">
-                      <span className="w-12 tabular-nums">{row.latency_s.toFixed(2)}s</span>
-                      <Meter pct={latencyPct} tone="bg-gradient-to-r from-sky-400 to-blue-500" delay={delay} />
+                      <span className="w-12 font-mono tabular-nums">{row.latency_s.toFixed(2)}s</span>
+                      <Meter pct={latencyPct} tone="bg-blue-600" delay={delay} />
                     </div>
                   </td>
                   <td className="px-3 py-3">
                     <div className="w-36 space-y-1.5">
-                      <span className="block tabular-nums">
+                      <span className="block font-mono tabular-nums">
                         {row.tokens_in} / {row.tokens_out}
                       </span>
                       <TokenBar input={row.tokens_in} output={row.tokens_out} />
                     </div>
                   </td>
-                  <td className="px-3 py-3 tabular-nums">{tokPerSec}</td>
+                  <td className="px-3 py-3 font-mono tabular-nums">{tokPerSec}</td>
                   <td className="px-3 py-3">
                     {row.peak_vram_mb !== null ? (
                       <div className="flex items-center gap-2">
-                        <span className="w-16 tabular-nums">{Math.round(row.peak_vram_mb)} MB</span>
-                        <Meter pct={vramPct} tone="bg-gradient-to-r from-violet-400 to-violet-500" delay={delay} />
+                        <span className="w-16 font-mono tabular-nums">{Math.round(row.peak_vram_mb)} MB</span>
+                        <Meter pct={vramPct} tone="bg-slate-600" delay={delay} />
                       </div>
                     ) : (
                       <span className="text-slate-400">N/A (hosted)</span>

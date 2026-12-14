@@ -114,7 +114,7 @@ export function ScenarioPanel() {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 [overflow-wrap:anywhere]">
       <section className="frost rounded-3xl p-5">
         <h3 className="text-sm font-semibold text-slate-800">Alur sistem (fixed RAG pipeline)</h3>
         <p className="mt-1 text-xs text-slate-500">
@@ -122,12 +122,12 @@ export function ScenarioPanel() {
         </p>
         <ol className="mt-4 grid gap-2 md:grid-cols-4 xl:grid-cols-7">
           {PIPELINE.map((p, i) => (
-            <li key={p.title} className="relative rounded-2xl bg-[var(--inset-bg)] p-3 ring-1 ring-slate-900/5">
-              <span className="grid size-8 place-items-center rounded-xl bg-blue-100 text-blue-600 [&_svg]:size-4">{p.icon}</span>
-              <p className="mt-2 text-[12.5px] font-semibold text-slate-800">{p.title}</p>
+            <li key={p.title} className="relative rounded-2xl border border-[var(--edge)] bg-[var(--inset-bg)] p-3">
+              <span className="grid size-8 place-items-center rounded-xl border border-[var(--edge)] bg-[var(--frost-bg)] text-slate-700 [&_svg]:size-4">{p.icon}</span>
+              <p className="mt-2 text-[12.5px] font-semibold text-slate-900">{p.title}</p>
               <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500">{p.body}</p>
               {i < PIPELINE.length - 1 && (
-                <ArrowRight className="absolute top-5 -right-2.5 z-10 hidden size-4 rounded-full bg-white/80 p-0.5 text-blue-500 shadow xl:block" />
+                <ArrowRight className="absolute top-5 -right-2.5 z-10 hidden size-4 rounded-full border border-[var(--edge)] bg-[var(--frost-bg)] p-0.5 text-slate-500 xl:block" />
               )}
             </li>
           ))}
@@ -138,7 +138,7 @@ export function ScenarioPanel() {
         {scenarios.map((sc) => (
           <article key={sc.title} className="frost rounded-3xl p-5">
             <div className="flex items-start gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-600 [&_svg]:size-4.5">{sc.icon}</span>
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--edge)] bg-[var(--inset-bg)] text-slate-700 [&_svg]:size-4.5">{sc.icon}</span>
               <div>
                 <h4 className="text-[14px] font-semibold text-slate-800">{sc.title}</h4>
                 <p className="text-[11px] text-slate-400">Aktor: {sc.who}</p>

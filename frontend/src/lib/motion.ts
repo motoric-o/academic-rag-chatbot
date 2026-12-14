@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
-type ViewTransitionDoc = Document & {
-  startViewTransition?: (update: () => void) => { finished: Promise<void> };
-};
+let swapId = 0;
 
 /**
  * Apply a state change inside a native View Transition: the browser
@@ -12,22 +10,25 @@ type ViewTransitionDoc = Document & {
  * so CSS can tune the transition (e.g. "theme"). Instant fallback when the
  * API is missing (Firefox < 133, jsdom) or reduced motion is requested.
  */
-export function smoothSwap(update: () => void, kind?: string): void {
-  const doc = document as ViewTransitionDoc;
-  if (!doc.startViewTransition || prefersReducedMotion()) {
+export function smoothSwap(update: () => void, kind: "theme" | "layout"): void {
+  if (!document.startViewTransition || prefersReducedMotion()) {
     update();
     return;
   }
   const root = document.documentElement;
-  if (kind) root.dataset.vt = kind;
-  doc
-    .startViewTransition(() => flushSync(update))
-    .finished.finally(() => {
-      if (kind) delete root.dataset.vt;
-    });
+  const id = ++swapId;
+  root.dataset.vt = kind;
+  const transition = document.startViewTransition(() => flushSync(update));
+  // A newer shortcut can supersede the snapshot. The DOM update still runs.
+  transition.ready.catch((error) => {
+    if (error.name !== "AbortError") throw error;
+  });
+  transition.finished.finally(() => {
+    if (id === swapId) delete root.dataset.vt;
+  });
 }
 
-function prefersReducedMotion(): boolean {
+export function prefersReducedMotion(): boolean {
   return (
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
@@ -37,9 +38,9 @@ function prefersReducedMotion(): boolean {
 
 /**
  * Keeps an element mounted for `exitMs` after `open` turns false so its exit
- * animation can play. Render while `mounted`, style with `data-state`.
+ * animation can dissolve cleanly in place (150 ms default per calm-fluid-ui).
  */
-export function usePresence(open: boolean, exitMs = 320): boolean {
+export function usePresence(open: boolean, exitMs = 150): boolean {
   const [mounted, setMounted] = useState(open);
   useEffect(() => {
     if (open) {
@@ -49,16 +50,17 @@ export function usePresence(open: boolean, exitMs = 320): boolean {
     const t = window.setTimeout(() => setMounted(false), exitMs);
     return () => window.clearTimeout(t);
   }, [open, exitMs]);
-  return mounted;
+  return open || mounted;
 }
 
-/** rAF-driven number tween (ease-out quart). Instant under reduced motion. */
-export function useCountUp(target: number, duration = 900): number {
-  const [value, setValue] = useState(0);
-  const fromRef = useRef(0);
+/** rAF-driven number tween (ease-out quart, 400 ms token). Instant under reduced motion. */
+export function useCountUp(target: number, duration = 400): number {
+  const [value, setValue] = useState(target);
+  const fromRef = useRef(target);
 
   useEffect(() => {
     const from = fromRef.current;
+    if (from === target) return;
     if (prefersReducedMotion() || typeof requestAnimationFrame !== "function") {
       fromRef.current = target;
       setValue(target);

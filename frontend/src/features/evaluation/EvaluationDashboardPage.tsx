@@ -13,7 +13,7 @@
  * Owner: Member D.
  */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BookMarked,
   Check,
@@ -34,16 +34,12 @@ import {
   type QuestionnaireAnswers,
   type QuestionnaireQuestion,
 } from "../../components/ui/questionnaire";
-import {
-  searchHandbookEvidence,
-  getWordFrequencySummary,
-  type SearchGranularity,
-} from "../../api/documentIndex";
+import type { SearchGranularity } from "../../api/documentIndex";
 import { Segmented } from "@/components/ui/segmented";
 import { useCountUp } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-type Filter = "all" | "accurate" | "unanswerable";
+type Filter = "all" | "answerable" | "unanswerable";
 
 const SCORE_LABEL: Record<number, { text: string; tone: string }> = {
   2: { text: "100% Sesuai Regulasi", tone: "text-emerald-600" },
@@ -57,62 +53,55 @@ export function EvaluationDashboardPage() {
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>("dev_d_01");
   const [activeFilter, setActiveFilter] = useState<Filter>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [ratings, setRatings] = useState<Record<string, number>>({
-    dev_d_01: 2,
-    dev_d_02: 2,
-    dev_d_03: 2,
-    dev_d_04: 2,
-    dev_d_05: 2,
-    dev_d_06: 2,
-    dev_d_07: 2,
-    dev_d_08: 1,
-    dev_d_09: 2,
-    dev_d_10: 2,
-  });
-  const [questionnaireSubmitted, setQuestionnaireSubmitted] = useState<Record<string, boolean>>({});
+  const [ratings, setRatings] = useState<Record<string, number>>({});
   const [questionnaireAnswers, setQuestionnaireAnswers] = useState<Record<string, QuestionnaireAnswers>>({});
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
 
   // Evidence search (Paragraf · Kata Kunci · Kalimat)
+  // Keep the questionnaire visible while the evidence index loads.
+  const [index, setIndex] = useState<typeof import("../../api/documentIndex") | null>();
+  useEffect(() => {
+    import("../../api/documentIndex").then(setIndex).catch(() => setIndex(null));
+  }, []);
   const [granularity, setGranularity] = useState<SearchGranularity>("paragraph");
-  const [evidenceQuery, setEvidenceQuery] = useState("akreditasi unggul");
-
-  const selectedScenario: MemberDScenario = useMemo(
-    () => MEMBER_D_SCENARIOS.find((s) => s.id === selectedScenarioId) ?? MEMBER_D_SCENARIOS[0],
-    [selectedScenarioId],
-  );
-  const ev = selectedScenario.evidence[0];
+  const [query, setQuery] = useState<{ id: string; text: string }>();
 
   const filteredScenarios = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return MEMBER_D_SCENARIOS.filter((s) => {
-      if (activeFilter === "accurate" && !s.answerable) return false;
+      if (activeFilter === "answerable" && !s.answerable) return false;
       if (activeFilter === "unanswerable" && s.answerable) return false;
       if (!q) return true;
       return [s.title, s.scenarioCode, s.questionId, s.question].some((x) => x.toLowerCase().includes(q));
     });
   }, [activeFilter, searchQuery]);
 
+  const selectedScenario = filteredScenarios.find((s) => s.id === selectedScenarioId)
+    ?? filteredScenarios[0] ?? MEMBER_D_SCENARIOS[0];
+  const ev = selectedScenario.evidence[0];
+  const evidenceQuery = query?.id === selectedScenario.id ? query.text : selectedScenario.suggestedKeywords[0] ?? "";
+
   const evidenceHits = useMemo(() => {
     const q = evidenceQuery.trim();
-    return q ? searchHandbookEvidence(q, granularity, 4) : [];
-  }, [evidenceQuery, granularity]);
+    return q && index ? index.searchHandbookEvidence(q, granularity, 4) : [];
+  }, [index, evidenceQuery, granularity]);
 
   const wordFrequencies = useMemo(
-    () => (granularity === "word" && evidenceQuery.trim() ? getWordFrequencySummary(evidenceQuery) : []),
-    [evidenceQuery, granularity],
+    () => (index && granularity === "word" && evidenceQuery.trim() ? index.getWordFrequencySummary(evidenceQuery) : []),
+    [index, evidenceQuery, granularity],
   );
 
   /* ---- statistics (all derived) ---- */
   const total = MEMBER_D_SCENARIOS.length;
-  const scores = MEMBER_D_SCENARIOS.map((s) => ratings[s.id] ?? 2);
+  const scores = Object.values(ratings);
   const avgScore = scores.reduce((a, v) => a + v, 0) / (scores.length || 1);
   const faithfulnessPct = Math.round((avgScore / 2) * 100);
   const dist = [2, 1, 0].map((v) => ({ v, n: scores.filter((x) => x === v).length }));
   const answerable = MEMBER_D_SCENARIOS.filter((s) => s.answerable);
   const guardrail = MEMBER_D_SCENARIOS.filter((s) => !s.answerable);
-  const guardrailPassed = guardrail.filter((s) => (ratings[s.id] ?? 2) === 2).length;
-  const validated = MEMBER_D_SCENARIOS.filter((s) => questionnaireSubmitted[s.id]).length;
+  const guardrailRated = guardrail.filter((s) => ratings[s.id] !== undefined);
+  const guardrailPassed = guardrailRated.filter((s) => ratings[s.id] === 2).length;
+  const validated = scores.length;
   const typeMix = Object.entries(
     MEMBER_D_SCENARIOS.reduce<Record<string, number>>((acc, s) => ({ ...acc, [s.type]: (acc[s.type] ?? 0) + 1 }), {}),
   );
@@ -172,16 +161,14 @@ export function EvaluationDashboardPage() {
 
   function selectScenario(sc: MemberDScenario) {
     setSelectedScenarioId(sc.id);
-    if (sc.suggestedKeywords.length > 0) setEvidenceQuery(sc.suggestedKeywords[0]);
+    setQuery(undefined);
   }
 
   const handleQuestionnaireSubmit = (answers: QuestionnaireAnswers) => {
+    const choice = answers.accuracy_score?.choices?.[0];
+    if (!choice || !["0", "1", "2"].includes(choice)) return;
     setQuestionnaireAnswers((prev) => ({ ...prev, [selectedScenario.id]: answers }));
-    setQuestionnaireSubmitted((prev) => ({ ...prev, [selectedScenario.id]: true }));
-    const pickedScore = answers["accuracy_score"]?.choices?.[0];
-    if (pickedScore !== undefined) {
-      setRatings((prev) => ({ ...prev, [selectedScenario.id]: Number(pickedScore) }));
-    }
+    setRatings((prev) => ({ ...prev, [selectedScenario.id]: Number(choice) }));
   };
 
   const handleExportCSV = () => {
@@ -191,7 +178,7 @@ export function EvaluationDashboardPage() {
     ];
     const rows = MEMBER_D_SCENARIOS.map((sc) => {
       const e = sc.evidence[0];
-      const r = ratings[sc.id] ?? 2;
+      const r = ratings[sc.id];
       return [
         sc.id,
         sc.scenarioCode,
@@ -205,8 +192,8 @@ export function EvaluationDashboardPage() {
         csvCell(sc.questionId),
         csvCell(sc.question),
         csvCell(sc.goldAnswer),
-        r,
-        `${Math.round((r / 2) * 100)}%`,
+        r ?? "",
+        r == null ? "" : `${Math.round((r / 2) * 100)}%`,
       ];
     });
     const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
@@ -219,26 +206,30 @@ export function EvaluationDashboardPage() {
     URL.revokeObjectURL(url);
   };
 
-  const copyReference = () => {
-    void navigator.clipboard?.writeText(selectedScenario.goldAnswer);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+  const copyReference = async () => {
+    try {
+      await navigator.clipboard.writeText(selectedScenario.goldAnswer);
+      setCopyStatus("Tersalin");
+    } catch {
+      setCopyStatus("Gagal menyalin");
+    }
+    window.setTimeout(() => setCopyStatus(""), 1800);
   };
 
-  const score = ratings[selectedScenario.id] ?? 2;
+  const score = ratings[selectedScenario.id];
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-7xl space-y-5 px-6 pt-2 pb-10">
+      <div className="mx-auto max-w-7xl space-y-5 px-3 pt-2 pb-10 sm:px-6">
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Evaluasi manusia · {total} skenario</p>
-            <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-slate-900">
+            <h1 className="font-editorial mt-1 text-[30px] leading-tight font-normal text-slate-900">
               Evaluasi & Akurasi Jawaban AI
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              Pemisahan dokumen per paragraf & kalimat, {total} skenario terstruktur, dan pencarian bukti 3 mode.
+              Nilai disimpan selama halaman aplikasi terbuka. Ekspor CSV sebelum memuat ulang atau menutup tab.
             </p>
           </div>
           <button type="button" onClick={handleExportCSV} className="btn-primary h-10 rounded-xl">
@@ -246,19 +237,19 @@ export function EvaluationDashboardPage() {
           </button>
         </div>
 
-        {/* Bento statistics */}
-        <div className="grid auto-rows-[minmax(150px,auto)] grid-cols-12 gap-4">
-          <div className="frost-night relative col-span-4 row-span-2 flex animate-rise flex-col justify-between overflow-hidden rounded-3xl p-6 text-white">
+        {/* Architectural Summary Grid (Hero Gauge + Unified 2x2 Divider Matrix) */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="frost-night relative flex animate-rise flex-col justify-between overflow-hidden rounded-2xl p-6 text-white lg:col-span-4">
             <div>
-              <p className="text-xs font-semibold text-sky-200">Ketepatan jawaban (faithfulness)</p>
+              <p className="text-xs font-semibold text-sky-200">Ketepatan jawaban</p>
               <p className="mt-0.5 text-[11px] text-white/60">Rata-rata skor manusia dibagi skor maksimal</p>
             </div>
             <ArcGauge pct={faithfulnessPct} />
-            <div className="flex items-end justify-between">
+            <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <p className="text-5xl font-semibold tracking-tight tabular-nums">{Math.round(animatedPct)}%</p>
+                <p className="text-5xl font-semibold tracking-tight tabular-nums">{validated ? `${Math.round(animatedPct)}%` : "—"}</p>
                 <p className="mt-1 text-xs text-white/70">
-                  Skor rata-rata <span className="font-semibold text-white tabular-nums">{animatedAvg.toFixed(2)}</span> / 2.0
+                  {validated ? `Skor rata-rata ${animatedAvg.toFixed(2)} / 2.0` : "Belum ada penilaian"}
                 </p>
               </div>
               <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/85 ring-1 ring-white/15">
@@ -267,83 +258,80 @@ export function EvaluationDashboardPage() {
             </div>
           </div>
 
-          <BentoCard className="col-span-4" delay={60} title="Sebaran skor" hint="Berapa soal mendapat skor 2, 1, atau 0">
-            <div className="mt-3 flex items-end gap-3">
-              {dist.map(({ v, n }) => (
-                <div key={v} className="flex flex-1 flex-col items-center gap-1.5">
-                  <span className="text-xs font-semibold text-slate-800 tabular-nums">{n}</span>
-                  <div className="frost-inset relative h-14 w-full overflow-hidden rounded-xl">
-                    <div
-                      className={cn(
-                        "absolute inset-x-0 bottom-0 rounded-xl transition-[height] duration-700 ease-glide",
-                        v === 2
-                          ? "bg-gradient-to-t from-emerald-500 to-emerald-400"
-                          : v === 1
-                            ? "bg-gradient-to-t from-amber-500 to-amber-400"
-                            : "bg-gradient-to-t from-rose-500 to-rose-400",
-                      )}
-                      style={{ height: `${(n / total) * 100}%` }}
-                    />
+          <div className="frost grid grid-cols-1 divide-y divide-[var(--edge)] overflow-hidden rounded-2xl sm:grid-cols-2 sm:divide-x lg:col-span-8">
+            <BentoCard delay={35} title="Sebaran skor" hint="Berapa soal mendapat skor 2, 1, atau 0">
+              <div className="mt-3 flex items-end gap-3">
+                {dist.map(({ v, n }) => (
+                  <div key={v} className="flex flex-1 flex-col items-center gap-1.5">
+                    <span className="font-mono text-xs font-semibold text-slate-800 tabular-nums">{n}</span>
+                    <div className="frost-inset relative h-14 w-full overflow-hidden rounded-xl">
+                      <div
+                        className={cn(
+                          "absolute inset-0 origin-bottom rounded-xl transition-transform duration-[var(--dur-slow)] ease-out",
+                          v === 2 ? "bg-emerald-600" : v === 1 ? "bg-amber-500" : "bg-rose-500",
+                        )}
+                        style={{ transform: `scaleY(${n / (validated || 1)})` }}
+                      />
+                    </div>
+                    <span className="text-[11px] text-slate-500">Skor {v}</span>
                   </div>
-                  <span className="text-[11px] text-slate-500">Skor {v}</span>
-                </div>
-              ))}
-            </div>
-          </BentoCard>
-
-          <BentoCard
-            className="col-span-4"
-            delay={120}
-            title="Penolakan saat tidak tahu"
-            hint="Soal yang jawabannya tidak ada di panduan harus dijawab NOT_FOUND"
-          >
-            <div className="mt-3 flex items-center gap-4">
-              <span className="grid size-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-600">
-                <ShieldCheck className="size-6" />
-              </span>
-              <div>
-                <p className="text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
-                  {guardrailPassed}/{guardrail.length}
-                </p>
-                <p className="text-xs text-slate-500">soal guardrail lolos (skor 2)</p>
+                ))}
               </div>
-            </div>
-          </BentoCard>
+            </BentoCard>
 
-          <BentoCard className="col-span-5" delay={180} title="Cakupan soal" hint="Komposisi skenario berdasarkan jenis">
-            <div className="frost-inset mt-3 flex h-3 overflow-hidden rounded-full">
-              <div className="h-full origin-left animate-reveal-x bg-gradient-to-r from-sky-400 to-blue-500" style={{ width: `${(answerable.length / total) * 100}%` }} />
-              <div className="h-full origin-left animate-reveal-x bg-gradient-to-r from-amber-400 to-amber-500" style={{ width: `${(guardrail.length / total) * 100}%` }} />
-            </div>
-            <div className="mt-2 flex gap-4 text-[11px] text-slate-500">
-              <span className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-blue-500" /> Ada di panduan ({answerable.length})
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-amber-500" /> Guardrail ({guardrail.length})
-              </span>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {typeMix.map(([t, n]) => (
-                <span key={t} className="rounded-lg bg-surface/70 px-2 py-0.5 text-[11px] text-slate-600 ring-1 ring-slate-900/5">
-                  {t} <span className="font-mono font-semibold text-slate-900">{n}</span>
+            <BentoCard
+              delay={70}
+              title="Penolakan saat tidak tahu"
+              hint="Soal di luar panduan wajib dijawab NOT_FOUND"
+            >
+              <div className="mt-4 flex items-center gap-4">
+                <span className="grid size-12 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
+                  <ShieldCheck className="size-5.5" />
                 </span>
-              ))}
-            </div>
-          </BentoCard>
+                <div>
+                  <p className="text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+                    {guardrailRated.length ? `${guardrailPassed}/${guardrailRated.length}` : "—"}
+                  </p>
+                  <p className="text-xs text-slate-500">lolos dari soal yang dinilai (skor 2)</p>
+                </div>
+              </div>
+            </BentoCard>
 
-          <BentoCard className="col-span-3" delay={240} title="Sudah divalidasi" hint="Formulir evaluasi yang sudah disimpan">
-            <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
-              {validated}
-              <span className="text-base font-medium text-slate-400">/{total}</span>
-            </p>
-            <div className="frost-inset mt-3 h-2 overflow-hidden rounded-full">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-sky-400 to-blue-600 transition-[width] duration-700 ease-glide"
-                style={{ width: `${(validated / total) * 100}%` }}
-              />
-            </div>
-          </BentoCard>
+            <BentoCard delay={105} title="Cakupan soal" hint="Komposisi skenario berdasarkan jenis">
+              <div className="frost-inset mt-3 flex h-2.5 overflow-hidden rounded-full">
+                <div className="h-full origin-left animate-reveal-x bg-blue-600" style={{ width: `${(answerable.length / total) * 100}%` }} />
+                <div className="h-full origin-left animate-reveal-x bg-amber-500" style={{ width: `${(guardrail.length / total) * 100}%` }} />
+              </div>
+              <div className="mt-2 flex gap-4 text-[11px] text-slate-500">
+                <span className="flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-blue-600" /> Ada di panduan ({answerable.length})
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-amber-500" /> Guardrail ({guardrail.length})
+                </span>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {typeMix.map(([t, n]) => (
+                  <span key={t} className="rounded-lg border border-[var(--edge)] bg-[var(--inset-bg)] px-2 py-0.5 text-[11px] text-slate-600">
+                    {t} <span className="font-mono font-semibold text-slate-900">{n}</span>
+                  </span>
+                ))}
+              </div>
+            </BentoCard>
+
+            <BentoCard delay={140} title="Sudah divalidasi" hint="Formulir evaluasi yang sudah disimpan">
+              <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+                {validated}
+                <span className="text-base font-medium text-slate-400">/{total}</span>
+              </p>
+              <div className="frost-inset mt-3 h-2 overflow-hidden rounded-full">
+                <div
+                  className="h-full w-full origin-left rounded-full bg-blue-600 transition-transform duration-[var(--dur-slow)] ease-out"
+                  style={{ transform: `scaleX(${validated / total})` }}
+                />
+              </div>
+            </BentoCard>
+          </div>
         </div>
 
         {/* Toolbar */}
@@ -354,11 +342,11 @@ export function EvaluationDashboardPage() {
             onChange={setActiveFilter}
             options={[
               { value: "all", label: `Semua Soal (${total})` },
-              { value: "accurate", label: `Ada di Panduan (${answerable.length})` },
+              { value: "answerable", label: `Ada di Panduan (${answerable.length})` },
               { value: "unanswerable", label: `Unanswerable (${guardrail.length})` },
             ]}
           />
-          <div className="relative w-72">
+          <div className="relative w-72 max-w-full">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
@@ -372,15 +360,15 @@ export function EvaluationDashboardPage() {
         </div>
 
         {/* Split view */}
-        <div className="grid grid-cols-12 items-start gap-4">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
           {/* Scenario list */}
-          <div className="frost sticky top-0 col-span-4 max-h-[calc(100vh-180px)] space-y-1 overflow-y-auto rounded-3xl p-2">
+          <div className="frost max-h-72 space-y-1 overflow-y-auto rounded-3xl p-2 xl:sticky xl:top-0 xl:col-span-4 xl:max-h-[calc(100dvh-180px)]">
             {filteredScenarios.length === 0 && (
               <p className="px-3 py-8 text-center text-xs text-slate-400">Tidak ada skenario yang cocok.</p>
             )}
             {filteredScenarios.map((sc) => {
-              const isSelected = sc.id === selectedScenarioId;
-              const s = ratings[sc.id] ?? 2;
+              const isSelected = sc.id === selectedScenario.id;
+              const s = ratings[sc.id];
               const e = sc.evidence[0];
               return (
                 <button
@@ -389,10 +377,10 @@ export function EvaluationDashboardPage() {
                   aria-pressed={isSelected}
                   onClick={() => selectScenario(sc)}
                   className={cn(
-                    "relative flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-[background-color,box-shadow] duration-300 ease-soft",
+                    "relative flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-[background-color,border-color] duration-[var(--dur-quick)] ease-standard",
                     isSelected
-                      ? "bg-surface shadow-[0_0_0_1px_rgb(96_128_178/0.16),0_10px_22px_-14px_rgb(30_64_120/0.4)]"
-                      : "hover:bg-surface/60",
+                      ? "border-[var(--edge-strong)] bg-[var(--inset-bg)]"
+                      : "border-transparent hover:bg-[var(--inset-bg)]/60",
                   )}
                 >
                   <span
@@ -404,7 +392,7 @@ export function EvaluationDashboardPage() {
                     {sc.scenarioCode.replace("SCN-", "")}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex flex-wrap items-center gap-1.5">
                       <span className="font-mono text-[11px] font-semibold text-slate-500">
                         {e ? `§${e.sectionId} · ${e.paragraphId}` : "NOT_FOUND"}
                       </span>
@@ -414,7 +402,7 @@ export function EvaluationDashboardPage() {
                           sc.answerable ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800",
                         )}
                       >
-                        {sc.answerable ? "Akurat" : "Guardrail"}
+                        {sc.answerable ? "Ada di panduan" : "Guardrail"}
                       </span>
                     </span>
                     <span className="mt-0.5 block truncate text-xs font-semibold text-slate-800" title={sc.title}>
@@ -425,10 +413,10 @@ export function EvaluationDashboardPage() {
                     <span
                       className={cn(
                         "block text-xs font-bold tabular-nums",
-                        s === 2 ? "text-emerald-600" : s === 1 ? "text-amber-600" : "text-rose-600",
+                        SCORE_LABEL[s]?.tone ?? "text-slate-500",
                       )}
                     >
-                      {s}/2
+                      {s == null ? "—" : `${s}/2`}
                     </span>
                     <span className="text-[10px] text-slate-400 capitalize">{sc.type}</span>
                   </span>
@@ -438,7 +426,7 @@ export function EvaluationDashboardPage() {
           </div>
 
           {/* Detail (content swaps in place — no remount, no fade) */}
-          <div className="frost col-span-8 space-y-5 rounded-3xl p-6">
+          <div hidden={!filteredScenarios.length} className="frost @container space-y-5 rounded-3xl p-3 sm:p-6 xl:col-span-8">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-900/5 pb-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -462,19 +450,19 @@ export function EvaluationDashboardPage() {
               </div>
               <div className="text-right">
                 <span className="text-[11px] text-slate-400">Status akurasi</span>
-                <p className={cn("text-base font-semibold", SCORE_LABEL[score]?.tone)}>{SCORE_LABEL[score]?.text}</p>
+                <p className={cn("text-base font-semibold", SCORE_LABEL[score]?.tone)}>{SCORE_LABEL[score]?.text ?? "Belum dinilai"}</p>
               </div>
             </div>
 
             {/* Document segmentation */}
             <section className="frost-inset space-y-3 rounded-2xl p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="eyebrow">Pemisahan dokumen target</p>
                 <span className="text-[11px] text-slate-400">Buku Panduan S1 TI 2024</span>
               </div>
               {ev ? (
                 <>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 gap-2 @md:grid-cols-4">
                     <Coord label="Bab" value={`§${ev.sectionId}`} sub={ev.sectionTitle} />
                     <Coord label="Paragraf" value={ev.paragraphId} />
                     <Coord label="Kalimat" value={ev.sentenceIds.length > 0 ? ev.sentenceIds.join(", ") : "—"} />
@@ -502,7 +490,7 @@ export function EvaluationDashboardPage() {
             </section>
 
             {/* Question & gold answer */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 @md:grid-cols-2">
               <div className="frost-inset rounded-2xl p-3.5">
                 <span className="text-[11px] font-medium text-slate-500">Pertanyaan (Bahasa Indonesia)</span>
                 <p className="mt-1 text-xs leading-relaxed font-medium text-slate-800">{selectedScenario.questionId}</p>
@@ -516,23 +504,22 @@ export function EvaluationDashboardPage() {
             </div>
 
             {/* Questionnaire — keyed so each scenario keeps its own form state */}
-            <div className="ice-questionnaire rounded-2xl bg-surface/55 p-4 ring-1 ring-surface/80">
+            <div className="ice-questionnaire rounded-2xl border border-[var(--edge)] bg-[var(--inset-bg)] p-1 @md:p-4">
               <Questionnaire
                 key={selectedScenario.id}
                 title={`Form Evaluasi Manusia — [${selectedScenario.scenarioCode}]`}
                 questions={questionnaireQuestions}
                 value={questionnaireAnswers[selectedScenario.id]}
                 onValueChange={(val) => setQuestionnaireAnswers((prev) => ({ ...prev, [selectedScenario.id]: val }))}
-                submitted={questionnaireSubmitted[selectedScenario.id]}
+                submitted={score != null}
                 submitLabel="Simpan Evaluasi Soal Ini"
                 onSubmit={handleQuestionnaireSubmit}
-                onDismiss={() => setQuestionnaireSubmitted((prev) => ({ ...prev, [selectedScenario.id]: true }))}
               />
             </div>
 
             {/* Evidence search */}
             <section className="space-y-3 border-t border-slate-900/5 pt-5">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-slate-900">Pencarian bukti di buku panduan</p>
                   <p className="text-[11px] text-slate-500">Cari langsung per paragraf, kata kunci, atau kalimat.</p>
@@ -549,13 +536,13 @@ export function EvaluationDashboardPage() {
                   ]}
                 />
               </div>
-              <div className="flex gap-2">
-                <div className="relative flex-1">
+              <div className="flex flex-wrap gap-2">
+                <div className="relative min-w-36 flex-1">
                   <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
                     value={evidenceQuery}
-                    onChange={(e) => setEvidenceQuery(e.target.value)}
+                    onChange={(e) => setQuery({ id: selectedScenario.id, text: e.target.value })}
                     aria-label="Kata pencarian bukti"
                     placeholder={
                       granularity === "paragraph"
@@ -570,7 +557,7 @@ export function EvaluationDashboardPage() {
                 {selectedScenario.suggestedKeywords.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setEvidenceQuery(selectedScenario.suggestedKeywords[0])}
+                    onClick={() => setQuery(undefined)}
                     className="btn-ghost h-9 rounded-xl"
                   >
                     Kueri skenario ini
@@ -587,10 +574,14 @@ export function EvaluationDashboardPage() {
                   ))}
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 @md:grid-cols-2">
                 {evidenceHits.length === 0 ? (
-                  <p className="col-span-2 rounded-2xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-400">
-                    Ketik kueri di atas untuk menemukan bukti per paragraf, kata, atau kalimat.
+                  <p className="col-span-full rounded-2xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-400">
+                    {index === null
+                      ? "Indeks bukti gagal dimuat. Ekspor penilaian sebelum memuat ulang halaman."
+                      : !index
+                        ? "Memuat indeks bukti…"
+                        : evidenceQuery.trim() ? "Bukti tidak ditemukan." : "Ketik kata kunci untuk mencari bukti."}
                   </p>
                 ) : (
                   evidenceHits.map((h, i) => (
@@ -611,20 +602,20 @@ export function EvaluationDashboardPage() {
 
             {/* Footer */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-900/5 pt-4 text-xs">
-              <div className="flex items-center gap-6">
-                <Fact label="Skor model" value={`${score} / 2`} />
+              <div className="flex flex-wrap items-center gap-3 @md:gap-6">
+                <Fact label="Skor model" value={score == null ? "—" : `${score} / 2`} />
                 <Fact label="Tipe bukti" value={selectedScenario.preferredSearchMode} />
                 <Fact
                   label="Status evaluasi"
-                  value={questionnaireSubmitted[selectedScenario.id] ? "Tervalidasi" : "Belum dinilai"}
-                  tone={questionnaireSubmitted[selectedScenario.id] ? "text-emerald-600" : "text-slate-500"}
-                  icon={questionnaireSubmitted[selectedScenario.id] ? <ClipboardCheck className="size-3.5" /> : undefined}
+                  value={score != null ? "Tervalidasi" : "Belum dinilai"}
+                  tone={score != null ? "text-emerald-600" : "text-slate-500"}
+                  icon={score != null ? <ClipboardCheck className="size-3.5" /> : undefined}
                 />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button type="button" onClick={copyReference} className="btn-ghost h-9 rounded-xl px-3">
-                  {copied ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
-                  {copied ? "Tersalin" : "Salin Referensi"}
+                  {copyStatus === "Tersalin" ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+                  {copyStatus || "Salin Referensi"}
                 </button>
                 <button type="button" onClick={handleExportCSV} className="btn-primary h-9 rounded-xl px-4 text-xs">
                   <Download className="size-3.5" /> Export Semua CSV
@@ -652,8 +643,8 @@ function BentoCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("frost lift animate-rise rounded-3xl p-5", className)} style={{ animationDelay: `${delay}ms` }}>
-      <p className="text-xs font-semibold text-slate-700">{title}</p>
+    <div className={cn("animate-rise p-5", className)} style={{ animationDelay: `${delay}ms` }}>
+      <p className="text-xs font-semibold text-slate-800">{title}</p>
       <p className="text-[11px] text-slate-400">{hint}</p>
       {children}
     </div>
@@ -665,22 +656,17 @@ function ArcGauge({ pct }: { pct: number }) {
   const len = Math.PI * r;
   return (
     <svg viewBox="0 0 200 110" className="mx-auto my-2 w-full max-w-[260px]" aria-hidden>
-      <defs>
-        <linearGradient id="arc-ice" x1="0" x2="1">
-          <stop offset="0%" stopColor="#7dd3fc" />
-          <stop offset="100%" stopColor="#a78bfa" />
-        </linearGradient>
-      </defs>
-      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgb(255 255 255 / .12)" strokeWidth="14" strokeLinecap="round" />
+      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgb(255 255 255 / .12)" strokeWidth="13" strokeLinecap="round" />
       <path
         d="M20 100 A80 80 0 0 1 180 100"
         fill="none"
-        stroke="url(#arc-ice)"
-        strokeWidth="14"
+        stroke="var(--chart-1)"
+        strokeWidth="13"
         strokeLinecap="round"
+        opacity={pct > 0 ? 1 : 0}
         strokeDasharray={len}
         strokeDashoffset={len * (1 - pct / 100)}
-        style={{ transition: "stroke-dashoffset 1.1s var(--ease-glide)" }}
+        style={{ transition: "stroke-dashoffset 400ms var(--ease-out)" }}
       />
     </svg>
   );

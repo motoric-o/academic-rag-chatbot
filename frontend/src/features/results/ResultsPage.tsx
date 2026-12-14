@@ -68,13 +68,11 @@ export function ResultsPage({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
   const [tab, setTab] = useState<Tab>("summary");
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto w-full max-w-7xl px-6 pt-2 pb-12">
+      <div className="mx-auto w-full max-w-7xl px-3 pt-2 pb-12 sm:px-6">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.14em] text-blue-600 uppercase">
-              Week 4 · Test split terkunci
-            </p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
+            <p className="eyebrow">Week 4 · Test split terkunci</p>
+            <h2 className="font-editorial mt-1 text-[30px] leading-tight font-normal text-slate-900">
               Hasil Uji 110 Soal × 14 Konfigurasi Model
             </h2>
             <p className="mt-1 max-w-3xl text-sm text-slate-500">
@@ -86,6 +84,7 @@ export function ResultsPage({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
           </div>
           <Segmented
             ariaLabel="Bagian hasil uji"
+            variant="lens"
             value={tab}
             onChange={setTab}
             options={TABS}
@@ -93,10 +92,12 @@ export function ResultsPage({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
           />
         </div>
 
-        {tab === "summary" && <SummaryTab />}
-        {tab === "compare" && <ComparisonPanel />}
-        {tab === "questions" && <QuestionsTab onAsk={onAsk} />}
-        {tab === "scenario" && <ScenarioPanel />}
+        <div key={tab} className="animate-rise">
+          {tab === "summary" && <SummaryTab />}
+          {tab === "compare" && <ComparisonPanel />}
+          {tab === "questions" && <QuestionsTab onAsk={onAsk} />}
+          {tab === "scenario" && <ScenarioPanel />}
+        </div>
 
         <p className="mt-8 text-center text-[11px] text-slate-400">
           Dibangkitkan {new Date(W4.generated).toLocaleString("id-ID")} · commit{" "}
@@ -121,8 +122,8 @@ function SummaryTab() {
   const totalAnswerable = W4.questions.filter((q) => q.answerable).length;
 
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="space-y-6">
+      <div className="frost grid grid-cols-2 divide-y divide-[var(--edge)] overflow-hidden rounded-2xl lg:grid-cols-4 lg:divide-x lg:divide-y-0">
         <Kpi
           icon={<FileCheck2 />}
           label="Soal test terkunci"
@@ -170,7 +171,7 @@ function SummaryTab() {
           <p className="mt-1 text-sm text-sky-100/70">
             {best.size}B parameter · {best.precision} · {best.hw}
           </p>
-          <div className="mt-5 flex items-end gap-6">
+          <div className="mt-5 flex flex-wrap items-end gap-4">
             <div>
               <p className="text-5xl font-semibold tabular-nums">
                 {pct(best.strict.mean)}
@@ -237,7 +238,7 @@ function Kpi({
   tone?: "default" | "good" | "warn" | "muted";
 }) {
   return (
-    <div className="frost rounded-2xl p-4">
+    <div className="p-5">
       <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500 [&_svg]:size-3.5">
         <span
           className={cn(
@@ -267,16 +268,16 @@ function LeaderRow({ s, rank }: { s: W4System; rank: number }) {
   const total = Object.values(s.classes).reduce((a, b) => a + b, 0) || 1;
   const hosted = s.provider === "groq";
   return (
-    <div className="grid grid-cols-[2rem_12rem_1fr_auto] items-center gap-3">
+    <div className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 md:grid-cols-[2rem_12rem_minmax(0,1fr)_auto]">
       <span className="text-right font-mono text-xs text-slate-400">
         {rank}
       </span>
       <div className="min-w-0">
         <p className="flex items-center gap-1.5 truncate text-[13px] font-semibold text-slate-800">
           {hosted ? (
-            <Cloud className="size-3.5 text-violet-500" />
+            <Cloud className="size-3.5 text-teal-600" />
           ) : (
-            <Cpu className="size-3.5 text-blue-500" />
+            <Cpu className="size-3.5 text-blue-600" />
           )}
           {systemLabel(s)}
         </p>
@@ -284,14 +285,12 @@ function LeaderRow({ s, rank }: { s: W4System; rank: number }) {
           {s.exps.join(" · ")} · {s.hw}
         </p>
       </div>
-      <div>
-        <div className="relative h-4 rounded-full bg-slate-900/5">
+      <div className="max-md:col-span-2">
+        <div className="relative h-3.5 rounded-full bg-[var(--inset-bg)]">
           <div
             className={cn(
-              "absolute inset-y-0 left-0 rounded-full",
-              hosted
-                ? "bg-gradient-to-r from-violet-400 to-violet-500"
-                : "bg-gradient-to-r from-sky-400 to-blue-500",
+              "absolute inset-y-0 left-0 origin-left animate-reveal-x rounded-full",
+              hosted ? "bg-teal-600" : "bg-blue-600",
             )}
             style={{ width: `${s.strict.mean * 100}%` }}
           />
@@ -329,8 +328,8 @@ function LeaderRow({ s, rank }: { s: W4System; rank: number }) {
           )}
         </div>
       </div>
-      <div className="flex items-center gap-3 text-right text-[11px] tabular-nums">
-        <span className="w-24 font-semibold text-slate-800">
+      <div className="flex items-center justify-between gap-2 text-right text-[11px] tabular-nums max-md:col-span-2">
+        <span className="md:w-24 font-semibold text-slate-800">
           {pct(s.strict.mean)}
           <span className="block text-[10px] font-normal text-slate-400">
             [{pct(s.strict.ci_low, 0)}–{pct(s.strict.ci_high, 0)}]
@@ -449,7 +448,7 @@ function Findings() {
       <ul className="mt-3 space-y-3">
         {items.map((it) => (
           <li key={it.title} className="flex gap-3">
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-600 [&_svg]:size-4">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-[var(--edge)] bg-[var(--inset-bg)] text-slate-700 [&_svg]:size-4">
               {it.icon}
             </span>
             <div>
@@ -506,31 +505,31 @@ function QuestionsTab({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
           options={typeOptions}
           size="xs"
         />
-        <label className="ml-auto flex h-8 min-w-[16rem] items-center gap-2 rounded-xl bg-[var(--field-bg)] px-3 ring-1 ring-slate-900/10">
+        <label className="ml-auto flex h-8 w-64 max-w-full items-center gap-2 rounded-xl border border-[var(--field-border)] bg-[var(--field-bg)] px-3">
           <Search className="size-3.5 text-slate-400" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari soal, qid, atau jawaban gold…"
             aria-label="Cari soal"
-            className="w-full bg-transparent text-xs outline-none placeholder:text-slate-400"
+            className="min-w-0 flex-1 bg-transparent text-xs placeholder:text-slate-400"
           />
         </label>
         <span className="text-[11px] text-slate-500">{list.length} soal</span>
       </div>
 
       <div className="frost overflow-hidden rounded-2xl">
-        <div className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-3 border-b border-slate-900/5 px-4 py-2 text-[10.5px] font-semibold tracking-wide text-slate-500 uppercase">
+        <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 md:grid-cols-[6.5rem_minmax(0,1fr)_auto] border-b border-[var(--edge)] px-4 py-2 text-[10.5px] font-semibold tracking-wide text-slate-500 uppercase">
           <span>Soal</span>
           <span>Pertanyaan</span>
-          <span className="flex gap-1">
+          <span className="flex justify-between gap-0.5 max-md:col-span-2 md:gap-1">
             {W4.systems.map((s) => (
               <span
                 key={s.key}
                 title={systemLabel(s)}
                 className={cn(
                   "w-3.5 text-center",
-                  s.provider === "groq" ? "text-violet-500" : "text-blue-500",
+                  s.provider === "groq" ? "text-teal-600" : "text-blue-600",
                 )}
               >
                 {s.provider === "groq" ? "H" : "L"}
@@ -538,14 +537,14 @@ function QuestionsTab({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
             ))}
           </span>
         </div>
-        <ul className="max-h-[62vh] divide-y divide-slate-900/5 overflow-y-auto">
+        <ul className="max-h-[62vh] divide-y divide-[var(--edge)] overflow-y-auto">
           {list.map((q) => (
-            <li key={q.qid}>
+            <li key={q.qid} className="[contain-intrinsic-size:auto_4rem] [content-visibility:auto]">
               <button
                 type="button"
                 onClick={() => setOpen((o) => (o === q.qid ? null : q.qid))}
                 aria-expanded={open === q.qid}
-                className="grid w-full grid-cols-[6.5rem_1fr_auto] items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-white/40"
+                className="grid w-full grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 md:grid-cols-[6.5rem_minmax(0,1fr)_auto] px-4 py-2.5 text-left transition-colors duration-[var(--dur-quick)] hover:bg-[var(--inset-bg)]"
               >
                 <span className="font-mono text-[11px] text-slate-500">
                   {q.qid}
@@ -556,7 +555,7 @@ function QuestionsTab({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
                 <span className="line-clamp-2 text-[12.5px] text-slate-700">
                   {q.question}
                 </span>
-                <span className="flex gap-1">
+                <span className="flex justify-between gap-0.5 max-md:col-span-2 md:gap-1">
                   {W4.systems.map((s) => {
                     const cls = CODE_TO_CLASS[q.systems[s.key]?.c];
                     return (
@@ -585,7 +584,7 @@ function GoldSections({ ids }: { ids: string[] }) {
   const [data, setData] = useState<SourceLocatorData | null>(null);
   useEffect(() => {
     let alive = true;
-    loadSourceLocator().then((d) => alive && setData(d));
+    loadSourceLocator().catch(() => null).then((d) => alive && setData(d));
     return () => {
       alive = false;
     };
@@ -627,9 +626,9 @@ function QuestionDetail({
     counts.set(c.c, (counts.get(c.c) ?? 0) + 1),
   );
   return (
-    <div className="grid gap-4 bg-[var(--inset-bg)] px-4 py-4 lg:grid-cols-[1fr_1.1fr]">
+    <div className="grid grid-cols-1 gap-4 bg-[var(--inset-bg)] px-4 py-4 lg:grid-cols-[1fr_1.1fr]">
       <div className="space-y-2.5 text-[12.5px] leading-relaxed">
-        <div className="rounded-xl bg-white/50 p-3 ring-1 ring-slate-900/5">
+        <div className="rounded-xl border border-[var(--edge)] bg-[var(--frost-bg)] p-3">
           <p className="text-[10.5px] font-semibold tracking-wide text-emerald-700 uppercase">
             Jawaban gold
           </p>
@@ -664,14 +663,14 @@ function QuestionDetail({
         </div>
       </div>
       <div>
-        <ul className="grid grid-cols-2 gap-1.5">
+        <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {W4.systems.map((s) => {
             const cell = q.systems[s.key];
             const cls = CODE_TO_CLASS[cell.c];
             return (
               <li
                 key={s.key}
-                className="flex items-center gap-2 rounded-lg bg-white/45 px-2 py-1.5 ring-1 ring-slate-900/5"
+                className="flex items-center gap-2 rounded-lg border border-[var(--edge)] bg-[var(--frost-bg)] px-2 py-1.5"
               >
                 <span
                   className={cn(

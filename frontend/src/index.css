@@ -3,47 +3,116 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ================================================================== */
-/*  Frosted Ice design system                                          */
-/*  - .glass  → real backdrop blur, ONLY for floating chrome that      */
-/*              content scrolls under (composer, rail, popovers).      */
-/*  - .frost  → dense tinted fill + grain, no backdrop-filter. Sits on */
-/*              a static, already-soft background, so it looks frosted */
-/*              without paying for blur on every scroll frame.         */
-/*  Motion: transform/opacity only, critically damped easing. Nothing  */
-/*  fades in from 0 on interaction (that reads as a blink); page and   */
-/*  theme swaps use the native View Transition cross-fade instead.     */
-/*  Theme: every surface reads tokens below; `.dark` swaps the tokens  */
-/*  and remaps Tailwind's palette (Tokyo Night–inspired dark).         */
+/*  Calm Architectural Paper & Liquid Glass Control System            */
+/*  - Reading & data surfaces (.frost, .frost-inset): solid paper /   */
+/*    deep graphite with crisp 1px hairlines. Zero blur behind text.  */
+/*  - Floating control layer (.glass): Liquid Glass (backdrop blur +  */
+/*    saturation + tinted body + 1px specular rim) reserved strictly  */
+/*    for floating chrome (nav capsule, composer, rail, popovers).    */
+/*  - Motion tokens (calm-fluid-ui): critically damped ease-out       */
+/*    (0.22, 1, 0.36, 1), zero bounce, zero blink, GPU transform &    */
+/*    opacity only, exits dissolve in place in 140-150 ms.            */
 /* ================================================================== */
 
 @theme {
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, sans-serif;
+  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
 
   --color-surface: #ffffff;
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #64748b;
+  --color-slate-500: #526075;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
 
-  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Apple Sequoia / Radix P3 calibrated semantic inks (light mode — crisp, alive, zero AI slop) */
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-300: #93c5fd;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-blue-800: #1e40af;
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-teal-50: #f0fdfa;
+  --color-teal-100: #ccfbf1;
+  --color-teal-200: #99f6e4;
+  --color-teal-300: #5eead4;
+  --color-teal-400: #2dd4bf;
+  --color-teal-500: #14b8a6;
+  --color-teal-600: #0d9488;
+  --color-teal-700: #0f766e;
+  --color-teal-800: #115e59;
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+  --color-rose-50: #fff1f2;
+  --color-rose-100: #ffe4e6;
+  --color-rose-200: #fecdd3;
+  --color-rose-400: #fb7185;
+  --color-rose-500: #f43f5e;
+  --color-rose-600: #e11d48;
+  --color-rose-700: #be123c;
+  --color-rose-800: #9f1239;
+  --color-indigo-50: #eef2ff;
+  --color-indigo-100: #e0e7ff;
+  --color-indigo-600: #4f46e5;
+  --color-indigo-700: #4338ca;
 
-  --animate-rise: rise 0.5s var(--ease-glide) backwards;
-  --animate-fade: fade 0.4s var(--ease-soft) backwards;
-  --animate-slide-in: slide-in 0.45s var(--ease-glide) backwards;
-  --animate-slide-out: slide-out 0.32s var(--ease-soft) both;
-  --animate-pop: pop 0.32s var(--ease-glide) backwards;
-  --animate-reveal-x: reveal-x 0.7s var(--ease-glide) backwards;
+  --dur-micro: 100ms;
+  --dur-quick: 150ms;
+  --dur-base: 220ms;
+  --dur-medium: 300ms;
+  --dur-slow: 400ms;
 
-  /* Transform-only settle: content is fully visible from the first frame. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.2, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Aliases kept so existing Tailwind utilities remain valid. */
+  --ease-glide: var(--ease-out);
+  --ease-soft: var(--ease-standard);
+
+  --animate-rise: rise var(--dur-medium) var(--ease-out) backwards;
+  --animate-fade: fade var(--dur-base) var(--ease-standard) backwards;
+  --animate-pop: pop var(--dur-base) var(--ease-out) backwards;
+  --animate-dissolve: dissolve-out 140ms var(--ease-out) both;
+  --animate-reveal-x: reveal-x var(--dur-slow) var(--ease-out) backwards;
+
+  /* Transform-only settle (8 px): visible from frame 1, zero blink. */
   @keyframes rise {
     from {
-      transform: translate3d(0, 10px, 0);
+      transform: translate3d(0, 8px, 0);
     }
     to {
       transform: none;
     }
   }
-  /* Opacity fades are reserved for overlays (popovers, palette, backdrop). */
+  /* Opacity fade reserved strictly for overlays & scrims. */
   @keyframes fade {
     from {
       opacity: 0;
@@ -52,30 +121,22 @@
       opacity: 1;
     }
   }
-  @keyframes slide-in {
-    from {
-      opacity: 0;
-      transform: translate3d(28px, 0, 0);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  @keyframes slide-out {
+  /* Liquid Glass exit: dissolves in place (140-150 ms) with slight expand. */
+  @keyframes dissolve-out {
     from {
       opacity: 1;
-      transform: none;
+      transform: scale(1);
     }
     to {
       opacity: 0;
-      transform: translate3d(28px, 0, 0);
+      transform: scale(1.015);
     }
   }
+  /* Surfaces grow out of their trigger (scale 0.97 -> 1, never below 0.9). */
   @keyframes pop {
     from {
       opacity: 0;
-      transform: translate3d(0, 6px, 0) scale(0.98);
+      transform: translate3d(0, 4px, 0) scale(0.97);
     }
     to {
       opacity: 1;
@@ -93,105 +154,133 @@
 }
 
 /* ------------------------------------------------------------------ */
-/*  Theme tokens                                                       */
+/*  Light Palette — Apple Sequoia Porcelain                           */
 /* ------------------------------------------------------------------ */
 
 :root {
-  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
-  --rail-w: 420px;
-  --col-w: 768px;
+  --canvas: #f5f7fa;
+  --shell-bg: #f2f4f8;
+  --stage-bg: #fbfcfe;
+  --canvas-art: linear-gradient(180deg, #f5f7fa 0%, #eef2f7 100%);
 
-  --canvas: #eef3f9;
-  --canvas-art:
-    radial-gradient(1100px 680px at 6% -8%, #d6ecff 0%, transparent 62%),
-    radial-gradient(900px 620px at 104% 6%, #e7e2ff 0%, transparent 58%),
-    radial-gradient(1200px 760px at 55% 118%, #d5e6fb 0%, transparent 62%),
-    linear-gradient(180deg, #f4f8fd 0%, #ecf2f9 100%);
-  --grain: 0.55;
+  --hl: rgb(255 255 255 / 0.94);
+  --edge: rgb(15 23 42 / 0.085);
+  --edge-strong: rgb(15 23 42 / 0.17);
+  --drop: rgb(15 23 42 / 0.07);
 
-  --hl: rgb(255 255 255 / 0.95); /* inner top highlight */
-  --edge: rgb(96 128 178 / 0.12); /* hairline ring */
-  --drop: rgb(30 64 120 / 0.28); /* soft cool shadow */
+  /* Floating control layer: Liquid Glass (tint 84% for >=4.5:1 contrast + blur + specular rim) */
+  --glass-bg: color-mix(in oklab, #ffffff 84%, transparent);
+  --glass-border: rgb(255 255 255 / 0.9);
+  --glass-ring: rgb(15 23 42 / 0.08);
 
-  --glass-bg: rgb(245 249 255 / 0.66);
-  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.22));
-  --glass-border: rgb(255 255 255 / 0.78);
-  --frost-bg: rgb(250 252 255 / 0.8);
-  --frost-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.3));
-  --frost-border: rgb(255 255 255 / 0.85);
-  --inset-bg: rgb(237 243 251 / 0.7);
-  --field-bg: rgb(255 255 255 / 0.7);
-  --field-bg-focus: rgb(255 255 255 / 0.92);
-  --field-border: rgb(255 255 255 / 0.8);
-  --lens-bg: linear-gradient(180deg, rgb(255 255 255 / 0.98), rgb(236 245 255 / 0.86));
-  --night-bg: #0e1a33;
-  --selection-bg: rgb(186 222 255 / 0.8);
-  --selection-fg: #0c2a55;
-  --thumb: rgb(120 145 185 / 0.3);
+  /* Solid architectural reading surfaces (zero blur behind text) */
+  --frost-bg: #ffffff;
+  --frost-border: rgb(15 23 42 / 0.085);
+  --inset-bg: #f1f4f9;
+  --field-bg: #ffffff;
+  --field-bg-focus: #ffffff;
+  --field-border: rgb(15 23 42 / 0.13);
+
+  /* Gliding lens pill inside Liquid Glass nav */
+  --lens-bg: #ffffff;
+  --lens-ring: rgb(15 23 42 / 0.09);
+
+  /* Primary crisp CTA & architectural midnight hero tile */
+  --cta-bg: #0f172a;
+  --cta-bg-hover: #1e293b;
+  --cta-fg: #f8fafc;
+  --night-bg: linear-gradient(155deg, #162033 0%, #0f172a 100%);
+
+  /* Crisp scientific chart series (Sapphire · Deep Teal · Warm Honey · Fresh Jade) */
+  --chart-1: #2563eb;
+  --chart-2: #0d9488;
+  --chart-3: #d97706;
+  --chart-4: #059669;
+
+  --selection-bg: rgb(37 99 235 / 0.16);
+  --selection-fg: #0f172a;
+  --thumb: rgb(15 23 42 / 0.18);
 }
 
-/* Dark: deep navy canvas, Tokyo Night neutrals, pastel accents. */
+/* ------------------------------------------------------------------ */
+/*  Dark Palette — Linear Midnight Carbon                             */
+/*  Velvety deep midnight neutral (#090b10 → #151a24), crisp slate    */
+/*  ink, and Apple/Radix P3 calibrated luminous accents.              */
+/* ------------------------------------------------------------------ */
+
 .dark {
   color-scheme: dark;
 
-  --canvas: #11152a;
-  --canvas-art:
-    radial-gradient(1100px 680px at 6% -8%, rgb(122 162 247 / 0.16) 0%, transparent 62%),
-    radial-gradient(900px 620px at 104% 6%, rgb(187 154 247 / 0.13) 0%, transparent 58%),
-    radial-gradient(1200px 760px at 55% 118%, rgb(125 207 255 / 0.09) 0%, transparent 62%),
-    linear-gradient(180deg, #151a30 0%, #0f1325 100%);
-  --grain: 0.3;
+  --canvas: #090b10;
+  --shell-bg: #090b10;
+  --stage-bg: #0f1219;
+  --canvas-art: linear-gradient(180deg, #0b0e15 0%, #080a0f 100%);
 
-  --hl: rgb(255 255 255 / 0.07);
-  --edge: rgb(169 177 214 / 0.12);
-  --drop: rgb(0 0 0 / 0.5);
+  --hl: rgb(255 255 255 / 0.1);
+  --edge: rgb(255 255 255 / 0.09);
+  --edge-strong: rgb(255 255 255 / 0.19);
+  --drop: rgb(0 0 0 / 0.68);
 
-  --glass-bg: rgb(27 32 52 / 0.72);
-  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.01));
-  --glass-border: rgb(169 177 214 / 0.14);
-  --frost-bg: rgb(29 35 56 / 0.8);
-  --frost-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0));
-  --frost-border: rgb(169 177 214 / 0.11);
-  --inset-bg: rgb(11 14 28 / 0.42);
-  --field-bg: rgb(14 18 34 / 0.6);
-  --field-bg-focus: rgb(14 18 34 / 0.85);
-  --field-border: rgb(169 177 214 / 0.14);
-  --lens-bg: linear-gradient(180deg, rgb(122 162 247 / 0.24), rgb(122 162 247 / 0.1));
-  --night-bg: #1b2245;
-  --selection-bg: rgb(122 162 247 / 0.35);
-  --selection-fg: #e2e7fb;
-  --thumb: rgb(169 177 214 / 0.22);
+  --glass-bg: color-mix(in oklab, #171d29 84%, transparent);
+  --glass-border: rgb(255 255 255 / 0.14);
+  --glass-ring: rgb(0 0 0 / 0.52);
 
-  --color-surface: #252c45;
+  --frost-bg: #151a24;
+  --frost-border: rgb(255 255 255 / 0.095);
+  --inset-bg: #1b212e;
+  --field-bg: #11151e;
+  --field-bg-focus: #161c28;
+  --field-border: rgb(255 255 255 / 0.13);
 
-  /* Neutrals (Tokyo Night: fg #c0caf5, fg_dark #a9b1d6, dark5 #737aa2). */
-  --color-slate-50: #171c2e;
-  --color-slate-100: #1d2338;
-  --color-slate-200: #262d45;
-  --color-slate-300: #343c58;
-  --color-slate-400: #6f779c;
-  --color-slate-500: #8b93b8;
-  --color-slate-600: #a9b1d6;
-  --color-slate-700: #b8c0e4;
-  --color-slate-800: #c8d0f2;
-  --color-slate-900: #e2e7fb;
-  --color-slate-950: #f3f5fe;
+  --lens-bg: rgb(255 255 255 / 0.13);
+  --lens-ring: rgb(255 255 255 / 0.18);
 
-  /* Accents: tints (50–300) become dark washes, text shades (700+) become
-     Tokyo Night pastels; 400–600 stay as-is for fills and gradients. */
-  --color-blue-50: oklch(0.225 0.030 259.8); --color-blue-100: oklch(0.27 0.047 259.8); --color-blue-200: oklch(0.33 0.064 259.8); --color-blue-300: oklch(0.52 0.107 259.8); --color-blue-700: #7aa2f7; --color-blue-800: oklch(0.86 0.090 259.8); --color-blue-900: oklch(0.905 0.064 259.8); --color-blue-950: oklch(0.94 0.039 259.8);
-  --color-sky-50: oklch(0.225 0.024 237.3); --color-sky-100: oklch(0.27 0.037 237.3); --color-sky-200: oklch(0.33 0.051 237.3); --color-sky-300: oklch(0.52 0.085 237.3); --color-sky-700: #7dcfff; --color-sky-800: oklch(0.86 0.071 237.3); --color-sky-900: oklch(0.905 0.051 237.3); --color-sky-950: oklch(0.94 0.030 237.3);
-  --color-indigo-50: oklch(0.225 0.033 277.1); --color-indigo-100: oklch(0.27 0.051 277.1); --color-indigo-200: oklch(0.33 0.070 277.1); --color-indigo-300: oklch(0.52 0.117 277.1); --color-indigo-700: #a4b1f9; --color-indigo-800: oklch(0.86 0.098 277.1); --color-indigo-900: oklch(0.905 0.070 277.1); --color-indigo-950: oklch(0.94 0.042 277.1);
-  --color-violet-50: oklch(0.225 0.035 292.7); --color-violet-100: oklch(0.27 0.055 292.7); --color-violet-200: oklch(0.33 0.075 292.7); --color-violet-300: oklch(0.52 0.125 292.7); --color-violet-700: #bb9af7; --color-violet-800: oklch(0.86 0.105 292.7); --color-violet-900: oklch(0.905 0.075 292.7); --color-violet-950: oklch(0.94 0.045 292.7);
-  --color-emerald-50: oklch(0.225 0.024 162.5); --color-emerald-100: oklch(0.27 0.037 162.5); --color-emerald-200: oklch(0.33 0.051 162.5); --color-emerald-300: oklch(0.52 0.085 162.5); --color-emerald-700: #73daca; --color-emerald-800: oklch(0.86 0.071 162.5); --color-emerald-900: oklch(0.905 0.051 162.5); --color-emerald-950: oklch(0.94 0.031 162.5);
-  --color-amber-50: oklch(0.225 0.026 70.1); --color-amber-100: oklch(0.27 0.041 70.1); --color-amber-200: oklch(0.33 0.056 70.1); --color-amber-300: oklch(0.52 0.094 70.1); --color-amber-700: #e0af68; --color-amber-800: oklch(0.86 0.079 70.1); --color-amber-900: oklch(0.905 0.056 70.1); --color-amber-950: oklch(0.94 0.034 70.1);
-  --color-rose-50: oklch(0.225 0.034 16.4); --color-rose-100: oklch(0.27 0.054 16.4); --color-rose-200: oklch(0.33 0.074 16.4); --color-rose-300: oklch(0.52 0.123 16.4); --color-rose-700: #f7768e; --color-rose-800: oklch(0.86 0.103 16.4); --color-rose-900: oklch(0.905 0.074 16.4); --color-rose-950: oklch(0.94 0.044 16.4);
-  --color-teal-50: oklch(0.225 0.020 182.5); --color-teal-100: oklch(0.27 0.031 182.5); --color-teal-200: oklch(0.33 0.042 182.5); --color-teal-300: oklch(0.52 0.070 182.5); --color-teal-700: #73daca; --color-teal-800: oklch(0.86 0.059 182.5); --color-teal-900: oklch(0.905 0.042 182.5); --color-teal-950: oklch(0.94 0.025 182.5);
+  --cta-bg: #f1f5f9;
+  --cta-bg-hover: #ffffff;
+  --cta-fg: #090b10;
+  --night-bg: linear-gradient(155deg, #1b2436 0%, #141a26 100%);
+
+  /* Luminous dark chart series (Sapphire · Teal · Warm Honey · Fresh Jade) */
+  --chart-1: #60a5fa;
+  --chart-2: #2dd4bf;
+  --chart-3: #fbbf24;
+  --chart-4: #34d399;
+
+  --selection-bg: rgb(96 165 250 / 0.3);
+  --selection-fg: #ffffff;
+  --thumb: rgb(255 255 255 / 0.2);
+
+  --color-surface: #171d29;
+
+  /* Crisp cool-neutral ink ramp (velvety contrast, >= 4.7:1 AA across all surfaces) */
+  --color-slate-50: #0f1219;
+  --color-slate-100: #151a24;
+  --color-slate-200: #1f2636;
+  --color-slate-300: #303a4f;
+  --color-slate-400: #8796ab;
+  --color-slate-500: #99a8bd;
+  --color-slate-600: #b2bfd2;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+  --color-slate-950: #ffffff;
+
+  /* Apple / Radix P3 calibrated semantic inks for Linear Midnight dark mode */
+  --color-blue-50: #0f1c31; --color-blue-100: #142542; --color-blue-200: #1d3863; --color-blue-300: #2d599e; --color-blue-400: #4c8ff5; --color-blue-500: #3b82f6; --color-blue-600: #60a5fa; --color-blue-700: #93c5fd; --color-blue-800: #bfdbfe; --color-blue-900: #dbeafe; --color-blue-950: #eff6ff;
+  --color-sky-50: #0c1f2b; --color-sky-100: #112b3d; --color-sky-200: #19415c; --color-sky-300: #296891; --color-sky-400: #38bdf8; --color-sky-500: #38bdf8; --color-sky-600: #56c8fa; --color-sky-700: #7dd3fc; --color-sky-800: #bae6fd; --color-sky-900: #e0f2fe; --color-sky-950: #f0f9ff;
+  --color-indigo-50: #151830; --color-indigo-100: #1c2042; --color-indigo-200: #2a3063; --color-indigo-300: #454ea3; --color-indigo-400: #6d78e6; --color-indigo-500: #6366f1; --color-indigo-600: #818cf8; --color-indigo-700: #a5b4fc; --color-indigo-800: #c7d2fe; --color-indigo-900: #e0e7ff; --color-indigo-950: #eef2ff;
+  --color-violet-50: #1c1630; --color-violet-100: #261e42; --color-violet-200: #392c63; --color-violet-300: #5c47a3; --color-violet-400: #9274e6; --color-violet-500: #8b5cf6; --color-violet-600: #a78bfa; --color-violet-700: #c4b5fd; --color-violet-800: #ddd6fe; --color-violet-900: #ede9fe; --color-violet-950: #f5f3ff;
+  --color-emerald-50: #0a2019; --color-emerald-100: #0d2b22; --color-emerald-200: #144234; --color-emerald-300: #1f6b53; --color-emerald-400: #10b981; --color-emerald-500: #10b981; --color-emerald-600: #34d399; --color-emerald-700: #6ee7b7; --color-emerald-800: #a7f3d0; --color-emerald-900: #d1fae5; --color-emerald-950: #ecfdf5;
+  --color-amber-50: #22190a; --color-amber-100: #2e220d; --color-amber-200: #473412; --color-amber-300: #78571b; --color-amber-400: #f59e0b; --color-amber-500: #f59e0b; --color-amber-600: #fbbf24; --color-amber-700: #fcd34d; --color-amber-800: #fde68a; --color-amber-900: #fef3c7; --color-amber-950: #fffbeb;
+  --color-rose-50: #271119; --color-rose-100: #361621; --color-rose-200: #522032; --color-rose-300: #883250; --color-rose-400: #f43f5e; --color-rose-500: #f43f5e; --color-rose-600: #fb7185; --color-rose-700: #fda4af; --color-rose-800: #fecdd3; --color-rose-900: #ffe4e6; --color-rose-950: #fff1f2;
+  --color-teal-50: #0a2022; --color-teal-100: #0d2b2e; --color-teal-200: #144347; --color-teal-300: #1f6c73; --color-teal-400: #14b8a6; --color-teal-500: #14b8a6; --color-teal-600: #2dd4bf; --color-teal-700: #5eead4; --color-teal-800: #99f6e4; --color-teal-900: #ccfbf1; --color-teal-950: #f0fdfa;
 }
 
-/* The "frozen night" hero tile is dark in both themes: keep its light text. */
-.dark .frost-night {
-  --color-sky-200: oklch(90.1% 0.058 230.902);
+/* Keep light text tokens intact inside dark elevated summary tiles. */
+.frost-night {
+  --color-sky-200: #cbd5e1;
+  --color-sky-100: #e2e8f0;
+  --color-sky-50: #f8fafc;
 }
 
 @layer base {
@@ -201,6 +290,10 @@
     height: 100%;
   }
 
+  html {
+    background-color: var(--shell-bg);
+  }
+
   body {
     @apply font-sans text-slate-800 antialiased;
     background-color: var(--canvas);
@@ -208,15 +301,10 @@
     overflow: hidden;
   }
 
-  /* Static frost grain across the whole canvas (normal blending = cheap). */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background-image: var(--noise);
-    opacity: var(--grain);
-    z-index: 100;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   code,
@@ -233,8 +321,11 @@
   }
 
   :focus-visible {
-    outline: 2px solid rgb(59 130 246 / 0.55);
+    outline: 2px solid rgb(29 78 216 / 0.55);
     outline-offset: 2px;
+  }
+  .dark :focus-visible {
+    outline-color: rgb(96 165 250 / 0.65);
   }
 
   button:not(:disabled),
@@ -244,134 +335,143 @@
 }
 
 @layer components {
+  /* Liquid Glass — strictly for floating control chrome (nav, composer, rail, popovers). */
   .glass {
     background-color: var(--glass-bg);
-    background-image: var(--noise), var(--glass-sheen);
-    -webkit-backdrop-filter: blur(26px) saturate(165%);
-    backdrop-filter: blur(26px) saturate(165%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
     border: 1px solid var(--glass-border);
     box-shadow:
       inset 0 1px 0 var(--hl),
-      0 0 0 1px var(--edge),
-      0 22px 50px -24px var(--drop);
+      0 0 0 1px var(--glass-ring),
+      0 14px 36px -18px var(--drop);
   }
 
+  /* Architectural solid surface — crisp paper / deep obsidian with subtle top specular rim in dark mode. */
   .frost {
     background-color: var(--frost-bg);
-    background-image: var(--noise), var(--frost-sheen);
     border: 1px solid var(--frost-border);
+    box-shadow: 0 1px 2px var(--drop);
+  }
+  .dark .frost {
     box-shadow:
-      inset 0 1px 0 var(--hl),
-      0 0 0 1px var(--edge),
-      0 12px 32px -20px var(--drop);
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 1px 3px var(--drop);
   }
 
-  /* Recessed well inside a frost surface. */
+  /* Recessed well inside a card. */
   .frost-inset {
     background-color: var(--inset-bg);
-    box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.06),
-      inset 0 0 0 1px var(--edge);
+    border: 1px solid var(--edge);
   }
 
-  /* Deep "frozen night" surface for one high-contrast hero tile. */
+  /* Architectural midnight hero tile (crisp depth, zero dead charcoal slab). */
   .frost-night {
-    background-color: var(--night-bg);
-    background-image:
-      var(--noise),
-      radial-gradient(600px 300px at 100% 0%, rgb(56 130 246 / 0.35), transparent 60%),
-      radial-gradient(500px 260px at 0% 100%, rgb(139 92 246 / 0.28), transparent 60%);
-    border: 1px solid rgb(148 190 255 / 0.18);
+    background: var(--night-bg);
+    border: 1px solid rgb(148 163 184 / 0.22);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.08),
-      0 24px 50px -24px rgb(14 30 70 / 0.6);
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 18px 38px -22px rgb(15 23 42 / 0.5);
+  }
+  .dark .frost-night {
+    border-color: rgb(255 255 255 / 0.12);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.09),
+      0 18px 40px -22px rgb(0 0 0 / 0.65);
   }
 
-  /* Hover lift: transform + shadow, no overshoot. */
+  /* Editorial serif heading helper */
+  .font-editorial {
+    font-family: var(--font-serif);
+    letter-spacing: -0.02em;
+  }
+
+  /* Calm hover lift: transform + border only (zero box-shadow paint jank), hover-capable only. */
   .lift {
     transition:
-      transform 0.35s var(--ease-glide),
-      box-shadow 0.35s var(--ease-glide),
-      border-color 0.25s var(--ease-soft),
-      background-color 0.25s var(--ease-soft);
+      transform var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-standard),
+      background-color var(--dur-base) var(--ease-standard);
   }
-  .lift:hover {
-    transform: translate3d(0, -2px, 0);
-    box-shadow:
-      inset 0 1px 0 var(--hl),
-      0 0 0 1px var(--edge),
-      0 18px 40px -22px var(--drop);
+  @media (hover: hover) {
+    .lift:hover {
+      transform: translate3d(0, -1.5px, 0);
+      border-color: var(--edge-strong);
+    }
+  }
+  .lift:active {
+    transform: scale(0.99);
+    transition-duration: var(--dur-micro);
   }
 
   .field {
     @apply w-full rounded-xl px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400;
     background-color: var(--field-bg);
     border: 1px solid var(--field-border);
-    box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.05),
-      0 0 0 1px var(--edge);
     transition:
-      box-shadow 0.25s var(--ease-soft),
-      background-color 0.25s var(--ease-soft);
+      border-color var(--dur-quick) var(--ease-standard),
+      background-color var(--dur-quick) var(--ease-standard);
   }
   .field:focus {
     outline: none;
     background-color: var(--field-bg-focus);
-    box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.04),
-      0 0 0 1px rgb(59 130 246 / 0.45),
-      0 0 0 4px rgb(96 165 250 / 0.22);
+    border-color: var(--edge-strong);
+    box-shadow: 0 0 0 3px rgb(29 78 216 / 0.12);
+  }
+  .dark .field:focus {
+    box-shadow: 0 0 0 3px rgb(96 165 250 / 0.16);
   }
 
+  /* High-contrast monochrome CTA (press verb: 0.97 scale in 100ms, release in 220ms). */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white;
-    background-image: linear-gradient(180deg, #3d84f7, #1f5fd8);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.28),
-      0 0 0 1px rgb(29 78 216 / 0.5),
-      0 8px 18px -8px rgb(37 99 235 / 0.55);
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold;
+    background-color: var(--cta-bg);
+    color: var(--cta-fg);
+    border: 1px solid transparent;
     transition:
-      transform 0.25s var(--ease-glide),
-      box-shadow 0.25s var(--ease-glide),
-      opacity 0.2s var(--ease-soft),
-      filter 0.25s var(--ease-soft);
+      background-color var(--dur-quick) var(--ease-standard),
+      transform var(--dur-base) var(--ease-out),
+      opacity var(--dur-quick) var(--ease-standard);
   }
-  .btn-primary:hover:not(:disabled) {
-    filter: brightness(1.06);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.3),
-      0 0 0 1px rgb(29 78 216 / 0.55),
-      0 12px 24px -10px rgb(37 99 235 / 0.6);
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--cta-bg-hover);
+    }
   }
-  .btn-primary:active:not(:disabled) {
-    transform: scale(0.98);
+  .btn-primary[aria-busy="true"] {
+    cursor: progress;
+  }
+  .btn-primary:active:not(:disabled, [aria-disabled="true"]) {
+    transform: scale(0.97);
+    transition-duration: var(--dur-micro);
   }
   .btn-primary:disabled {
-    opacity: 0.45;
+    opacity: 0.35;
     cursor: not-allowed;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 0 1px rgb(29 78 216 / 0.3);
   }
 
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-700;
-    background-color: var(--field-bg);
-    border: 1px solid var(--field-border);
-    box-shadow:
-      inset 0 1px 0 var(--hl),
-      0 0 0 1px var(--edge);
+    background-color: var(--frost-bg);
+    border: 1px solid var(--edge);
     transition:
-      background-color 0.25s var(--ease-soft),
-      color 0.25s var(--ease-soft),
-      transform 0.25s var(--ease-glide);
+      background-color var(--dur-quick) var(--ease-standard),
+      border-color var(--dur-quick) var(--ease-standard),
+      color var(--dur-quick) var(--ease-standard),
+      transform var(--dur-base) var(--ease-out);
   }
-  .btn-ghost:hover:not(:disabled) {
-    @apply bg-surface text-slate-900;
+  @media (hover: hover) {
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--edge-strong);
+      color: var(--color-slate-900);
+    }
   }
   .btn-ghost:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(0.97);
+    transition-duration: var(--dur-micro);
   }
   .btn-ghost:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
   }
 
@@ -379,100 +479,263 @@
     @apply text-[11px] font-semibold tracking-[0.08em] text-slate-500 uppercase;
   }
 
-  /* Liquid lens: the sliding active pill of the main tab bar. */
+  /* Travelling lens pill inside the Liquid Glass segmented nav. */
   .lens {
-    background-image: var(--lens-bg);
+    background-color: var(--lens-bg);
     box-shadow:
       inset 0 1px 0 var(--hl),
-      inset 0 -1px 0 rgb(147 197 253 / 0.3),
-      0 0 0 1px rgb(148 180 230 / 0.35),
-      0 8px 18px -8px rgb(37 99 235 / 0.35);
-  }
-  .lens::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(100deg, rgb(56 189 248 / 0.7), rgb(255 255 255 / 0) 45%, rgb(167 139 250 / 0.6));
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
+      0 0 0 1px var(--lens-ring),
+      0 2px 6px -2px var(--drop);
   }
 
-  /* Hover popover revealed by a .group parent (CSS only, no JS). */
+  /* Hover popover revealed by a .group parent (CSS only, 80 ms hover intent). */
   .pop-hint {
     @apply pointer-events-none absolute z-30 opacity-0;
-    transform: translate3d(0, 4px, 0);
+    transform: translate3d(0, 4px, 0) scale(0.98);
     transition:
-      opacity 0.22s var(--ease-soft),
-      transform 0.3s var(--ease-glide);
+      opacity var(--dur-quick) var(--ease-standard),
+      transform var(--dur-base) var(--ease-out);
   }
   .group:hover > .pop-hint,
   .group:focus-within > .pop-hint {
     opacity: 1;
     transform: none;
+    transition-delay: 80ms;
   }
 
-  /* Chat column slides left (transform only) to make room for the rail. */
+  /* The dock always owns the last row. Narrow panels replace only the reading area. */
   .chat-stage {
-    transition: translate 0.55s var(--ease-glide);
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    height: 100%;
+    container-type: inline-size;
   }
-  .chat-stage[data-rail="open"] {
-    translate: calc(
-        -1 *
-          clamp(
-            0px,
-            var(--rail-w) + 28px - (100% - var(--col-w)) / 2,
-            (100% - var(--col-w)) / 2 - 16px
-          )
-      )
-      0;
+  .chat-thread {
+    grid-area: 1 / 1;
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+
+  /* Reserve bold width on sidebar nav labels so active state causes zero text jitter. */
+  .nav-label {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .nav-label::after {
+    content: attr(data-text);
+    font-weight: 600;
+    height: 0;
+    visibility: hidden;
+    overflow: hidden;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* Gliding sidebar active capsule (Liquid Glass travel verb, compositor-only transform). */
+  .nav-glide {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    border-radius: 12px;
+    background-color: var(--frost-bg);
+    border: 1px solid var(--edge);
+    box-shadow: 0 1px 2px var(--drop);
+    pointer-events: none;
+    transition: transform 240ms var(--ease-out);
+    will-change: transform;
+  }
+  .dark .nav-glide {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 1px 3px var(--drop);
+  }
+
+  /* Calm single-sweep shimmer for AI thinking bars (Affect UI / Apple Intelligence style). */
+  @keyframes calm-sweep {
+    from {
+      transform: translate3d(-100%, 0, 0);
+    }
+    to {
+      transform: translate3d(100%, 0, 0);
+    }
+  }
+  .calm-skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--inset-bg);
+  }
+  .calm-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, var(--hl) 50%, transparent 100%);
+    opacity: 0.7;
+    animation: calm-sweep 1.8s var(--ease-in-out) var(--shimmer-delay, 0ms) infinite;
+  }
+  .chat-rail {
+    grid-area: 1 / 1;
+    margin: 12px;
+    transition: opacity 200ms ease-out, transform var(--dur-medium) var(--ease-out);
+  }
+  @container (width >= 56rem) {
+    .chat-rail {
+      grid-area: 1 / 2 / 3;
+      width: clamp(352px, 38cqi, 420px);
+      margin-left: 0;
+    }
+  }
+  @container (width < 56rem) {
+    .chat-stage[data-rail="open"] .chat-thread {
+      visibility: hidden;
+    }
+  }
+  .chat-rail[data-state="closed"] {
+    opacity: 0;
+    transition-duration: 140ms;
+  }
+  @starting-style {
+    .chat-rail[data-state="open"] {
+      opacity: 0;
+      transform: translateX(14px);
+    }
+  }
+  .chat-stage form:has(textarea:focus-visible) {
+    outline: 2px solid var(--color-blue-600);
+    outline-offset: 2px;
+  }
+
+  /* Reversible, zero-blink overlay transitions (@starting-style, calm-fluid-ui web.md §4). */
+  .overlay-scrim {
+    opacity: 1;
+    transition: opacity var(--dur-quick) var(--ease-standard);
+  }
+  .overlay-scrim[data-state="closed"] {
+    opacity: 0;
+  }
+  @starting-style {
+    .overlay-scrim[data-state="open"] {
+      opacity: 0;
+    }
+  }
+
+  .glass[role="group"] {
+    background-color: color-mix(in srgb, var(--inset-bg) 92%, transparent);
+    box-shadow: inset 0 1px 0 var(--hl), 0 0 0 1px var(--glass-ring), 0 5px 18px -12px var(--drop);
+  }
+  .glass[role="listbox"], .pop-hint > .glass {
+    background-color: color-mix(in srgb, var(--frost-bg) 96%, transparent);
+  }
+  /* Adapted from Liquid Glass glass-dialog.tsx MOTION (MIT, see THIRD_PARTY_NOTICES.txt).
+     A monotonic curve keeps the glass from overshooting when the user reverses direction. */
+  .overlay-surface {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.2s ease-out,
+      transform var(--dur-base) var(--ease-out);
+  }
+  .overlay-surface[data-state="closed"] {
+    opacity: 0;
+    transform: scale(0.97);
+    transition: opacity 0.15s cubic-bezier(0.23, 1, 0.32, 1), transform 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @starting-style {
+    .overlay-surface[data-state="open"] {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+}
+
+/* Fallbacks for reduced transparency or missing backdrop-filter (calm-fluid-ui). */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background-color: var(--color-surface);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background-color: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
 /* ------------------------------------------------------------------ */
-/*  View Transitions (page + theme swaps)                              */
+/*  View Transitions (theme and sidebar layout)                 */
 /* ------------------------------------------------------------------ */
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.32s;
-  animation-timing-function: var(--ease-soft);
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-in-out);
 }
 html[data-vt="theme"]::view-transition-old(root),
 html[data-vt="theme"]::view-transition-new(root) {
-  animation-duration: 0.6s;
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-in-out);
 }
 
-/* The header stays live during page swaps: only the content cross-fades,
-   so the tab lens glides once and never ghosts or flickers. During a theme
-   swap it joins the root cross-fade like everything else. */
-.app-header {
-  view-transition-name: app-header;
+/* Keep scroll positions. Fade the outgoing page over a fully painted destination,
+   even if another shortcut interrupts the transition. */
+.workspace-page {
+  position: absolute;
+  inset: 0;
+  contain: strict;
+  background: var(--stage-bg);
 }
-html[data-vt="theme"] .app-header {
-  view-transition-name: none;
-}
-::view-transition-group(app-header),
-::view-transition-new(app-header) {
-  animation: none;
-}
-::view-transition-old(app-header) {
-  display: none;
+.workspace-page[inert] {
+  z-index: 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-in-out), visibility 180ms;
 }
 
-/* Thin, translucent scrollbars. */
+/* Evil Charts reveal easing. Only marks move, so axes and values stay readable. */
+@keyframes plot-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes plot-grow {
+  from { transform: scaleY(0); }
+}
+.plot-line {
+  animation: plot-wipe var(--dur-slow) cubic-bezier(0, 0.7, 0.5, 1);
+}
+.plot-line polyline {
+  pointer-events: none;
+}
+.plot-mark {
+  cursor: pointer;
+  transition: opacity var(--dur-quick) ease-out;
+}
+.plot-mark[data-active="false"] {
+  opacity: 0.68;
+}
+.plot-mark circle, circle.plot-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale var(--dur-base) var(--ease-out), fill var(--dur-quick) ease-out, opacity var(--dur-quick) ease-out;
+}
+.plot-mark[data-active="true"] circle, circle.plot-mark[data-active="true"] {
+  scale: 1.25;
+}
+.plot-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: plot-grow var(--dur-slow) cubic-bezier(0, 0.7, 0.5, 1);
+}
+
+/* Quiet scrollbars. */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--thumb) transparent;
 }
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -484,40 +747,55 @@ html[data-vt="theme"] .app-header {
   background-clip: padding-box;
 }
 
-/* Questionnaire (chatcn) retinted to the ice palette via its own tokens. */
+/* Questionnaire (chatcn) retinted to Apple Sequoia Porcelain / Linear Midnight. */
 .ice-questionnaire {
-  --chatcn-accent: oklch(0.55 0.17 258);
-  --chatcn-primary: oklch(0.52 0.18 260);
-  --chatcn-primary-hover: oklch(0.47 0.18 260);
-  --chatcn-card: oklch(1 0 0 / 0.55);
-  --chatcn-fill: oklch(0.965 0.012 250 / 0.75);
-  --chatcn-fill-hover: oklch(0.94 0.02 250 / 0.85);
-  --chatcn-inset: oklch(0.975 0.01 250 / 0.7);
-  --chatcn-border: oklch(0.9 0.02 250 / 0.85);
-  --chatcn-border-strong: oklch(0.8 0.04 255);
-  --chatcn-radius-lg: 16px;
-  --chatcn-radius-md: 12px;
+  --chatcn-accent: #2563eb;
+  --chatcn-primary: #0f172a;
+  --chatcn-primary-fg: #f8fafc;
+  --chatcn-primary-hover: #1e293b;
+  --chatcn-card: #ffffff;
+  --chatcn-fill: #f1f4f9;
+  --chatcn-fill-hover: #e6ecf5;
+  --chatcn-inset: #f8fafc;
+  --chatcn-border: rgb(15 23 42 / 0.1);
+  --chatcn-border-strong: rgb(15 23 42 / 0.2);
+  --chatcn-radius-lg: 14px;
+  --chatcn-radius-md: 10px;
 }
 .dark .ice-questionnaire {
-  --chatcn-accent: #7aa2f7;
-  --chatcn-primary: #7aa2f7;
-  --chatcn-primary-fg: #11152a;
-  --chatcn-primary-hover: #8fb3fa;
-  --chatcn-card: oklch(0.26 0.03 270 / 0.6);
-  --chatcn-fill: oklch(0.3 0.035 270 / 0.6);
-  --chatcn-fill-hover: oklch(0.34 0.04 270 / 0.7);
-  --chatcn-inset: oklch(0.22 0.03 270 / 0.6);
-  --chatcn-border: oklch(0.4 0.04 270 / 0.6);
-  --chatcn-border-strong: oklch(0.5 0.05 270);
+  --chatcn-accent: #60a5fa;
+  --chatcn-primary: #f1f5f9;
+  --chatcn-primary-fg: #090b10;
+  --chatcn-primary-hover: #ffffff;
+  --chatcn-card: #151a24;
+  --chatcn-fill: #1b212e;
+  --chatcn-fill-hover: #252e40;
+  --chatcn-inset: #0f1219;
+  --chatcn-border: rgb(255 255 255 / 0.095);
+  --chatcn-border-strong: rgb(255 255 255 / 0.19);
 }
 
+/* Reduced motion: disable movement cleanly (never 0.01ms); opt back in to fades. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
+  }
+  .lift, .btn-primary, .btn-ghost, button:active, .plot-mark circle, circle.plot-mark {
+    transform: none !important;
+    scale: none !important;
+  }
+  button:hover svg {
+    translate: none !important;
+  }
+  .chat-rail,
+  .pop-hint,
+  .overlay-surface,
+  .fade-ok {
+    transform: none !important;
+    transition: opacity 140ms linear !important;
   }
 }

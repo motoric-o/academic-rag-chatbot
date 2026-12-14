@@ -3,8 +3,9 @@
 
 import { useEffect, useState } from "react";
 import { Check, Cloud, Cpu, GitCompareArrows, LoaderCircle, RotateCcw, Timer, TriangleAlert, Trophy } from "lucide-react";
-import { getModels } from "../../api";
-import type { AskResponse, ModelInfo } from "../../api";
+import { getModels } from "../../api/client";
+import { W4 } from "../../data/week4";
+import type { AskResponse, CompareRequest, ModelInfo } from "../../api";
 import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import { TelemetryPanel } from "../telemetry";
@@ -12,11 +13,9 @@ import { compareModels } from "./compareClient";
 
 type RunMode = "replay" | "live-hosted" | "live-local";
 
-const SAMPLE_QUESTIONS = [
-  "How long may academic leave last?",
-  "What are the campus parking rules?",
-  "Compare format compliance for academic leave rules",
-];
+const SAMPLE_QUESTIONS = W4.questions
+  .filter((q) => ["test_a_02", "test_a_26", "test_b_01"].includes(q.qid))
+  .map((q) => q.question);
 
 const MODE_OPTIONS: { value: RunMode; label: string; title: string }[] = [
   { value: "replay", label: "Replay", title: "Putar ulang hasil tersimpan" },
@@ -32,26 +31,32 @@ function paramsLabel(m: ModelInfo) {
 }
 
 export function ComparePage() {
-  const [models, setModels] = useState<ModelInfo[]>([]);
+  const [models, setModels] = useState<ModelInfo[]>();
   const [selectedIds, setSelectedIds] = useState<string[]>(["qwen3-0.6b", "qwen3-4b"]);
-  const [question, setQuestion] = useState(SAMPLE_QUESTIONS[0]);
+  const [question, setQuestion] = useState(SAMPLE_QUESTIONS[0] ?? "");
   const [precision, setPrecision] = useState("4-bit");
   const [mode, setMode] = useState<RunMode>("replay");
-  const [results, setResults] = useState<AskResponse[]>([]);
-  const [isFallback, setIsFallback] = useState(false);
+  const [output, setOutput] = useState<{
+    request: CompareRequest;
+    results: AskResponse[];
+    isFallback?: boolean;
+    error?: string;
+  }>();
   const [isLoading, setIsLoading] = useState(false);
+  // A late response belongs to its submitted settings, even if the form is edited in flight.
+  const request = output?.request;
+  const current = request?.question === question.trim() && request.model_ids === selectedIds
+    && request.precision === precision && request.mode === mode ? output : undefined;
+  const { results = [], isFallback, error } = current ?? {};
 
   useEffect(() => {
     let active = true;
     getModels().then((list) => {
       if (!active) return;
       setModels(list);
-      if (list.length >= 2) {
-        setSelectedIds((prev) => {
-          const valid = prev.filter((id) => list.some((m) => m.id === id));
-          return valid.length >= 2 ? valid : [list[0].id, list[1].id];
-        });
-      }
+      setSelectedIds((prev) =>
+        prev.every((id) => list.some((m) => m.id === id)) ? prev : list.slice(0, 2).map((m) => m.id),
+      );
     });
     return () => {
       active = false;
@@ -71,12 +76,15 @@ export function ComparePage() {
 
   async function runCompare(overrideQuestion?: string) {
     const q = (overrideQuestion ?? question).trim();
-    if (!q || selectedIds.length < 2) return;
+    if (!q || !models || selectedIds.length < 2 || isLoading) return;
+    const request = { question: q, model_ids: selectedIds, precision, mode };
+    setOutput(undefined);
     setIsLoading(true);
     try {
-      const response = await compareModels({ question: q, model_ids: selectedIds, precision, mode });
-      setResults(response.data.results);
-      setIsFallback(response.isFallback);
+      const { data, isFallback } = await compareModels(request);
+      setOutput({ request, results: data.results, isFallback });
+    } catch (err) {
+      setOutput({ request, results: [], error: err instanceof Error ? err.message : "Perbandingan gagal." });
     } finally {
       setIsLoading(false);
     }
@@ -90,25 +98,25 @@ export function ComparePage() {
   const abstainedCount = results.filter((r) => r.abstained).length;
   const formatFailCount = results.filter((r) => !r.format_ok && !r.error).length;
   const errorCount = results.filter((r) => r.error !== null).length;
-  const fastest = results.length > 0 ? results.reduce((a, b) => (a.latency_s <= b.latency_s ? a : b)) : null;
+  const fastest = results.filter((r) => !r.error).sort((a, b) => a.latency_s - b.latency_s)[0];
 
   return (
-    <div className="space-y-5">
+    <div className="@container space-y-5 [overflow-wrap:anywhere]">
       {/* -- Setup card -- */}
       <section className="frost rounded-3xl p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-[0_8px_20px_-8px_rgb(37_99_235/0.6)]">
-              <GitCompareArrows className="size-5" />
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--edge)] bg-[var(--inset-bg)] text-slate-900">
+              <GitCompareArrows className="size-4.5" strokeWidth={1.75} />
             </span>
             <div>
-              <h2 className="text-lg font-semibold tracking-tight text-slate-900">Model Compare</h2>
+              <h2 className="font-editorial text-[28px] leading-tight text-slate-900">Model Compare</h2>
               <p className="text-xs text-slate-500">
-                Send the same question and identical cached context to 2–3 models side by side.
+                Bandingkan jawaban 2–3 model dengan pertanyaan dan konteks yang sama.
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Segmented
               size="sm"
               ariaLabel="Precision"
@@ -136,15 +144,15 @@ export function ComparePage() {
                 <span
                   key={i}
                   className={cn(
-                    "h-1.5 w-6 rounded-full transition-colors duration-500 ease-soft",
-                    i < selectedIds.length ? "bg-blue-500" : "bg-slate-300/60",
+                    "h-1.5 w-6 rounded-full transition-colors duration-[var(--dur-base)] ease-standard",
+                    i < selectedIds.length ? "bg-slate-900" : "bg-slate-300/70",
                   )}
                 />
               ))}
             </span>
           </div>
-          <div className="grid grid-cols-4 gap-2" role="group" aria-label="Models to compare">
-            {models.map((m) => {
+          <div className="grid grid-cols-1 gap-2 @md:grid-cols-2 @min-[52rem]:grid-cols-4" role="group" aria-label="Models to compare">
+            {models?.map((m) => {
               const checked = selectedIds.includes(m.id);
               const disabled = (!checked && selectedIds.length >= 3) || (checked && selectedIds.length <= 2);
               const hosted = m.provider === "groq";
@@ -156,17 +164,17 @@ export function ComparePage() {
                   disabled={disabled}
                   onClick={() => toggleModel(m.id)}
                   className={cn(
-                    "group relative flex items-center gap-2.5 rounded-2xl p-3 text-left transition-[background-color,box-shadow,opacity] duration-300 ease-soft",
+                    "group relative flex items-center gap-2.5 rounded-xl border p-3 text-left transition-[background-color,border-color,opacity,scale] duration-[var(--dur-quick)] ease-out enabled:active:scale-[0.985] active:duration-[var(--dur-micro)]",
                     checked
-                      ? "bg-surface shadow-[inset_0_1px_0_var(--hl),0_0_0_1.5px_rgb(59_130_246/0.7),0_10px_24px_-14px_rgb(37_99_235/0.55)]"
-                      : "frost-inset hover:bg-surface/80",
+                      ? "border-[var(--cta-bg)] bg-[var(--frost-bg)]"
+                      : "border-[var(--edge)] bg-[var(--inset-bg)] hover:border-[var(--edge-strong)] hover:bg-[var(--frost-bg)]",
                     disabled && !checked && "cursor-not-allowed opacity-45",
                   )}
                 >
                   <span
                     className={cn(
-                      "grid size-8 shrink-0 place-items-center rounded-xl",
-                      hosted ? "bg-violet-100 text-violet-600" : "bg-sky-100 text-blue-600",
+                      "grid size-8 shrink-0 place-items-center rounded-lg border border-[var(--edge)] bg-[var(--frost-bg)]",
+                      hosted ? "text-slate-600" : "text-blue-700",
                     )}
                   >
                     {hosted ? <Cloud className="size-4" /> : <Cpu className="size-4" />}
@@ -177,8 +185,8 @@ export function ComparePage() {
                   </span>
                   <span
                     className={cn(
-                      "grid size-5 shrink-0 place-items-center rounded-full transition-[background-color,opacity,transform] duration-300 ease-glide",
-                      checked ? "scale-100 bg-blue-600 text-white opacity-100" : "scale-75 opacity-0",
+                      "grid size-5 shrink-0 place-items-center rounded-full transition-[background-color,opacity,scale] duration-[var(--dur-base)] ease-out",
+                      checked ? "scale-100 bg-[var(--cta-bg)] text-[var(--cta-fg)] opacity-100" : "scale-75 opacity-0",
                     )}
                   >
                     <Check className="size-3" strokeWidth={3} />
@@ -189,36 +197,39 @@ export function ComparePage() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 flex gap-2">
+        <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-2 @md:flex-row">
           <input
             type="text"
             aria-label="Comparison question"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Enter a regulation question to compare models..."
-            className="field h-11 flex-1 rounded-2xl px-4 text-[15px]"
+            className="field h-11 min-w-0 rounded-2xl @md:flex-1 px-4 text-[15px]"
           />
           <button
             type="submit"
-            disabled={isLoading || !question.trim() || selectedIds.length < 2}
+            disabled={!question.trim() || !models || selectedIds.length < 2}
+            aria-busy={isLoading || undefined}
+            aria-disabled={isLoading || undefined}
             className="btn-primary h-11 rounded-2xl px-5"
           >
-            {isLoading ? "Comparing..." : "Compare"}
-            {isLoading && <LoaderCircle className="size-4 animate-spin [animation-duration:1.4s]" />}
+            {isLoading ? <LoaderCircle className="size-4 animate-spin [animation-duration:1.2s]" /> : <GitCompareArrows className="size-4" />}
+            Compare
           </button>
         </form>
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] font-medium text-slate-400">Coba:</span>
+          <span className="mr-1 text-[11px] font-medium text-slate-400">Soal uji</span>
           {SAMPLE_QUESTIONS.map((sample) => (
             <button
               key={sample}
               type="button"
+              disabled={isLoading || !models || selectedIds.length < 2}
               onClick={() => {
                 setQuestion(sample);
                 void runCompare(sample);
               }}
-              className="rounded-full bg-surface/60 px-2.5 py-1 text-[11px] text-slate-600 ring-1 ring-slate-900/5 transition-colors duration-300 hover:bg-surface hover:text-slate-900"
+              className="max-w-full rounded-2xl border border-[var(--edge)] bg-[var(--inset-bg)] px-3 py-1.5 text-left text-[11px] text-slate-600 transition-colors duration-[var(--dur-quick)] hover:border-[var(--edge-strong)] hover:text-slate-900"
             >
               {sample}
             </button>
@@ -226,24 +237,28 @@ export function ComparePage() {
         </div>
       </section>
 
+      {models && models.length < 2 && <p role="alert">Perbandingan membutuhkan setidaknya dua model yang tersedia.</p>}
+      {isLoading && <p role="status" className="text-sm text-slate-600">Membandingkan jawaban model…</p>}
+      {error && <p role="alert" className="rounded-2xl bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
+
       {isFallback && results.length > 0 && (
         <div
           role="status"
           className="flex animate-fade items-center gap-2 rounded-2xl bg-amber-50/80 px-4 py-2.5 text-xs text-amber-900 ring-1 ring-amber-200/80"
         >
           <TriangleAlert className="size-3.5 shrink-0" />
-          Showing canned replay fixture data (backend API offline or mock mode enabled).
+          SYNTHETIC_FIXTURE · Contoh untuk pengujian dalam mode mock.
         </div>
       )}
 
-      {results.length === 0 && !isLoading && (
+      {results.length === 0 && !isLoading && !error && (
         <TelemetryPanel title="Contoh telemetri (data contoh sebelum dijalankan)" />
       )}
 
       {results.length > 0 && (
         <div className="space-y-5">
           {/* Summary bento */}
-          <div className="grid grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-5">
             <Stat label="Models" value={String(results.length)} />
             <Stat label="Abstained" value={`${abstainedCount}/${results.length}`} />
             <Stat
@@ -262,15 +277,15 @@ export function ComparePage() {
             )}
           </div>
 
-          <div className={cn("grid gap-4", results.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+          <div className={cn("grid grid-cols-1 gap-4", results.length === 3 ? "@min-[52rem]:grid-cols-3" : "@xl:grid-cols-2")}>
             {results.map((res, i) => (
               <article
                 key={`${res.model}-${res.precision}`}
-                className="frost lift flex animate-rise flex-col justify-between rounded-3xl p-5"
-                style={{ animationDelay: `${i * 70}ms` }}
+                className="frost flex animate-rise flex-col justify-between rounded-2xl p-5"
+                style={{ animationDelay: `${i * 35}ms` }}
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2 border-b border-slate-900/5 pb-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-900/5 pb-3">
                     <div className="min-w-0">
                       <h3 className="flex items-center gap-1.5 truncate text-sm font-semibold text-slate-900">
                         {res.model}
