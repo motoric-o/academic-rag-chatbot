@@ -15,6 +15,7 @@ The NLI model (e.g. DeBERTa-v3 MNLI/ANLI) runs on CPU — no GPU required.
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 
@@ -23,6 +24,10 @@ from dataclasses import dataclass, field
 # ---------------------------------------------------------------------------
 
 _nli_pipeline = None
+NLI_MODEL_ID = os.getenv("REGQA_NLI_MODEL", "cross-encoder/nli-deberta-v3-base")
+# (premise, hypothesis) -> entailment probability; shared across a batch so identical
+# answers (deterministic local repeats) are scored once.
+_ENTAILMENT_CACHE: dict[tuple[str, str], float] = {}
 
 
 def _get_nli_pipeline():
@@ -34,7 +39,7 @@ def _get_nli_pipeline():
 
             _nli_pipeline = pipeline(
                 "text-classification",
-                model="cross-encoder/nli-deberta-v3-base",
+                model=NLI_MODEL_ID,
                 device=-1,  # CPU
             )
         except ImportError as exc:
@@ -101,6 +106,39 @@ def split_into_claims(text: str) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
+def _entailment_from_output(out) -> float:
+    """Extract P(entailment) from a pipeline output (all-label list or top-1 dict)."""
+    if isinstance(out, dict):
+        out = [out]
+    if not isinstance(out, list):
+        return 0.0
+    if out and isinstance(out[0], list):  # nested [[...]] for a single input
+        out = out[0]
+    for pred in out:
+        label = str(pred.get("label", "")).strip().upper()
+        if label in ("ENTAILMENT", "ENTAILED", "LABEL_1"):
+            return float(pred.get("score", 0.0))
+    return 0.0
+
+
+def _score_pairs(nli, pairs: list[tuple[str, str]], batch_size: int = 16) -> None:
+    """Fill ``_ENTAILMENT_CACHE`` for (premise, hypothesis) pairs not scored yet."""
+    todo = list(dict.fromkeys(p for p in pairs if p not in _ENTAILMENT_CACHE))
+    if not todo:
+        return
+    payloads = [{"text": prem, "text_pair": hyp} for prem, hyp in todo]
+    try:
+        outputs = nli(payloads, top_k=None, truncation=True, batch_size=batch_size)
+        if not isinstance(outputs, list) or len(outputs) != len(payloads):
+            raise TypeError("unexpected batched output")
+    except TypeError:
+        # Simple callables (tests, older pipelines) take one dict at a time.
+        outputs = [nli(pl) for pl in payloads]
+    for key, out in zip(todo, outputs, strict=True):
+        _ENTAILMENT_CACHE[key] = _entailment_from_output(out)
+
+
+
 def check_faithfulness(
     answer: str,
     context_passages: list[str],
@@ -159,36 +197,29 @@ def check_faithfulness(
         ]
         return result
 
-    # --- Run NLI model ---
+    # --- Run NLI model (batched, cached) ---
     nli = _get_nli_pipeline()
+    pairs = [(p, c) for c in claims for p in context_passages]
+    _score_pairs(nli, pairs)
     claim_results: list[ClaimResult] = []
 
     for claim in claims:
         best_entailment_score = 0.0
         best_label = "NEUTRAL"
         best_passage_idx = -1
-
         for pidx, passage in enumerate(context_passages):
-            # NLI input pair: premise=passage, hypothesis=claim
-            preds = nli({"text": passage, "text_pair": claim})
-            if isinstance(preds, dict):
-                preds = [preds]
-            if isinstance(preds, list) and len(preds) > 0:
-                pred = preds[0]
-                label = str(pred.get("label", "NEUTRAL")).strip().upper()
-                score = float(pred.get("score", 0.0))
-
-                if label in ("ENTAILMENT", "ENTAILED") and score > best_entailment_score:
-                    best_entailment_score = score
-                    best_label = label
-                    best_passage_idx = pidx
+            score = _ENTAILMENT_CACHE.get((passage, claim), 0.0)
+            if score > best_entailment_score:
+                best_entailment_score = score
+                best_label = "ENTAILMENT" if score >= threshold else "NEUTRAL"
+                best_passage_idx = pidx
 
         supported = best_entailment_score >= threshold
         claim_results.append(
             ClaimResult(
                 claim=claim,
                 best_label=best_label,
-                best_score=best_entailment_score,
+                best_score=round(best_entailment_score, 4),
                 supported=supported,
                 best_passage_idx=best_passage_idx,
             )
@@ -291,7 +322,15 @@ def evaluate_faithfulness_batch(
 
     n = len(predictions) if predictions else 1
     return {
+        "nli_model": NLI_MODEL_ID if use_model else None,
+        "model_loaded": bool(use_model),
+        "threshold": threshold,
         "mean_faithfulness": total_faithfulness / n,
+        "mean_faithfulness_answered": (
+            sum(r["faithfulness_score"] for r in results if r["num_claims"] > 0)
+            / max(1, sum(1 for r in results if r["num_claims"] > 0))
+        ),
+        "n_answered": sum(1 for r in results if r["num_claims"] > 0),
         "hallucination_rate": total_hallucinated / n,
         "num_predictions": len(predictions),
         "per_prediction": results,

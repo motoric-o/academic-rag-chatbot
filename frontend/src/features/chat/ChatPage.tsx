@@ -39,6 +39,9 @@ interface ChatMessage {
 export interface ChatSeed {
   text: string;
   nonce: number;
+  /** Optional: pre-select the model (e.g. opened from "Hasil Uji › Per Soal"). */
+  modelId?: string;
+  precision?: string;
 }
 
 type RailTab = "sources" | "evidence";
@@ -83,6 +86,10 @@ export function ChatPage({ seed, onSeedUsed }: { seed?: ChatSeed; onSeedUsed?: (
   useEffect(() => {
     if (!seed) return;
     setInput(seed.text);
+    if (seed.modelId) setSelectedModel(seed.modelId);
+    if (seed.precision && (PRECISION_OPTIONS as readonly string[]).includes(seed.precision)) {
+      setSelectedPrecision(seed.precision);
+    }
     inputRef.current?.focus();
     onSeedUsed?.();
   }, [seed, onSeedUsed]);

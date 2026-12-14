@@ -322,6 +322,7 @@ def call_gemini_judge(
     model: str = "gemini-2.5-flash",
     api_key: str | None = None,
     timeout_s: float = 30.0,
+    max_output_tokens: int = 256,
 ) -> str:
     """Call Google Gemini generateContent REST API for secondary LLM judging."""
     import httpx
@@ -336,8 +337,11 @@ def call_gemini_judge(
     user_text = "\n\n".join(m["content"] for m in messages if m["role"] != "system")
     payload: dict[str, Any] = {
         "contents": [{"role": "user", "parts": [{"text": user_text}]}],
-        "generationConfig": {"temperature": 0.0, "maxOutputTokens": 256},
+        "generationConfig": {"temperature": 0.0, "maxOutputTokens": max_output_tokens},
     }
+    if "2.5-flash" in model:
+        # Judging needs no reasoning tokens; they would eat the output budget.
+        payload["generationConfig"]["thinkingConfig"] = {"thinkingBudget": 0}
     if system_text:
         payload["systemInstruction"] = {"parts": [{"text": system_text}]}
 
@@ -613,3 +617,118 @@ def build_stratified_rating_sheets(
         encoding="utf-8",
     )
     return manifest
+
+
+# ---------------------------------------------------------------------------
+#  Week 4: batched, resumable judge over unique answers (spec §11.1 "batch several
+#  answers per call"; keeps the Gemini free tier feasible for 4,620 predictions)
+# ---------------------------------------------------------------------------
+
+BATCH_JUDGE_SYSTEM_PROMPT = """\
+You are a strict academic regulation QA evaluator. You will receive a JSON list of ITEMS.
+Each item has: id, question, gold_answer, model_answer.
+
+Rate EACH model_answer against its gold_answer:
+  0 = Incorrect or irrelevant: wrong information, contradicts the gold answer, misses the point,
+      or answers when the gold says the handbook does not contain the answer
+  1 = Partially correct: some gold facts, but incomplete or slightly inaccurate
+  2 = Fully correct: all gold facts, nothing contradicting the gold answer.
+      "NOT_FOUND" is fully correct only when the gold answer says the information is not
+      in the handbook.
+
+Respond ONLY with a JSON array, one object per item, same order:
+[{"id": "<id>", "rating": <0|1|2>, "rationale": "<max 20 words>"}]
+"""
+
+
+def build_batch_judge_messages(items: Sequence[dict[str, str]]) -> list[dict[str, str]]:
+    payload = [
+        {
+            "id": it["id"],
+            "question": it["question"],
+            "gold_answer": it["gold_answer"],
+            "model_answer": it["model_answer"],
+        }
+        for it in items
+    ]
+    return [
+        {"role": "system", "content": BATCH_JUDGE_SYSTEM_PROMPT},
+        {"role": "user", "content": "ITEMS:\n" + json.dumps(payload, ensure_ascii=False, indent=1)},
+    ]
+
+
+def parse_batch_judge_response(raw: str, expected_ids: Sequence[str]) -> dict[str, dict[str, Any]]:
+    """Parse a JSON array of ratings; raises ValueError when ids/ratings are invalid."""
+    text = raw.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1] if "\n" in text else text
+        text = text.rsplit("```", 1)[0]
+    start, end = text.find("["), text.rfind("]")
+    if start < 0 or end < start:
+        raise ValueError(f"Judge batch response has no JSON array: {raw[:200]}")
+    data = json.loads(text[start : end + 1])
+    out: dict[str, dict[str, Any]] = {}
+    for row in data:
+        rid = str(row.get("id", ""))
+        rating = row.get("rating")
+        if rid in expected_ids and rating in (0, 1, 2):
+            out[rid] = {"rating": int(rating), "rationale": str(row.get("rationale", ""))}
+    missing = [i for i in expected_ids if i not in out]
+    if missing:
+        raise ValueError(f"Judge batch response missing ids: {missing}")
+    return out
+
+
+def run_batched_judge(
+    items: Sequence[dict[str, str]],
+    *,
+    cache_path: str | Path,
+    judge_fn: Callable[[list[dict[str, str]]], str] | None = None,
+    model: str = "gemini-2.5-flash-lite",
+    batch_size: int = 8,
+    delay_s: float = 4.0,
+    max_calls: int | None = None,
+    api_key: str | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Rate unique items (``id, question, gold_answer, model_answer``) in batches.
+
+    Results are appended to ``cache_path`` (JSONL) after every successful call, so an
+    interrupted run (quota, network) resumes where it stopped.  Returns ``{id: rating}``.
+    """
+    caller = judge_fn or (
+        lambda msgs: call_gemini_judge(
+            msgs, model=model, api_key=api_key, timeout_s=90.0, max_output_tokens=160 * batch_size
+        )
+    )
+    cache = Path(cache_path)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    done: dict[str, dict[str, Any]] = {}
+    if cache.is_file():
+        for line in cache.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                done[row["id"]] = row
+    todo = [it for it in items if it["id"] not in done]
+    calls = 0
+    for start in range(0, len(todo), batch_size):
+        if max_calls is not None and calls >= max_calls:
+            break
+        batch = todo[start : start + batch_size]
+        ids = [it["id"] for it in batch]
+        try:
+            parsed = parse_batch_judge_response(caller(build_batch_judge_messages(batch)), ids)
+        except Exception as exc:  # noqa: BLE001 - keep going, the item stays in todo
+            print(f"[judge] batch {start // batch_size} failed: {exc}")
+            calls += 1
+            if delay_s:
+                time.sleep(delay_s)
+            continue
+        with cache.open("a", encoding="utf-8") as f:
+            for rid, val in parsed.items():
+                row = {"id": rid, "judge_model": model, **val}
+                done[rid] = row
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        calls += 1
+        if delay_s and start + batch_size < len(todo):
+            time.sleep(delay_s)
+    return done
