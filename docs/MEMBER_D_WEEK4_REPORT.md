@@ -1,6 +1,6 @@
 # Laporan Week 4 — Member D (Teofilus Juan Puapadang)
 
-**Branch:** `feat/member-d-week4-final-evaluation` (dari `development` @ `839fcf5`)
+**Branch:** `feat/member-d-week4` (terintegrasi ke `development` dari `839fcf5`)
 **Peran:** Frontend & evaluasi berbasis model (spec §0.2): Chat, Sources, app shell, faithfulness/NLI, LLM judge, error taxonomy, E5, `scripts/evaluate*.py`, `results/`.
 **Tanggal:** 14 Desember 2026
 
