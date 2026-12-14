@@ -50,7 +50,11 @@ type Tab = "summary" | "compare" | "questions" | "scenario";
 
 const TABS: { value: Tab; label: string; icon: React.ReactNode }[] = [
   { value: "summary", label: "Ringkasan", icon: <Award /> },
-  { value: "compare", label: "Perbandingan Model", icon: <ChartNoAxesColumn /> },
+  {
+    value: "compare",
+    label: "Perbandingan Model",
+    icon: <ChartNoAxesColumn />,
+  },
   { value: "questions", label: "Per Soal", icon: <ListTree /> },
   { value: "scenario", label: "Skenario Sistem", icon: <Workflow /> },
 ];
@@ -67,14 +71,26 @@ export function ResultsPage({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
       <div className="mx-auto w-full max-w-7xl px-6 pt-2 pb-12">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.14em] text-blue-600 uppercase">Week 4 · Test split terkunci</p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Hasil Uji 110 Soal × 14 Konfigurasi Model</h2>
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-blue-600 uppercase">
+              Week 4 · Test split terkunci
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
+              Hasil Uji 110 Soal × 14 Konfigurasi Model
+            </h2>
             <p className="mt-1 max-w-3xl text-sm text-slate-500">
-              {W4.nPredictions.toLocaleString("id-ID")} jawaban (3 ulangan per soal) dinilai otomatis: fakta kunci, sitasi, abstensi,
-              kelas jawaban K1–K11, efisiensi panjang jawaban, dan jejak sumber Bab · Halaman · Baris.
+              {W4.nPredictions.toLocaleString("id-ID")} jawaban (3 ulangan per
+              soal) dinilai otomatis: fakta kunci, sitasi, abstensi, kelas
+              jawaban K1–K11, efisiensi panjang jawaban, dan jejak sumber Bab ·
+              Halaman · Baris.
             </p>
           </div>
-          <Segmented ariaLabel="Bagian hasil uji" value={tab} onChange={setTab} options={TABS} size="md" />
+          <Segmented
+            ariaLabel="Bagian hasil uji"
+            value={tab}
+            onChange={setTab}
+            options={TABS}
+            size="md"
+          />
         </div>
 
         {tab === "summary" && <SummaryTab />}
@@ -83,7 +99,8 @@ export function ResultsPage({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
         {tab === "scenario" && <ScenarioPanel />}
 
         <p className="mt-8 text-center text-[11px] text-slate-400">
-          Dibangkitkan {new Date(W4.generated).toLocaleString("id-ID")} · commit {W4.commit ?? "–"} · sumber: results/week4_eval_d/
+          Dibangkitkan {new Date(W4.generated).toLocaleString("id-ID")} · commit{" "}
+          {W4.commit ?? "–"} · sumber: results/week4_eval_d/
         </p>
       </div>
     </div>
@@ -95,7 +112,10 @@ export function ResultsPage({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
 /* ------------------------------------------------------------------ */
 
 function SummaryTab() {
-  const ranked = useMemo(() => [...W4.systems].sort((a, b) => b.strict.mean - a.strict.mean), []);
+  const ranked = useMemo(
+    () => [...W4.systems].sort((a, b) => b.strict.mean - a.strict.mean),
+    [],
+  );
   const best = ranked[0];
   const bestLocal = ranked.find((s) => s.provider === "local")!;
   const totalAnswerable = W4.questions.filter((q) => q.answerable).length;
@@ -103,8 +123,18 @@ function SummaryTab() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi icon={<FileCheck2 />} label="Soal test terkunci" value={`${W4.nQuestions}`} sub={`${totalAnswerable} terjawab · ${W4.nQuestions - totalAnswerable} tak terjawab`} />
-        <Kpi icon={<Boxes />} label="Prediksi dinilai" value={W4.nPredictions.toLocaleString("id-ID")} sub={`${W4.systems.length} konfigurasi × 110 soal × 3 ulangan`} />
+        <Kpi
+          icon={<FileCheck2 />}
+          label="Soal test terkunci"
+          value={`${W4.nQuestions}`}
+          sub={`${totalAnswerable} terjawab · ${W4.nQuestions - totalAnswerable} tak terjawab`}
+        />
+        <Kpi
+          icon={<Boxes />}
+          label="Prediksi dinilai"
+          value={W4.nPredictions.toLocaleString("id-ID")}
+          sub={`${W4.systems.length} konfigurasi × 110 soal × 3 ulangan`}
+        />
         <Kpi
           icon={<ShieldCheck />}
           label="Audit processing entry"
@@ -112,40 +142,70 @@ function SummaryTab() {
           sub="Parser ulang = field tersimpan · 0 error layanan"
           tone={W4.auditOk ? "good" : "warn"}
         />
-        <Kpi icon={<Microscope />} label="NLI · LLM judge" value={`${statusText(W4.faithfulnessStatus)} · ${statusText(W4.judgeStatus)}`} sub="Terisi otomatis saat dijalankan" tone={W4.faithfulnessStatus === "done" ? "good" : "muted"} />
+        <Kpi
+          icon={<Microscope />}
+          label="NLI · LLM judge"
+          value={`${statusText(W4.faithfulnessStatus)} · ${statusText(W4.judgeStatus)}`}
+          sub={
+            W4.judgeModel
+              ? `NLI DeBERTa-v3 · judge ${W4.judgeModel.replace(/ \(.*\)$/, "")}`
+              : "Terisi otomatis saat dijalankan"
+          }
+          tone={
+            W4.faithfulnessStatus === "done" && W4.judgeStatus === "done"
+              ? "good"
+              : "muted"
+          }
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="frost-night relative overflow-hidden rounded-3xl p-6 text-white">
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-sky-200/80 uppercase">Konfigurasi terbaik</p>
-          <h3 className="mt-2 text-3xl font-semibold tracking-tight">{systemLabel(best)}</h3>
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-sky-200/80 uppercase">
+            Konfigurasi terbaik
+          </p>
+          <h3 className="mt-2 text-3xl font-semibold tracking-tight">
+            {systemLabel(best)}
+          </h3>
           <p className="mt-1 text-sm text-sky-100/70">
             {best.size}B parameter · {best.precision} · {best.hw}
           </p>
           <div className="mt-5 flex items-end gap-6">
             <div>
-              <p className="text-5xl font-semibold tabular-nums">{pct(best.strict.mean)}</p>
+              <p className="text-5xl font-semibold tabular-nums">
+                {pct(best.strict.mean)}
+              </p>
               <p className="mt-1 text-xs text-sky-100/70">
-                strict correct · CI 95% [{pct(best.strict.ci_low)}, {pct(best.strict.ci_high)}]
+                strict correct · CI 95% [{pct(best.strict.ci_low)},{" "}
+                {pct(best.strict.ci_high)}]
               </p>
             </div>
             <div className="space-y-1 text-xs text-sky-100/80">
               <p>Format valid {pct(best.formatOk)}</p>
               <p>Sitasi kena pasal gold {pct(best.citeGold)}</p>
-              <p>Menolak soal tak terjawab {pct(best.unans.semantic_refusal)}</p>
+              <p>
+                Menolak soal tak terjawab {pct(best.unans.semantic_refusal)}
+              </p>
             </div>
           </div>
           <div className="mt-5 rounded-2xl bg-white/8 p-3 text-xs leading-relaxed text-sky-50/90 ring-1 ring-white/10">
-            Lokal terbaik: <b>{systemLabel(bestLocal)}</b> {pct(bestLocal.strict.mean)} [{pct(bestLocal.strict.ci_low)},{" "}
-            {pct(bestLocal.strict.ci_high)}] — di bawah target demo 80% (§11.7). Interval kepercayaannya beririsan dengan hosted terbaik, dan uji McNemar
-            berpasangan tidak signifikan setelah koreksi Holm (results/report_tables.md, Member B).
+            Lokal terbaik: <b>{systemLabel(bestLocal)}</b>{" "}
+            {pct(bestLocal.strict.mean)} [{pct(bestLocal.strict.ci_low)},{" "}
+            {pct(bestLocal.strict.ci_high)}] — di bawah target demo 80% (§11.7).
+            Interval kepercayaannya beririsan dengan hosted terbaik, dan uji
+            McNemar berpasangan tidak signifikan setelah koreksi Holm
+            (results/report_tables.md, Member B).
           </div>
         </div>
         <Findings />
       </div>
 
       <section className="frost rounded-3xl p-5">
-        <SectionTitle icon={<Gauge />} title="Peringkat strict correctness (CI 95%) dan komposisi kelas jawaban" hint="Batang = estimasi, garis = interval kepercayaan 95% (bootstrap 2.000×, unit = soal). Pita bawah = proporsi kelas K1–K11 dari 330 jawaban." />
+        <SectionTitle
+          icon={<Gauge />}
+          title="Peringkat strict correctness (CI 95%) dan komposisi kelas jawaban"
+          hint="Batang = estimasi, garis = interval kepercayaan 95% (bootstrap 2.000×, unit = soal). Pita bawah = proporsi kelas K1–K11 dari 330 jawaban."
+        />
         <div className="mt-4 space-y-2.5">
           {ranked.map((s, i) => (
             <LeaderRow key={s.key} s={s} rank={i + 1} />
@@ -163,21 +223,41 @@ function statusText(s: string) {
   return s === "done" ? "selesai" : s === "partial" ? "sebagian" : "menunggu";
 }
 
-function Kpi({ icon, label, value, sub, tone = "default" }: { icon: React.ReactNode; label: string; value: string; sub: string; tone?: "default" | "good" | "warn" | "muted" }) {
+function Kpi({
+  icon,
+  label,
+  value,
+  sub,
+  tone = "default",
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  sub: string;
+  tone?: "default" | "good" | "warn" | "muted";
+}) {
   return (
     <div className="frost rounded-2xl p-4">
       <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500 [&_svg]:size-3.5">
         <span
           className={cn(
             "grid size-6 place-items-center rounded-lg",
-            tone === "good" ? "bg-emerald-100 text-emerald-600" : tone === "warn" ? "bg-amber-100 text-amber-600" : tone === "muted" ? "bg-slate-200/70 text-slate-500" : "bg-blue-100 text-blue-600",
+            tone === "good"
+              ? "bg-emerald-100 text-emerald-600"
+              : tone === "warn"
+                ? "bg-amber-100 text-amber-600"
+                : tone === "muted"
+                  ? "bg-slate-200/70 text-slate-500"
+                  : "bg-blue-100 text-blue-600",
           )}
         >
           {icon}
         </span>
         {label}
       </div>
-      <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
+      <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+        {value}
+      </p>
       <p className="mt-0.5 text-[11px] text-slate-500">{sub}</p>
     </div>
   );
@@ -188,29 +268,63 @@ function LeaderRow({ s, rank }: { s: W4System; rank: number }) {
   const hosted = s.provider === "groq";
   return (
     <div className="grid grid-cols-[2rem_12rem_1fr_auto] items-center gap-3">
-      <span className="text-right font-mono text-xs text-slate-400">{rank}</span>
+      <span className="text-right font-mono text-xs text-slate-400">
+        {rank}
+      </span>
       <div className="min-w-0">
         <p className="flex items-center gap-1.5 truncate text-[13px] font-semibold text-slate-800">
-          {hosted ? <Cloud className="size-3.5 text-violet-500" /> : <Cpu className="size-3.5 text-blue-500" />}
+          {hosted ? (
+            <Cloud className="size-3.5 text-violet-500" />
+          ) : (
+            <Cpu className="size-3.5 text-blue-500" />
+          )}
           {systemLabel(s)}
         </p>
-        <p className="truncate text-[10.5px] text-slate-400">{s.exps.join(" · ")} · {s.hw}</p>
+        <p className="truncate text-[10.5px] text-slate-400">
+          {s.exps.join(" · ")} · {s.hw}
+        </p>
       </div>
       <div>
         <div className="relative h-4 rounded-full bg-slate-900/5">
           <div
-            className={cn("absolute inset-y-0 left-0 rounded-full", hosted ? "bg-gradient-to-r from-violet-400 to-violet-500" : "bg-gradient-to-r from-sky-400 to-blue-500")}
+            className={cn(
+              "absolute inset-y-0 left-0 rounded-full",
+              hosted
+                ? "bg-gradient-to-r from-violet-400 to-violet-500"
+                : "bg-gradient-to-r from-sky-400 to-blue-500",
+            )}
             style={{ width: `${s.strict.mean * 100}%` }}
           />
-          <div className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-slate-800/60" style={{ left: `${s.strict.ci_low * 100}%`, width: `${(s.strict.ci_high - s.strict.ci_low) * 100}%` }} />
-          <div className="absolute top-0.5 bottom-0.5 w-0.5 bg-slate-800/60" style={{ left: `${s.strict.ci_low * 100}%` }} />
-          <div className="absolute top-0.5 bottom-0.5 w-0.5 bg-slate-800/60" style={{ left: `${s.strict.ci_high * 100}%` }} />
-          <div className="absolute top-[-3px] bottom-[-3px] w-px bg-emerald-600/70" style={{ left: "80%" }} title="Target demo 80%" />
+          <div
+            className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-slate-800/60"
+            style={{
+              left: `${s.strict.ci_low * 100}%`,
+              width: `${(s.strict.ci_high - s.strict.ci_low) * 100}%`,
+            }}
+          />
+          <div
+            className="absolute top-0.5 bottom-0.5 w-0.5 bg-slate-800/60"
+            style={{ left: `${s.strict.ci_low * 100}%` }}
+          />
+          <div
+            className="absolute top-0.5 bottom-0.5 w-0.5 bg-slate-800/60"
+            style={{ left: `${s.strict.ci_high * 100}%` }}
+          />
+          <div
+            className="absolute top-[-3px] bottom-[-3px] w-px bg-emerald-600/70"
+            style={{ left: "80%" }}
+            title="Target demo 80%"
+          />
         </div>
         <div className="mt-1 flex h-1.5 overflow-hidden rounded-full">
           {W4.classOrder.map((c) =>
             s.classes[c] ? (
-              <div key={c} className={CLASS_TONE[c].bar} style={{ width: `${(s.classes[c] / total) * 100}%` }} title={`${W4.classes[c].code} ${W4.classes[c].label_id}: ${s.classes[c]}`} />
+              <div
+                key={c}
+                className={CLASS_TONE[c].bar}
+                style={{ width: `${(s.classes[c] / total) * 100}%` }}
+                title={`${W4.classes[c].code} ${W4.classes[c].label_id}: ${s.classes[c]}`}
+              />
             ) : null,
           )}
         </div>
@@ -223,7 +337,10 @@ function LeaderRow({ s, rank }: { s: W4System; rank: number }) {
           </span>
         </span>
         <Stat label="format" v={pct(s.formatOk, 0)} />
-        <Stat label="kata" v={s.eff.median_words != null ? `${s.eff.median_words}` : "–"} />
+        <Stat
+          label="kata"
+          v={s.eff.median_words != null ? `${s.eff.median_words}` : "–"}
+        />
         <Stat label="stabil" v={pct(s.stability, 0)} />
       </div>
     </div>
@@ -241,19 +358,46 @@ function Stat({ label, v }: { label: string; v: string }) {
 
 function ClassLegend() {
   const groups: { name: string; tone: string; keys: ClassKey[] }[] = [
-    { name: "Benar", tone: "text-emerald-700", keys: W4.classOrder.filter((k) => W4.classes[k].group === "benar") },
-    { name: "Kurang", tone: "text-amber-700", keys: W4.classOrder.filter((k) => W4.classes[k].group === "kurang") },
-    { name: "Salah", tone: "text-rose-700", keys: W4.classOrder.filter((k) => W4.classes[k].group === "salah") },
+    {
+      name: "Benar",
+      tone: "text-emerald-700",
+      keys: W4.classOrder.filter((k) => W4.classes[k].group === "benar"),
+    },
+    {
+      name: "Kurang",
+      tone: "text-amber-700",
+      keys: W4.classOrder.filter((k) => W4.classes[k].group === "kurang"),
+    },
+    {
+      name: "Salah",
+      tone: "text-rose-700",
+      keys: W4.classOrder.filter((k) => W4.classes[k].group === "salah"),
+    },
   ];
   return (
     <div className="mt-5 grid gap-3 border-t border-slate-900/5 pt-4 md:grid-cols-3">
       {groups.map((g) => (
         <div key={g.name}>
-          <p className={cn("mb-1.5 text-[11px] font-semibold tracking-wide uppercase", g.tone)}>{g.name}</p>
+          <p
+            className={cn(
+              "mb-1.5 text-[11px] font-semibold tracking-wide uppercase",
+              g.tone,
+            )}
+          >
+            {g.name}
+          </p>
           <ul className="space-y-1.5">
             {g.keys.map((k) => (
-              <li key={k} className="flex gap-2 text-[11.5px] leading-snug text-slate-600">
-                <span className={cn("mt-1 size-2.5 shrink-0 rounded-full", CLASS_TONE[k].dot)} />
+              <li
+                key={k}
+                className="flex gap-2 text-[11.5px] leading-snug text-slate-600"
+              >
+                <span
+                  className={cn(
+                    "mt-1 size-2.5 shrink-0 rounded-full",
+                    CLASS_TONE[k].dot,
+                  )}
+                />
                 <span>
                   <b className="text-slate-800">
                     {W4.classes[k].code} {W4.classes[k].label_id}
@@ -298,14 +442,23 @@ function Findings() {
   ];
   return (
     <div className="frost rounded-3xl p-5">
-      <SectionTitle icon={<Sparkles />} title="Temuan utama (dihitung dari data)" />
+      <SectionTitle
+        icon={<Sparkles />}
+        title="Temuan utama (dihitung dari data)"
+      />
       <ul className="mt-3 space-y-3">
         {items.map((it) => (
           <li key={it.title} className="flex gap-3">
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-600 [&_svg]:size-4">{it.icon}</span>
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-600 [&_svg]:size-4">
+              {it.icon}
+            </span>
             <div>
-              <p className="text-[13px] font-semibold text-slate-800">{it.title}</p>
-              <p className="text-xs leading-relaxed text-slate-500">{it.text}</p>
+              <p className="text-[13px] font-semibold text-slate-800">
+                {it.title}
+              </p>
+              <p className="text-xs leading-relaxed text-slate-500">
+                {it.text}
+              </p>
             </div>
           </li>
         ))}
@@ -326,16 +479,33 @@ function QuestionsTab({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     return W4.questions.filter(
-      (x) => (type === "all" || x.type === type) && (!q || x.question.toLowerCase().includes(q) || x.qid.includes(q) || x.gold.toLowerCase().includes(q)),
+      (x) =>
+        (type === "all" || x.type === type) &&
+        (!q ||
+          x.question.toLowerCase().includes(q) ||
+          x.qid.includes(q) ||
+          x.gold.toLowerCase().includes(q)),
     );
   }, [type, query]);
 
-  const typeOptions = [{ value: "all", label: "Semua" }, ...QTYPE_ORDER.filter((t) => W4.typeCounts[t]).map((t) => ({ value: t, label: QTYPE_LABEL[t] }))];
+  const typeOptions = [
+    { value: "all", label: "Semua" },
+    ...QTYPE_ORDER.filter((t) => W4.typeCounts[t]).map((t) => ({
+      value: t,
+      label: QTYPE_LABEL[t],
+    })),
+  ];
 
   return (
     <div className="space-y-4">
       <div className="frost flex flex-wrap items-center gap-3 rounded-2xl p-3">
-        <Segmented ariaLabel="Filter tipe soal" value={type} onChange={setType} options={typeOptions} size="xs" />
+        <Segmented
+          ariaLabel="Filter tipe soal"
+          value={type}
+          onChange={setType}
+          options={typeOptions}
+          size="xs"
+        />
         <label className="ml-auto flex h-8 min-w-[16rem] items-center gap-2 rounded-xl bg-[var(--field-bg)] px-3 ring-1 ring-slate-900/10">
           <Search className="size-3.5 text-slate-400" />
           <input
@@ -355,7 +525,14 @@ function QuestionsTab({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
           <span>Pertanyaan</span>
           <span className="flex gap-1">
             {W4.systems.map((s) => (
-              <span key={s.key} title={systemLabel(s)} className={cn("w-3.5 text-center", s.provider === "groq" ? "text-violet-500" : "text-blue-500")}>
+              <span
+                key={s.key}
+                title={systemLabel(s)}
+                className={cn(
+                  "w-3.5 text-center",
+                  s.provider === "groq" ? "text-violet-500" : "text-blue-500",
+                )}
+              >
                 {s.provider === "groq" ? "H" : "L"}
               </span>
             ))}
@@ -372,9 +549,13 @@ function QuestionsTab({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
               >
                 <span className="font-mono text-[11px] text-slate-500">
                   {q.qid}
-                  <span className="block font-sans text-[10px] text-slate-400">{QTYPE_LABEL[q.type]}</span>
+                  <span className="block font-sans text-[10px] text-slate-400">
+                    {QTYPE_LABEL[q.type]}
+                  </span>
                 </span>
-                <span className="line-clamp-2 text-[12.5px] text-slate-700">{q.question}</span>
+                <span className="line-clamp-2 text-[12.5px] text-slate-700">
+                  {q.question}
+                </span>
                 <span className="flex gap-1">
                   {W4.systems.map((s) => {
                     const cls = CODE_TO_CLASS[q.systems[s.key]?.c];
@@ -382,7 +563,10 @@ function QuestionsTab({ onAsk }: { onAsk?: (seed: AskSeed) => void }) {
                       <span
                         key={s.key}
                         title={`${systemLabel(s)}: ${W4.classes[cls]?.code} ${W4.classes[cls]?.label_id}`}
-                        className={cn("size-3.5 rounded-[4px]", cls ? CLASS_TONE[cls].dot : "bg-slate-200")}
+                        className={cn(
+                          "size-3.5 rounded-[4px]",
+                          cls ? CLASS_TONE[cls].dot : "bg-slate-200",
+                        )}
                       />
                     );
                   })}
@@ -419,7 +603,8 @@ function GoldSections({ ids }: { ids: string[] }) {
               <span>
                 {" "}
                 (Bab {sec.chapter} · {sec.titleId} · hal. {sec.pageStart}
-                {sec.pageEnd !== sec.pageStart && `–${sec.pageEnd}`}, cetak {sec.printedStart}
+                {sec.pageEnd !== sec.pageStart && `–${sec.pageEnd}`}, cetak{" "}
+                {sec.printedStart}
                 {sec.printedEnd !== sec.printedStart && `–${sec.printedEnd}`})
               </span>
             )}
@@ -430,37 +615,52 @@ function GoldSections({ ids }: { ids: string[] }) {
   );
 }
 
-function QuestionDetail({ q, onAsk }: { q: W4Question; onAsk?: (seed: AskSeed) => void }) {
+function QuestionDetail({
+  q,
+  onAsk,
+}: {
+  q: W4Question;
+  onAsk?: (seed: AskSeed) => void;
+}) {
   const counts = new Map<string, number>();
-  Object.values(q.systems).forEach((c) => counts.set(c.c, (counts.get(c.c) ?? 0) + 1));
+  Object.values(q.systems).forEach((c) =>
+    counts.set(c.c, (counts.get(c.c) ?? 0) + 1),
+  );
   return (
     <div className="grid gap-4 bg-[var(--inset-bg)] px-4 py-4 lg:grid-cols-[1fr_1.1fr]">
       <div className="space-y-2.5 text-[12.5px] leading-relaxed">
         <div className="rounded-xl bg-white/50 p-3 ring-1 ring-slate-900/5">
-          <p className="text-[10.5px] font-semibold tracking-wide text-emerald-700 uppercase">Jawaban gold</p>
+          <p className="text-[10.5px] font-semibold tracking-wide text-emerald-700 uppercase">
+            Jawaban gold
+          </p>
           <p className="mt-0.5 text-slate-700">{q.gold}</p>
         </div>
         <p className="text-[11.5px] text-slate-500">
           {q.answerable ? (
             <>
               Pasal gold: <GoldSections ids={q.goldSections} /> · bukti gold{" "}
-              {q.evidence === false ? "tidak masuk" : "masuk"} 4 passage teratas retrieval
+              {q.evidence === false ? "tidak masuk" : "masuk"} 4 passage teratas
+              retrieval
             </>
           ) : (
             "Soal sengaja tidak terjawab oleh Buku Panduan — jawaban benar adalah NOT_FOUND."
           )}
         </p>
         <div className="flex flex-wrap gap-1.5">
-          {[...counts.entries()]
-            .sort()
-            .map(([code, n]) => {
-              const cls = CODE_TO_CLASS[code];
-              return (
-                <span key={code} className={cn("rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold ring-1", CLASS_TONE[cls].chip)}>
-                  {code} {W4.classes[cls].label_id} × {n}
-                </span>
-              );
-            })}
+          {[...counts.entries()].sort().map(([code, n]) => {
+            const cls = CODE_TO_CLASS[code];
+            return (
+              <span
+                key={code}
+                className={cn(
+                  "rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold ring-1",
+                  CLASS_TONE[cls].chip,
+                )}
+              >
+                {code} {W4.classes[cls].label_id} × {n}
+              </span>
+            );
+          })}
         </div>
       </div>
       <div>
@@ -469,9 +669,19 @@ function QuestionDetail({ q, onAsk }: { q: W4Question; onAsk?: (seed: AskSeed) =
             const cell = q.systems[s.key];
             const cls = CODE_TO_CLASS[cell.c];
             return (
-              <li key={s.key} className="flex items-center gap-2 rounded-lg bg-white/45 px-2 py-1.5 ring-1 ring-slate-900/5">
-                <span className={cn("size-2.5 shrink-0 rounded-full", CLASS_TONE[cls].dot)} />
-                <span className="min-w-0 flex-1 truncate text-[11.5px] font-medium text-slate-700">{systemLabel(s)}</span>
+              <li
+                key={s.key}
+                className="flex items-center gap-2 rounded-lg bg-white/45 px-2 py-1.5 ring-1 ring-slate-900/5"
+              >
+                <span
+                  className={cn(
+                    "size-2.5 shrink-0 rounded-full",
+                    CLASS_TONE[cls].dot,
+                  )}
+                />
+                <span className="min-w-0 flex-1 truncate text-[11.5px] font-medium text-slate-700">
+                  {systemLabel(s)}
+                </span>
                 <span className="text-[10.5px] text-slate-500 tabular-nums">
                   {cell.c}
                   {cell.w > 0 && ` · ${cell.w} kata`}
@@ -479,7 +689,9 @@ function QuestionDetail({ q, onAsk }: { q: W4Question; onAsk?: (seed: AskSeed) =
                 {onAsk && (
                   <button
                     type="button"
-                    onClick={() => onAsk({ question: q.question, systemKey: s.key })}
+                    onClick={() =>
+                      onAsk({ question: q.question, systemKey: s.key })
+                    }
                     title={`Buka jawaban ${systemLabel(s)} di Chat (replay)`}
                     className="grid size-5 place-items-center rounded-md text-slate-400 hover:bg-blue-100 hover:text-blue-600"
                   >
@@ -490,9 +702,11 @@ function QuestionDetail({ q, onAsk }: { q: W4Question; onAsk?: (seed: AskSeed) =
             );
           })}
         </ul>
-        <p className="mt-2 text-[10.5px] text-slate-400">Kelas & jumlah kata dari ulangan mayoritas. Ikon chat membuka jawaban replay model itu lengkap dengan jejak sumber Bab · Hal · Baris.</p>
+        <p className="mt-2 text-[10.5px] text-slate-400">
+          Kelas & jumlah kata dari ulangan mayoritas. Ikon chat membuka jawaban
+          replay model itu lengkap dengan jejak sumber Bab · Hal · Baris.
+        </p>
       </div>
     </div>
   );
 }
-

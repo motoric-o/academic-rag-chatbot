@@ -1,9 +1,9 @@
 # Laporan Evaluasi Week 4 — Member D (Test Split 110 Soal)
 
-- **Dibuat (UTC):** 2026-12-13T18:33:57+00:00 · **commit:** `839fcf5`
+- **Dibuat (UTC):** 2026-12-14T02:24:42+00:00 · **commit:** `faf9c3d`
 - **Eval set SHA-256:** `a7b9a0fa457c4e41…` · **contexts (full) SHA-256:** `f9ba80b381dbcc67…`
 - **Cakupan:** 110 soal × 3 ulangan × 14 sistem = **4620 prediksi**
-- **NLI faithfulness:** `pending` · **LLM judge:** `pending`
+- **NLI faithfulness:** `done` · **LLM judge:** `done`
 
 ## 1. Audit Processing Entry (raw_output → parser → field `parsed`)
 
@@ -104,20 +104,20 @@ Definisi kelas:
 
 | Sistem | hallucination | missing_key_fact | wrong_citation | invalid_citation | format_failure | over_abstention | false_answer | partial_answer | Ada error |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `qwen3-0.6b-4bit` | 0 | 117 | 0 | 18 | 126 | 165 | 0 | 0 | 88.2% |
-| `qwen3-0.6b-fp16` | 0 | 135 | 12 | 15 | 168 | 24 | 9 | 78 | 85.5% |
-| `qwen3-1.7b-4bit` | 0 | 54 | 27 | 3 | 21 | 0 | 6 | 96 | 51.8% |
-| `qwen3-1.7b-8bit` | 0 | 27 | 33 | 9 | 15 | 0 | 6 | 102 | 50.9% |
-| `qwen3-1.7b-fp16` | 0 | 27 | 27 | 9 | 6 | 0 | 6 | 99 | 46.4% |
-| `qwen3-4b-4bit` | 0 | 12 | 9 | 12 | 3 | 15 | 3 | 81 | 37.3% |
-| `qwen3-4b-8bit` | 0 | 12 | 6 | 9 | 0 | 9 | 3 | 72 | 31.8% |
-| `qwen3-4b-fp16` | 0 | 15 | 9 | 6 | 0 | 12 | 9 | 69 | 34.5% |
-| `qwen3-8b-4bit` | 0 | 9 | 15 | 3 | 0 | 15 | 0 | 78 | 32.7% |
-| `qwen3-8b-8bit` | 0 | 12 | 9 | 3 | 0 | 18 | 0 | 69 | 30.9% |
-| `qwen3-8b-fp16` | 0 | 3 | 9 | 0 | 0 | 12 | 3 | 72 | 28.2% |
-| `gpt-oss-20b` | 0 | 27 | 3 | 9 | 27 | 19 | 3 | 69 | 40.0% |
-| `gpt-oss-120b` | 0 | 4 | 8 | 0 | 7 | 37 | 0 | 70 | 34.5% |
-| `qwen3.8-27b` | 0 | 4 | 3 | 0 | 10 | 15 | 0 | 42 | 19.4% |
+| `qwen3-0.6b-4bit` | 3 | 117 | 0 | 18 | 126 | 165 | 0 | 0 | 88.2% |
+| `qwen3-0.6b-fp16` | 54 | 135 | 12 | 15 | 168 | 24 | 9 | 78 | 85.5% |
+| `qwen3-1.7b-4bit` | 171 | 54 | 27 | 3 | 21 | 0 | 6 | 96 | 75.5% |
+| `qwen3-1.7b-8bit` | 174 | 27 | 33 | 9 | 15 | 0 | 6 | 102 | 71.8% |
+| `qwen3-1.7b-fp16` | 171 | 27 | 27 | 9 | 6 | 0 | 6 | 99 | 70.0% |
+| `qwen3-4b-4bit` | 168 | 12 | 9 | 12 | 3 | 15 | 3 | 81 | 64.5% |
+| `qwen3-4b-8bit` | 171 | 12 | 6 | 9 | 0 | 9 | 3 | 72 | 62.7% |
+| `qwen3-4b-fp16` | 162 | 15 | 9 | 6 | 0 | 12 | 9 | 69 | 65.5% |
+| `qwen3-8b-4bit` | 129 | 9 | 15 | 3 | 0 | 15 | 0 | 78 | 56.4% |
+| `qwen3-8b-8bit` | 126 | 12 | 9 | 3 | 0 | 18 | 0 | 69 | 54.5% |
+| `qwen3-8b-fp16` | 141 | 3 | 9 | 0 | 0 | 12 | 3 | 72 | 55.5% |
+| `gpt-oss-20b` | 96 | 27 | 3 | 9 | 27 | 19 | 3 | 69 | 57.9% |
+| `gpt-oss-120b` | 97 | 4 | 8 | 0 | 7 | 37 | 0 | 70 | 52.4% |
+| `qwen3.8-27b` | 140 | 4 | 3 | 0 | 10 | 15 | 0 | 42 | 52.7% |
 
 `hallucination` hanya terisi setelah NLI faithfulness dijalankan; `contradiction` tetap manual (tidak dideteksi otomatis, spec §11.1).
 
@@ -126,7 +126,7 @@ Definisi kelas:
 | Sistem | Median kata | Median kata (benar) | Rasio panjang vs gold | Fakta kunci / 100 kata | Benar & ringkas | Dukungan leksikal: pasal gold | pasal lain | tidak ada |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `qwen3-0.6b-4bit` | 0 | – | 0× | 0.192 | 11.8% | 100.0% | 0.0% | 0.0% |
-| `qwen3-0.6b-fp16` | 22 | 23 | 0.908× | 3.03 | 14.5% | 84.1% | 15.9% | 0.0% |
+| `qwen3-0.6b-fp16` | 22 | 23 | 0.908× | 3.03 | 14.5% | 82.8% | 17.2% | 0.0% |
 | `qwen3-1.7b-4bit` | 25 | 33 | 1.243× | 5.346 | 31.8% | 90.6% | 9.4% | 0.0% |
 | `qwen3-1.7b-8bit` | 30 | 34 | 1.221× | 6.031 | 34.5% | 89.2% | 9.7% | 1.1% |
 | `qwen3-1.7b-fp16` | 29 | 34 | 1.208× | 6.11 | 35.4% | 90.3% | 7.5% | 2.1% |
@@ -136,7 +136,7 @@ Definisi kelas:
 | `qwen3-8b-4bit` | 26.5 | 23 | 1.103× | 8.896 | 58.2% | 92.2% | 7.8% | 0.0% |
 | `qwen3-8b-8bit` | 32 | 28 | 1.303× | 7.277 | 60.0% | 94.4% | 5.6% | 0.0% |
 | `qwen3-8b-fp16` | 34 | 31 | 1.279× | 7.94 | 62.7% | 93.5% | 6.5% | 0.0% |
-| `gpt-oss-20b` | 20 | 24 | 1× | 13.231 | 54.9% | 91.9% | 8.1% | 0.0% |
+| `gpt-oss-20b` | 20 | 24 | 1× | 13.231 | 54.9% | 91.8% | 8.2% | 0.0% |
 | `gpt-oss-120b` | 22 | 21 | 0.917× | 13.207 | 61.5% | 94.3% | 5.7% | 0.0% |
 | `qwen3.8-27b` | 34 | 29 | 1.302× | 8.511 | 65.5% | 94.4% | 5.6% | 0.0% |
 
@@ -163,7 +163,60 @@ Definisi kelas:
 
 Temuan: Qwen3-1.7B (semua presisi) tidak pernah menulis `NOT_FOUND` persis — ia menulis `NOT_FOUND` lalu menambahkan `Sources: [n]`, sehingga parser mencatat `abstained = false`. Menurut kontrak §8 jawaban ini tetap salah, tetapi secara isi model sebenarnya menolak; jadi angka *abstention recall 0%* untuk 1.7B pada laporan Member B adalah **pelanggaran format**, bukan halusinasi.
 
-## 7. NLI Faithfulness & LLM Judge
+## 7. NLI Faithfulness
 
-Belum dijalankan di workspace ini (model `cross-encoder/nli-deberta-v3-base` dan API Gemini butuh akses jaringan ke huggingface.co / generativelanguage.googleapis.com). Jalankan `python scripts/evaluate_week4_test.py --faithfulness` dan `python scripts/run_judge_week4.py` (lihat docs/MEMBER_D_WEEK4_REPORT.md §9); tabel ini dan dashboard terisi otomatis.
+Model NLI `cross-encoder/nli-deberta-v3-base@6c749ce`, premis `window` (jendela 1–3 kalimat passage, 6 kandidat teratas per klaim, P(entailment) ≥ 0,5). Hanya jawaban yang memuat klaim (bukan NOT_FOUND/kosong) yang dihitung; *hallucination rate* = proporsi jawaban dengan ≥1 klaim yang tidak di-entail. Faithfulness ≠ benar: jawaban salah bisa setia pada konteks (mengutip pasal yang salah), maka dirinci per kelompok kelas.
+
+| Sistem | n dijawab | Faithfulness | Halusinasi (≥1 klaim) | Faithful · benar (K1–K2) | · sebagian (K4) | · salah (K8–K9) |
+|---|---:|---:|---:|---:|---:|---:|
+| `qwen3-0.6b-4bit` | 3 | 0.0% | 100.0% | – | – | – |
+| `qwen3-0.6b-fp16` | 177 | 75.2% | 30.5% | 100.0% (n=15) | 92.3% (n=39) | 100.0% (n=27) |
+| `qwen3-1.7b-4bit` | 273 | 50.7% | 62.6% | 57.3% (n=135) | 51.6% (n=93) | 41.7% (n=24) |
+| `qwen3-1.7b-8bit` | 288 | 51.6% | 60.4% | 59.5% (n=153) | 51.0% (n=102) | 23.8% (n=21) |
+| `qwen3-1.7b-fp16` | 285 | 52.6% | 60.0% | 57.2% (n=159) | 50.4% (n=99) | 42.9% (n=21) |
+| `qwen3-4b-4bit` | 273 | 50.4% | 61.5% | 56.8% (n=177) | 42.3% (n=78) | 11.1% (n=9) |
+| `qwen3-4b-8bit` | 279 | 55.9% | 61.3% | 60.2% (n=192) | 45.8% (n=72) | 50.0% (n=15) |
+| `qwen3-4b-fp16` | 282 | 57.3% | 57.5% | 59.3% (n=189) | 61.6% (n=69) | 26.7% (n=15) |
+| `qwen3-8b-4bit` | 270 | 62.8% | 47.8% | 63.9% (n=183) | 57.7% (n=78) | 83.3% (n=9) |
+| `qwen3-8b-8bit` | 267 | 65.5% | 47.2% | 66.9% (n=186) | 58.0% (n=69) | 87.5% (n=12) |
+| `qwen3-8b-fp16` | 276 | 59.5% | 51.1% | 60.6% (n=198) | 57.0% (n=72) | 50.0% (n=6) |
+| `gpt-oss-20b` | 243 | 73.3% | 39.5% | 78.0% (n=164) | 65.3% (n=60) | 50.0% (n=16) |
+| `gpt-oss-120b` | 245 | 68.6% | 39.6% | 73.4% (n=171) | 57.1% (n=63) | 75.0% (n=4) |
+| `qwen3.8-27b` | 270 | 67.2% | 51.8% | 68.7% (n=221) | 53.2% (n=36) | 50.0% (n=3) |
+
+## 8. LLM Judge — divalidasi terhadap strict key-fact
+
+Judge: `claude-opus-5-5 (in-session)` · rubrik 0/1/2 (`BATCH_JUDGE_SYSTEM_PROMPT`) · 1204 jawaban unik dinilai (1080 oleh LLM, 124 jawaban trivial NOT_FOUND/kosong oleh aturan) lalu dipetakan ke 4620 prediksi. Judge bukan model yang diuji.
+
+| Sistem | n | Rata-rata (0-2) | Rating 2 | Setuju dgn strict | Kappa |
+|---|---:|---:|---:|---:|---:|
+| `qwen3-0.6b-4bit` | 330 | 0.25 | 11.8% | 100.0% | 1.0 |
+| `qwen3-0.6b-fp16` | 330 | 0.72 | 26.4% | 89.1% | 0.676 |
+| `qwen3-1.7b-4bit` | 330 | 1.19 | 50.0% | 67.3% | 0.3455 |
+| `qwen3-1.7b-8bit` | 330 | 1.40 | 58.2% | 66.4% | 0.3352 |
+| `qwen3-1.7b-fp16` | 330 | 1.37 | 56.4% | 64.5% | 0.2942 |
+| `qwen3-4b-4bit` | 330 | 1.56 | 68.2% | 80.9% | 0.5823 |
+| `qwen3-4b-8bit` | 330 | 1.57 | 70.0% | 82.7% | 0.5852 |
+| `qwen3-4b-fp16` | 330 | 1.56 | 69.1% | 84.5% | 0.6411 |
+| `qwen3-8b-4bit` | 330 | 1.60 | 70.9% | 87.3% | 0.6971 |
+| `qwen3-8b-8bit` | 330 | 1.61 | 72.7% | 84.5% | 0.6222 |
+| `qwen3-8b-fp16` | 330 | 1.64 | 73.6% | 86.4% | 0.6526 |
+| `gpt-oss-20b` | 330 | 1.56 | 71.8% | 84.9% | 0.6611 |
+| `gpt-oss-120b` | 330 | 1.65 | 77.6% | 86.1% | 0.6639 |
+| `qwen3.8-27b` | 330 | 1.76 | 82.4% | 92.7% | 0.7588 |
+
+### Rating judge per kelas jawaban (K1–K11)
+
+| Kelas | n | Rating 0 | Rating 1 | Rating 2 |
+|---|---:|---:|---:|---:|
+| K1 Benar & bersumber | 2094 | 3.7% | 9.0% | 87.2% |
+| K2 Benar, sitasi lemah | 52 | 17.3% | 0.0% | 82.7% |
+| K3 Menolak dengan tepat | 440 | 0.0% | 0.0% | 100.0% |
+| K4 Sebagian benar | 939 | 15.2% | 51.2% | 33.5% |
+| K5 Abstain wajar (retrieval meleset) | 52 | 100.0% | 0.0% | 0.0% |
+| K6 Menolak, format dilanggar | 231 | 35.9% | 0.0% | 64.1% |
+| K7 Abstain berlebihan | 289 | 100.0% | 0.0% | 0.0% |
+| K8 Salah | 167 | 79.0% | 14.4% | 6.6% |
+| K9 Jawaban palsu | 30 | 70.0% | 20.0% | 10.0% |
+| K10 Format gagal | 326 | 71.2% | 14.1% | 14.7% |
 

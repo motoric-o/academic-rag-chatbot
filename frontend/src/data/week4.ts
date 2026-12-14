@@ -52,12 +52,23 @@ export interface W4System {
     efficient_correct_rate: number;
     mean_tokens_out: number;
   };
-  unans: { n: number; exact_not_found: number; noncontract_refusal: number; semantic_refusal: number; answered_or_broken: number };
+  unans: {
+    n: number;
+    exact_not_found: number;
+    noncontract_refusal: number;
+    semantic_refusal: number;
+    answered_or_broken: number;
+  };
   latencyP50: number | null;
   stability: number;
   byType: Record<string, { est: number; lo: number; hi: number; n: number }>;
   errors: Record<string, number>;
-  faith: { mean_faithfulness: number; hallucination_rate: number; n: number } | null;
+  faith: {
+    mean_faithfulness: number | null;
+    hallucination_rate: number | null;
+    n: number;
+    n_answered: number;
+  } | null;
   judge?: {
     n_rated: number;
     mean_rating: number;
@@ -92,11 +103,21 @@ export interface W4Bundle {
   nQuestions: number;
   nPredictions: number;
   typeCounts: Record<string, number>;
-  classes: Record<ClassKey, { code: string; label_id: string; desc_id: string; group: "benar" | "kurang" | "salah" }>;
+  classes: Record<
+    ClassKey,
+    {
+      code: string;
+      label_id: string;
+      desc_id: string;
+      group: "benar" | "kurang" | "salah";
+    }
+  >;
   classOrder: ClassKey[];
   auditOk: boolean;
   faithfulnessStatus: "done" | "partial" | "pending";
   judgeStatus: "done" | "pending";
+  judgeModel?: string | null;
+  judgeByClass?: Record<string, Record<string, number>> | null;
   systems: W4System[];
   questions: W4Question[];
 }
@@ -113,21 +134,76 @@ export const QTYPE_LABEL: Record<string, string> = {
   unanswerable: "Tak terjawab",
 };
 
-export const QTYPE_ORDER = ["factual", "numeric", "procedural", "multi_section", "conditional", "ambiguous", "unanswerable"];
+export const QTYPE_ORDER = [
+  "factual",
+  "numeric",
+  "procedural",
+  "multi_section",
+  "conditional",
+  "ambiguous",
+  "unanswerable",
+];
 
 /** Class colours: green = benar, amber = kurang, rose/slate = salah. */
-export const CLASS_TONE: Record<ClassKey, { bar: string; chip: string; dot: string }> = {
-  correct_grounded: { bar: "bg-emerald-500", chip: "bg-emerald-100 text-emerald-800 ring-emerald-300/70", dot: "bg-emerald-500" },
-  correct_weak_citation: { bar: "bg-emerald-300", chip: "bg-emerald-50 text-emerald-700 ring-emerald-200", dot: "bg-emerald-300" },
-  correct_abstention: { bar: "bg-teal-400", chip: "bg-teal-100 text-teal-800 ring-teal-300/70", dot: "bg-teal-400" },
-  partial: { bar: "bg-amber-400", chip: "bg-amber-100 text-amber-800 ring-amber-300/70", dot: "bg-amber-400" },
-  justified_abstention: { bar: "bg-sky-300", chip: "bg-sky-100 text-sky-800 ring-sky-300/70", dot: "bg-sky-300" },
-  noncontract_abstention: { bar: "bg-violet-300", chip: "bg-violet-100 text-violet-800 ring-violet-300/70", dot: "bg-violet-300" },
-  over_abstention: { bar: "bg-orange-400", chip: "bg-orange-100 text-orange-800 ring-orange-300/70", dot: "bg-orange-400" },
-  incorrect: { bar: "bg-rose-400", chip: "bg-rose-100 text-rose-800 ring-rose-300/70", dot: "bg-rose-400" },
-  false_answer: { bar: "bg-rose-600", chip: "bg-rose-200 text-rose-900 ring-rose-400/70", dot: "bg-rose-600" },
-  format_failure: { bar: "bg-slate-400", chip: "bg-slate-200 text-slate-700 ring-slate-300", dot: "bg-slate-400" },
-  service_error: { bar: "bg-slate-600", chip: "bg-slate-300 text-slate-800 ring-slate-400", dot: "bg-slate-600" },
+export const CLASS_TONE: Record<
+  ClassKey,
+  { bar: string; chip: string; dot: string }
+> = {
+  correct_grounded: {
+    bar: "bg-emerald-500",
+    chip: "bg-emerald-100 text-emerald-800 ring-emerald-300/70",
+    dot: "bg-emerald-500",
+  },
+  correct_weak_citation: {
+    bar: "bg-emerald-300",
+    chip: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+    dot: "bg-emerald-300",
+  },
+  correct_abstention: {
+    bar: "bg-teal-400",
+    chip: "bg-teal-100 text-teal-800 ring-teal-300/70",
+    dot: "bg-teal-400",
+  },
+  partial: {
+    bar: "bg-amber-400",
+    chip: "bg-amber-100 text-amber-800 ring-amber-300/70",
+    dot: "bg-amber-400",
+  },
+  justified_abstention: {
+    bar: "bg-sky-300",
+    chip: "bg-sky-100 text-sky-800 ring-sky-300/70",
+    dot: "bg-sky-300",
+  },
+  noncontract_abstention: {
+    bar: "bg-violet-300",
+    chip: "bg-violet-100 text-violet-800 ring-violet-300/70",
+    dot: "bg-violet-300",
+  },
+  over_abstention: {
+    bar: "bg-orange-400",
+    chip: "bg-orange-100 text-orange-800 ring-orange-300/70",
+    dot: "bg-orange-400",
+  },
+  incorrect: {
+    bar: "bg-rose-400",
+    chip: "bg-rose-100 text-rose-800 ring-rose-300/70",
+    dot: "bg-rose-400",
+  },
+  false_answer: {
+    bar: "bg-rose-600",
+    chip: "bg-rose-200 text-rose-900 ring-rose-400/70",
+    dot: "bg-rose-600",
+  },
+  format_failure: {
+    bar: "bg-slate-400",
+    chip: "bg-slate-200 text-slate-700 ring-slate-300",
+    dot: "bg-slate-400",
+  },
+  service_error: {
+    bar: "bg-slate-600",
+    chip: "bg-slate-300 text-slate-800 ring-slate-400",
+    dot: "bg-slate-600",
+  },
 };
 
 export const CODE_TO_CLASS: Record<string, ClassKey> = Object.fromEntries(
@@ -153,17 +229,27 @@ export function systemKeyFor(model: string, precision: string): string | null {
   if (m.includes("gpt-oss-120b")) return "gpt-oss-120b";
   if (m.includes("qwen3.8-27b") || m.includes("qwen_27b")) return "qwen3.8-27b";
   const p = precision.toLowerCase().replace("-", "");
-  const prec = p.startsWith("4") || p === "nf4" ? "4bit" : p.startsWith("8") || p === "int8" ? "8bit" : "fp16";
+  const prec =
+    p.startsWith("4") || p === "nf4"
+      ? "4bit"
+      : p.startsWith("8") || p === "int8"
+        ? "8bit"
+        : "fp16";
   const base = m.replace(/-(4bit|8bit|fp16)$/, "");
   const key = `${base}-${prec}`;
   return W4.systems.some((s) => s.key === key) ? key : null;
 }
 
-const normQ = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const normQ = (t: string) =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 const Q_INDEX = new Map(W4.questions.map((q) => [normQ(q.question), q]));
 
 export function findTestQuestion(text: string): W4Question | undefined {
   return Q_INDEX.get(normQ(text));
 }
 
-export const pct = (v: number | null | undefined, d = 1) => (v == null ? "–" : `${(v * 100).toFixed(d)}%`);
+export const pct = (v: number | null | undefined, d = 1) =>
+  v == null ? "–" : `${(v * 100).toFixed(d)}%`;

@@ -185,3 +185,43 @@ def test_nli_batched_scores_and_cache(monkeypatch):
     assert r1.faithfulness_score == 1.0 and r1.claims[0].best_passage_idx == 0
     assert r2.num_supported == 1
     assert seen == [2]  # second call fully served from cache
+
+
+def test_claim_cleaning_drops_headers_and_markdown():
+    claims = faith.split_into_claims(
+        "**Requirements:**\n* **Credits:** at least 120 credit units [1].\n2. Background\n"
+        "Sources: [1]"
+    )
+    assert claims == ["Credits: at least 120 credit units ."]
+
+
+def test_window_premises_pick_the_evidence_sentence():
+    passage = (
+        "The KP proposal is submitted online. The topic evaluator examines the feasibility "
+        "of the topic. Proposals are valid for 1 semester."
+    )
+    wins = faith.passage_windows(passage)
+    assert "Proposals are valid for 1 semester." in wins and len(wins) == 6
+    best = faith.candidate_premises("Proposals stay valid for 1 semester.", [passage, "x y z"])
+    assert best[0] == (0, "Proposals are valid for 1 semester.")
+
+
+def test_window_mode_scores_windows_not_whole_passage(monkeypatch):
+    faith._ENTAILMENT_CACHE.clear()
+    premises: list[str] = []
+
+    def fake_pipeline(payloads, top_k=None, truncation=True, batch_size=16):
+        premises.extend(p["text"] for p in payloads)
+        return [
+            [{"label": "entailment", "score": 0.9 if len(p["text"]) < 60 else 0.01}]
+            for p in payloads
+        ]
+
+    monkeypatch.setattr(faith, "_get_nli_pipeline", lambda: fake_pipeline)
+    monkeypatch.setattr(faith, "PREMISE_MODE", "window")
+    ctx = ["Intro sentence about the faculty. Students may take up to 40 credit units. More."]
+    r = faith.check_faithfulness("Students may take 40 credit units.", ctx)
+    assert r.faithfulness_score == 1.0
+    # at most WINDOW_TOP_K short premises, best lexical match first
+    assert len(premises) <= faith.WINDOW_TOP_K
+    assert premises[0] == "Students may take up to 40 credit units."

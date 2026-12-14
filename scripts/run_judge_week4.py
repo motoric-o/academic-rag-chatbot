@@ -47,6 +47,11 @@ def main() -> None:
     )
     ap.add_argument("--max-calls", type=int, default=None)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument(
+        "--cache-only",
+        action="store_true",
+        help="no API calls: aggregate ratings already in judge_cache.jsonl (e.g. in-session judge)",
+    )
     args = ap.parse_args()
 
     try:
@@ -112,8 +117,10 @@ def main() -> None:
         model=args.model,
         batch_size=args.batch_size,
         delay_s=0.0 if args.dry_run else args.delay,
-        max_calls=args.max_calls,
+        max_calls=0 if args.cache_only else args.max_calls,
     )
+    judge_models = Counter(str(done[i].get("judge_model", args.model)) for i in items if i in done)
+    methods = Counter(str(done[i].get("method", "llm")) for i in items if i in done)
 
     per_system: dict[str, dict] = {}
     for s in SYSTEMS:
@@ -145,7 +152,9 @@ def main() -> None:
         if iid in done:
             by_class[per_pred[key]["answer_class"]][done[iid]["rating"]] += 1
     out = {
-        "judge_model": args.model + (" (DRY RUN)" if args.dry_run else ""),
+        "judge_model": (", ".join(judge_models) if judge_models else args.model)
+        + (" (DRY RUN)" if args.dry_run else ""),
+        "rating_method_counts": dict(methods),
         "validated_against": (
             "strict key-fact correctness (human rating waived, CONTRACT_CHANGES 2026-12-10)"
         ),

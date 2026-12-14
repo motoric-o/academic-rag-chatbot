@@ -1,0 +1,2454 @@
+{
+  "nli_model": "cross-encoder/nli-deberta-v3-base@6c749ce",
+  "premise_mode": "window",
+  "window_top_k": 6,
+  "model_loaded": true,
+  "threshold": 0.5,
+  "mean_faithfulness": 0.7760416666666665,
+  "mean_faithfulness_answered": 0.7688172043010753,
+  "n_answered": 93,
+  "hallucination_rate": 0.34375,
+  "num_predictions": 96,
+  "per_prediction": [
+    {
+      "qid": "dev_c_01",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "minimum of 60 credit units",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9954,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "cumulative GPA ≥ 2.0",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9892,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "KP participants must report to the main supervisor at least 8 times per semester and the field supervisor at least 3 times per semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9963,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_03",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The penalty is that the student's final grade will be reduced by one grade.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Complete a minimum of 120 credit units",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9942,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The canonical course code for Practical Work is IN270 and for Undergraduate Thesis Seminar is IN280.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9954,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The minimum grade required in Practical Work (IN270) is C.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The number of credit units for required courses is 113 credit units and 31 credit units for elective courses.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9905,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_08",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Students must attend Practical Work class meetings and meet with the Practical Work coordinator for three hours per week.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9968,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_01",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_a_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.6666666666666666,
+      "hallucination_flag": true,
+      "num_claims": 3,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The grade conversion requirements for required/elective courses state that the job description must be relevant to the material and competencies of the course to be converted.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "For enrichment program courses, there are no specific grade conversion requirements mentioned.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0019,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Each enrichment internship course (IN27A, IN27B, IN27C, IN27D, IN27E) has a credit unit of 8, 8, 8, 4, and 4 respectively.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.5944,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_03",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The final grade calculation weights for regular/elective course conversion are as follows: Field supervisor 25%, Academic supervisor 25%, Head examiner 25%, and Examining member 25%.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9625,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The types of Practical Work permitted are creating programs/applications according to the provisions determined by the Research Group (RG) Computer Technology and Software Engineering, RG Enterprise System, and RG Intelligence System.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9949,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 8,
+      "num_supported": 8,
+      "claims": [
+        {
+          "claim": "Submitting the KP Proposal along with the Practical Work Application Form, Practical Work Certificate Form from the Agency, a photocopy of the latest Grade Transcript, and a photocopy of the DKBS to the Practical Work Coordinator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9771,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Submissions are made on the Practical Work website.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9983,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The KP coordinator checks the completeness of documents and determines the KBK for each proposal.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9978,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The KP coordinator sends the proposal to the RG for the determination of the topic evaluator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9969,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The topic evaluator examines the feasibility of the topic and decides whether the topic is eligible to be accepted with/without revision or rejected.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.997,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Proposals that have been declared eligible have a validity period of 1 (one) semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9936,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The KP course must be taken in the following semester; otherwise, the proposal is declared no longer valid.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9947,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "RG & supervisor have the right to change, add, or reduce the scope of the KP proposal.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9963,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 8,
+      "num_supported": 8,
+      "claims": [
+        {
+          "claim": "Submit the KP documents and KP draft report to the Practical Work coordinator, including the KP Submission Completeness Checklist Form, KP Defense Advancement Permission Form, KP Minutes Form, Supervisor and Examiner Assessment Form, 2 sheets of Revision Form, Supervisor and Examiner Statement Letter, Student Statement Letter, 2 draft report files, and Field Supervisor Grade Form.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9829,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Have completed chapters 1, 2, 3, 4, 5, and 6 of the Practical Work Report and the resulting application program has finished undergoing the testing and/or implementation phase.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9944,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Conduct of USKP: Participants include the supervisor, 1 examiner lecturer, and a maximum of 10 students taking Practical Work.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9979,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The duration of USKP is 1 hour.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9979,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The focus is on the overall process of application development, testing and/or implementation execution report, and findings obtained.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9976,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "At the end of USKP, a graduation judgment (yudisium) is held to determine the grade of the Practical Work results and final revisions requested by the examiner lecturer.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9971,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "After the yudisium, students are given an announcement of the revision deadline and submission of administrative requirements for the submission of Practical Work results required by the University and Faculty.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9963,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Administrative requirements for Completion of",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9786,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Students can take elective courses starting from Semester 4.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0334,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "The available specialization tracks are Smart Mobile Developer, Artificial Intelligence Specialist, Network and Security Architect, and Health Informatics.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_08",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "No, students are required to take basic courses in the Informatics Engineering Undergraduate Program from semester 1 to semester 5.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0845,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Therefore, you cannot take the MBKM program until semester 6.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0018,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_01",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The Informatics Engineering Undergraduate Program achieved the Superior accreditation ranking through LAM-INFOKOM Decree No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9969,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "069/SK/LAM-INFOKOM/Ak/S/VIII/2023.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.7795,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.6666666666666666,
+      "hallucination_flag": true,
+      "num_claims": 3,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The Rector Decrees that establish and update the curriculum are No.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0077,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "044/SK/AK/UKM/VIII/2020 and No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9575,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "016/KUR-SK/UKM/IX/2024.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9664,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_03",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "For theory courses, 1 credit unit (SKS) is allocated 50 minutes for face-to-face meetings, 60 minutes for structured activities, and 60 minutes for independent study.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9931,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "For practicum courses, 1 credit unit (SKS) is allocated 170 minutes for activity.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.3528,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 3,
+      "num_supported": 3,
+      "claims": [
+        {
+          "claim": "The minimum passing grade for each field in the Comprehensive Exam TA is 60.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9964,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The final grade is calculated based on the average of the 4 fields tested.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.997,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Portfolio projects must be at most worked on in the last 6 months.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9874,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The required documents are the topic description, DKBS, and Academic Transcript.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.996,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The minimum number of supervision meetings with the PIC lecturer is four.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 4,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The supervision requirement is that students must be supervised by Evaluator 1, who becomes their supervisor, and they must attend the supervision process at least eight times.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.1577,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The presentation requirement is that students must present the progress of their undergraduate thesis work three times during the supervision process.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9761,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The class attendance requirement is that students must attend the TA class at least five times.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9966,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The three final TA grading components are weighted as follows: TA Pre-defense (35%), USTA Defense (55%), and Publication (Paper, Exhibition Poster) (10%).",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.1136,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The allowed program duration for the Research (Penelitian/Riset) MBKM track is 1-2 years, while for the Entrepreneurship (Kegiatan Wirausaha) MBKM track it is 1-2 semesters.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0009,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_08",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "A student can join external MBKM programs outside the university a maximum of two times (2 × 20 credit units).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The score from the field supervisor is counted when converting those activities into enrichment/advanced topics courses.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0087,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_01",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The two courses that explicitly offer certification are Network Administration and AI Computing Platform.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9881,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Network Administration offers certification from MikroTik, and AI Computing Platform offers certification from Huawei Certification HCIA-AI.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9814,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Face-to-face: 50 minutes, structured activities: 60 minutes, and independent activities: 60 minutes.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_03",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The minimum passing score in each field of the Comprehensive Exam form of the Undergraduate Thesis is 60.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0015,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The three documents that may be uploaded are the topic description, DKBS, and Academic Transcript.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.995,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "These documents may be uploaded on the Undergraduate Thesis website (http://ta2.it.maranatha.edu/).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9963,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "A student reports supervision progress to the TA coordinator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.993,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The evidence recorded on the class minutes form is the presence of the PIC's signature and discussion material.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The field supervisor's contribution is 25% in regular courses/elective courses conversion and 100% in enrichment program course conversion.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0002,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The topic for the Regular Undergraduate Thesis route can be provided by a lecturer or the business world and industrial world (DUDI).",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.004,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "Students should meet their Research Group (RG) coordinator one semester before taking the STA course.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9974,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_08",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "If an STA student is declared eligible at the seminar defense, they may register for the Undergraduate Thesis course (IN281) during the next semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.992,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Evaluator 1 becomes their supervisor.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9971,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_01",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "minimum of 60 credit units",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9954,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "cumulative GPA ≥ 2.0",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9892,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "KP participants must report to the main supervisor at least 8 times per semester and the field supervisor at least 3 times per semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9963,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_03",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The penalty is that the student's final grade will be reduced by one grade.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Complete a minimum of 120 credit units",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9942,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The canonical course code for Practical Work is IN270 and for Undergraduate Thesis Seminar is IN280.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9954,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The minimum grade required in Practical Work (IN270) is C.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The number of credit units for required courses is 113 credit units and 31 credit units for elective courses.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9905,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_08",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Students must attend Practical Work class meetings and meet with the Practical Work coordinator for three hours per week.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9968,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_01",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_a_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.6666666666666666,
+      "hallucination_flag": true,
+      "num_claims": 3,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The grade conversion requirements for required/elective courses state that the job description must be relevant to the material and competencies of the course to be converted.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "For enrichment program courses, there are no specific grade conversion requirements mentioned.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0019,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Each enrichment internship course (IN27A, IN27B, IN27C, IN27D, IN27E) has a credit unit of 8, 8, 8, 4, and 4 respectively.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.5944,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_03",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The final grade calculation weights for regular/elective course conversion are as follows: Field supervisor 25%, Academic supervisor 25%, Head examiner 25%, and Examining member 25%.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9625,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The types of Practical Work permitted are creating programs/applications according to the provisions determined by the Research Group (RG) Computer Technology and Software Engineering, RG Enterprise System, and RG Intelligence System.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9949,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 8,
+      "num_supported": 8,
+      "claims": [
+        {
+          "claim": "Submitting the KP Proposal along with the Practical Work Application Form, Practical Work Certificate Form from the Agency, a photocopy of the latest Grade Transcript, and a photocopy of the DKBS to the Practical Work Coordinator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9771,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Submissions are made on the Practical Work website.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9983,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The KP coordinator checks the completeness of documents and determines the KBK for each proposal.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9978,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The KP coordinator sends the proposal to the RG for the determination of the topic evaluator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9969,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The topic evaluator examines the feasibility of the topic and decides whether the topic is eligible to be accepted with/without revision or rejected.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.997,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Proposals that have been declared eligible have a validity period of 1 (one) semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9936,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The KP course must be taken in the following semester; otherwise, the proposal is declared no longer valid.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9947,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "RG & supervisor have the right to change, add, or reduce the scope of the KP proposal.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9963,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 8,
+      "num_supported": 8,
+      "claims": [
+        {
+          "claim": "Submit the KP documents and KP draft report to the Practical Work coordinator, including the KP Submission Completeness Checklist Form, KP Defense Advancement Permission Form, KP Minutes Form, Supervisor and Examiner Assessment Form, 2 sheets of Revision Form, Supervisor and Examiner Statement Letter, Student Statement Letter, 2 draft report files, and Field Supervisor Grade Form.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9829,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Have completed chapters 1, 2, 3, 4, 5, and 6 of the Practical Work Report and the resulting application program has finished undergoing the testing and/or implementation phase.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9944,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Conduct of USKP: Participants include the supervisor, 1 examiner lecturer, and a maximum of 10 students taking Practical Work.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9979,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The duration of USKP is 1 hour.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9979,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The focus is on the overall process of application development, testing and/or implementation execution report, and findings obtained.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9976,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "At the end of USKP, a graduation judgment (yudisium) is held to determine the grade of the Practical Work results and final revisions requested by the examiner lecturer.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9971,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "After the yudisium, students are given an announcement of the revision deadline and submission of administrative requirements for the submission of Practical Work results required by the University and Faculty.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9963,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Administrative requirements for Completion of",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9786,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Students can take elective courses starting from Semester 4.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0334,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "The available specialization tracks are Smart Mobile Developer, Artificial Intelligence Specialist, Network and Security Architect, and Health Informatics.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_08",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "No, students are required to take basic courses in the Informatics Engineering Undergraduate Program from semester 1 to semester 5.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0845,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Therefore, you cannot take the MBKM program until semester 6.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0018,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_01",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The Informatics Engineering Undergraduate Program achieved the Superior accreditation ranking through LAM-INFOKOM Decree No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9969,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "069/SK/LAM-INFOKOM/Ak/S/VIII/2023.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.7795,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.6666666666666666,
+      "hallucination_flag": true,
+      "num_claims": 3,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The Rector Decrees that establish and update the curriculum are No.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0077,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "044/SK/AK/UKM/VIII/2020 and No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9575,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "016/KUR-SK/UKM/IX/2024.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9664,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_03",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "For theory courses, 1 credit unit (SKS) is allocated 50 minutes for face-to-face meetings, 60 minutes for structured activities, and 60 minutes for independent study.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9931,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "For practicum courses, 1 credit unit (SKS) is allocated 170 minutes for activity.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.3528,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 3,
+      "num_supported": 3,
+      "claims": [
+        {
+          "claim": "The minimum passing grade for each field in the Comprehensive Exam TA is 60.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9964,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The final grade is calculated based on the average of the 4 fields tested.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.997,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Portfolio projects must be at most worked on in the last 6 months.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9874,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The required documents are the topic description, DKBS, and Academic Transcript.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.996,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The minimum number of supervision meetings with the PIC lecturer is four.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 4,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The supervision requirement is that students must be supervised by Evaluator 1, who becomes their supervisor, and they must attend the supervision process at least eight times.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.1577,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The presentation requirement is that students must present the progress of their undergraduate thesis work three times during the supervision process.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9761,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The class attendance requirement is that students must attend the TA class at least five times.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9966,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The three final TA grading components are weighted as follows: TA Pre-defense (35%), USTA Defense (55%), and Publication (Paper, Exhibition Poster) (10%).",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.1136,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The allowed program duration for the Research (Penelitian/Riset) MBKM track is 1-2 years, while for the Entrepreneurship (Kegiatan Wirausaha) MBKM track it is 1-2 semesters.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0009,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_08",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "A student can join external MBKM programs outside the university a maximum of two times (2 × 20 credit units).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The score from the field supervisor is counted when converting those activities into enrichment/advanced topics courses.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0087,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_01",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The two courses that explicitly offer certification are Network Administration and AI Computing Platform.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9881,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Network Administration offers certification from MikroTik, and AI Computing Platform offers certification from Huawei Certification HCIA-AI.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9814,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Face-to-face: 50 minutes, structured activities: 60 minutes, and independent activities: 60 minutes.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_03",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The minimum passing score in each field of the Comprehensive Exam form of the Undergraduate Thesis is 60.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0015,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The three documents that may be uploaded are the topic description, DKBS, and Academic Transcript.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.995,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "These documents may be uploaded on the Undergraduate Thesis website (http://ta2.it.maranatha.edu/).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9963,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "A student reports supervision progress to the TA coordinator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.993,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The evidence recorded on the class minutes form is the presence of the PIC's signature and discussion material.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The field supervisor's contribution is 25% in regular courses/elective courses conversion and 100% in enrichment program course conversion.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0002,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The topic for the Regular Undergraduate Thesis route can be provided by a lecturer or the business world and industrial world (DUDI).",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.004,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "Students should meet their Research Group (RG) coordinator one semester before taking the STA course.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9974,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_08",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "If an STA student is declared eligible at the seminar defense, they may register for the Undergraduate Thesis course (IN281) during the next semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.992,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Evaluator 1 becomes their supervisor.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9971,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_01",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "minimum of 60 credit units",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9954,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "cumulative GPA ≥ 2.0",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9892,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "KP participants must report to the main supervisor at least 8 times per semester and the field supervisor at least 3 times per semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9963,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_03",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The penalty is that the student's final grade will be reduced by one grade.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Complete a minimum of 120 credit units",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9942,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The canonical course code for Practical Work is IN270 and for Undergraduate Thesis Seminar is IN280.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9954,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The minimum grade required in Practical Work (IN270) is C.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The number of credit units for required courses is 113 credit units and 31 credit units for elective courses.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9905,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_08",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Students must attend Practical Work class meetings and meet with the Practical Work coordinator for three hours per week.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9968,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_01",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_a_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.6666666666666666,
+      "hallucination_flag": true,
+      "num_claims": 3,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The grade conversion requirements for required/elective courses state that the job description must be relevant to the material and competencies of the course to be converted.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "For enrichment program courses, there are no specific grade conversion requirements mentioned.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0019,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Each enrichment internship course (IN27A, IN27B, IN27C, IN27D, IN27E) has a credit unit of 8, 8, 8, 4, and 4 respectively.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.5944,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_03",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The final grade calculation weights for regular/elective course conversion are as follows: Field supervisor 25%, Academic supervisor 25%, Head examiner 25%, and Examining member 25%.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9625,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The types of Practical Work permitted are creating programs/applications according to the provisions determined by the Research Group (RG) Computer Technology and Software Engineering, RG Enterprise System, and RG Intelligence System.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9949,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 8,
+      "num_supported": 8,
+      "claims": [
+        {
+          "claim": "Submitting the KP Proposal along with the Practical Work Application Form, Practical Work Certificate Form from the Agency, a photocopy of the latest Grade Transcript, and a photocopy of the DKBS to the Practical Work Coordinator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9771,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Submissions are made on the Practical Work website.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9983,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The KP coordinator checks the completeness of documents and determines the KBK for each proposal.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9978,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The KP coordinator sends the proposal to the RG for the determination of the topic evaluator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9969,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The topic evaluator examines the feasibility of the topic and decides whether the topic is eligible to be accepted with/without revision or rejected.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.997,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Proposals that have been declared eligible have a validity period of 1 (one) semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9936,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The KP course must be taken in the following semester; otherwise, the proposal is declared no longer valid.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9947,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "RG & supervisor have the right to change, add, or reduce the scope of the KP proposal.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9963,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 8,
+      "num_supported": 8,
+      "claims": [
+        {
+          "claim": "Submit the KP documents and KP draft report to the Practical Work coordinator, including the KP Submission Completeness Checklist Form, KP Defense Advancement Permission Form, KP Minutes Form, Supervisor and Examiner Assessment Form, 2 sheets of Revision Form, Supervisor and Examiner Statement Letter, Student Statement Letter, 2 draft report files, and Field Supervisor Grade Form.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9829,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Have completed chapters 1, 2, 3, 4, 5, and 6 of the Practical Work Report and the resulting application program has finished undergoing the testing and/or implementation phase.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9944,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Conduct of USKP: Participants include the supervisor, 1 examiner lecturer, and a maximum of 10 students taking Practical Work.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9979,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The duration of USKP is 1 hour.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9979,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The focus is on the overall process of application development, testing and/or implementation execution report, and findings obtained.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9976,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "At the end of USKP, a graduation judgment (yudisium) is held to determine the grade of the Practical Work results and final revisions requested by the examiner lecturer.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9971,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "After the yudisium, students are given an announcement of the revision deadline and submission of administrative requirements for the submission of Practical Work results required by the University and Faculty.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9963,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Administrative requirements for Completion of",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9786,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Students can take elective courses starting from Semester 4.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0334,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "The available specialization tracks are Smart Mobile Developer, Artificial Intelligence Specialist, Network and Security Architect, and Health Informatics.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_08",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "No, students are required to take basic courses in the Informatics Engineering Undergraduate Program from semester 1 to semester 5.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0845,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Therefore, you cannot take the MBKM program until semester 6.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0018,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_01",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The Informatics Engineering Undergraduate Program achieved the Superior accreditation ranking through LAM-INFOKOM Decree No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9969,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "069/SK/LAM-INFOKOM/Ak/S/VIII/2023.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.7795,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.6666666666666666,
+      "hallucination_flag": true,
+      "num_claims": 3,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The Rector Decrees that establish and update the curriculum are No.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0077,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "044/SK/AK/UKM/VIII/2020 and No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9575,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "016/KUR-SK/UKM/IX/2024.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9664,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_03",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "For theory courses, 1 credit unit (SKS) is allocated 50 minutes for face-to-face meetings, 60 minutes for structured activities, and 60 minutes for independent study.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9931,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "For practicum courses, 1 credit unit (SKS) is allocated 170 minutes for activity.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.3528,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 3,
+      "num_supported": 3,
+      "claims": [
+        {
+          "claim": "The minimum passing grade for each field in the Comprehensive Exam TA is 60.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9964,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The final grade is calculated based on the average of the 4 fields tested.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.997,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Portfolio projects must be at most worked on in the last 6 months.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9874,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The required documents are the topic description, DKBS, and Academic Transcript.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.996,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The minimum number of supervision meetings with the PIC lecturer is four.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 4,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The supervision requirement is that students must be supervised by Evaluator 1, who becomes their supervisor, and they must attend the supervision process at least eight times.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.1577,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The presentation requirement is that students must present the progress of their undergraduate thesis work three times during the supervision process.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9761,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The class attendance requirement is that students must attend the TA class at least five times.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9966,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The three final TA grading components are weighted as follows: TA Pre-defense (35%), USTA Defense (55%), and Publication (Paper, Exhibition Poster) (10%).",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.1136,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The allowed program duration for the Research (Penelitian/Riset) MBKM track is 1-2 years, while for the Entrepreneurship (Kegiatan Wirausaha) MBKM track it is 1-2 semesters.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0009,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_08",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "A student can join external MBKM programs outside the university a maximum of two times (2 × 20 credit units).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The score from the field supervisor is counted when converting those activities into enrichment/advanced topics courses.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0087,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_01",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The two courses that explicitly offer certification are Network Administration and AI Computing Platform.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9881,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Network Administration offers certification from MikroTik, and AI Computing Platform offers certification from Huawei Certification HCIA-AI.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9814,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Face-to-face: 50 minutes, structured activities: 60 minutes, and independent activities: 60 minutes.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_03",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The minimum passing score in each field of the Comprehensive Exam form of the Undergraduate Thesis is 60.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0015,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "The three documents that may be uploaded are the topic description, DKBS, and Academic Transcript.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.995,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "These documents may be uploaded on the Undergraduate Thesis website (http://ta2.it.maranatha.edu/).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9963,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "A student reports supervision progress to the TA coordinator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.993,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The evidence recorded on the class minutes form is the presence of the PIC's signature and discussion material.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The field supervisor's contribution is 25% in regular courses/elective courses conversion and 100% in enrichment program course conversion.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0002,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The topic for the Regular Undergraduate Thesis route can be provided by a lecturer or the business world and industrial world (DUDI).",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.004,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "Students should meet their Research Group (RG) coordinator one semester before taking the STA course.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9974,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "draft_b_08",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "If an STA student is declared eligible at the seminar defense, they may register for the Undergraduate Thesis course (IN281) during the next semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.992,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Evaluator 1 becomes their supervisor.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9971,
+          "best_passage_idx": 0
+        }
+      ]
+    }
+  ],
+  "contexts_file": "data/cache/contexts_oracle.jsonl"
+}

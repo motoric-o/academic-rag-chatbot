@@ -25,6 +25,17 @@ from dataclasses import dataclass, field
 
 _nli_pipeline = None
 NLI_MODEL_ID = os.getenv("REGQA_NLI_MODEL", "cross-encoder/nli-deberta-v3-base")
+# Name recorded in outputs (e.g. the hub id when REGQA_NLI_MODEL points at a local snapshot).
+NLI_MODEL_LABEL = os.getenv("REGQA_NLI_MODEL_LABEL", NLI_MODEL_ID)
+# Premise granularity. "window" (default): each claim is checked against short windows
+# of 1-3 consecutive passage sentences (top WINDOW_TOP_K by lexical overlap over all fed
+# passages) and the max entailment is kept (SummaC-style). Cross-encoders trained on
+# MNLI/SNLI premises of 1-2 sentences under-detect entailment against 250-token passages
+# (verbatim sentences scored ~0.01). "passage": the original whole-passage premise.
+PREMISE_MODE = os.getenv("REGQA_NLI_PREMISE", "window")
+WINDOW_MAX_SENTS = 3
+WINDOW_TOP_K = 6
+MIN_CLAIM_WORDS = 3
 # (premise, hypothesis) -> entailment probability; shared across a batch so identical
 # answers (deterministic local repeats) are scored once.
 _ENTAILMENT_CACHE: dict[tuple[str, str], float] = {}
@@ -95,10 +106,68 @@ def split_into_claims(text: str) -> list[str]:
     if not text or text == "NOT_FOUND":
         return []
 
-    # Split on sentence-ending punctuation
-    sentences = re.split(r"(?<=[.!?])\s+", text)
-    # Filter out very short fragments (< 5 chars) and strip
-    return [s.strip() for s in sentences if len(s.strip()) >= 5]
+    # Split on sentence-ending punctuation and on line breaks (bullets / numbered lists)
+    pieces = re.split(r"(?<=[.!?])\s+|\n+", text)
+    claims: list[str] = []
+    for piece in pieces:
+        c = _clean_claim(piece)
+        # Headers and list fragments ("Background of the problem", "2.") are not
+        # verifiable statements; keep claims with at least MIN_CLAIM_WORDS words.
+        # Section headers ending in ":" introduce a list rather than assert something.
+        if c.endswith(":"):
+            continue
+        if len(re.findall(r"[A-Za-z0-9]+", c)) >= MIN_CLAIM_WORDS:
+            claims.append(c)
+    return claims
+
+
+def _clean_claim(text: str) -> str:
+    """Strip markdown emphasis, bullets and list numbering from a claim."""
+    t = text.replace("**", "").replace("__", "")
+    t = re.sub(r"^\s*(?:[*\-\u2022\u2013]+|\(?\d{1,2}[.)])\s+", "", t)
+    t = re.sub(r"\[(?:\d+\s*,?\s*)+\]", "", t)  # inline citation markers [1], [2, 3]
+    return re.sub(r"\s+", " ", t).strip()
+
+
+_WORD_RE = re.compile(r"[a-z0-9]+")
+_STOP = frozenset(
+    "the a an of to and or in on for is are be by with as at from that this it its "
+    "must may can will which who their there these those not no if than then also "
+    "students student".split()
+)
+
+
+def _content_tokens(text: str) -> set[str]:
+    return {w for w in _WORD_RE.findall(text.lower()) if w not in _STOP}
+
+
+def passage_windows(passage: str, max_sents: int = WINDOW_MAX_SENTS) -> list[str]:
+    """All windows of 1..max_sents consecutive sentences of a passage."""
+    sents = [s.strip() for s in re.split(r"(?<=[.!?;:])\s+|\n+", passage) if len(s.strip()) >= 3]
+    wins: list[str] = []
+    for i in range(len(sents)):
+        for n in range(1, max_sents + 1):
+            if i + n <= len(sents):
+                wins.append(" ".join(sents[i : i + n]))
+    return list(dict.fromkeys(wins)) or [passage]
+
+
+def candidate_premises(
+    claim: str, passages: list[str], top_k: int = WINDOW_TOP_K
+) -> list[tuple[int, str]]:
+    """(passage_idx, window) pairs most likely to entail ``claim`` (lexical recall)."""
+    ct = _content_tokens(claim)
+    nums = {w for w in ct if any(ch.isdigit() for ch in w)}
+    scored: list[tuple[float, int, int, str]] = []
+    for pidx, passage in enumerate(passages):
+        for widx, win in enumerate(passage_windows(passage)):
+            wt = _content_tokens(win)
+            hit = len(ct & wt) + 2 * len(nums & wt)
+            denom = len(ct) + 2 * len(nums) or 1
+            # Prefer shorter windows at equal recall (less distracting premise).
+            scored.append((hit / denom - 0.001 * len(wt), pidx, widx, win))
+    scored.sort(key=lambda x: (-x[0], x[1], x[2]))
+    return [(pidx, win) for _, pidx, _, win in scored[:top_k]]
 
 
 # ---------------------------------------------------------------------------
@@ -136,7 +205,6 @@ def _score_pairs(nli, pairs: list[tuple[str, str]], batch_size: int = 16) -> Non
         outputs = [nli(pl) for pl in payloads]
     for key, out in zip(todo, outputs, strict=True):
         _ENTAILMENT_CACHE[key] = _entailment_from_output(out)
-
 
 
 def check_faithfulness(
@@ -199,7 +267,11 @@ def check_faithfulness(
 
     # --- Run NLI model (batched, cached) ---
     nli = _get_nli_pipeline()
-    pairs = [(p, c) for c in claims for p in context_passages]
+    if PREMISE_MODE == "window":
+        premises = {c: candidate_premises(c, context_passages) for c in claims}
+    else:
+        premises = {c: list(enumerate(context_passages)) for c in claims}
+    pairs = [(p, c) for c in claims for _, p in premises[c]]
     _score_pairs(nli, pairs)
     claim_results: list[ClaimResult] = []
 
@@ -207,8 +279,8 @@ def check_faithfulness(
         best_entailment_score = 0.0
         best_label = "NEUTRAL"
         best_passage_idx = -1
-        for pidx, passage in enumerate(context_passages):
-            score = _ENTAILMENT_CACHE.get((passage, claim), 0.0)
+        for pidx, premise in premises[claim]:
+            score = _ENTAILMENT_CACHE.get((premise, claim), 0.0)
             if score > best_entailment_score:
                 best_entailment_score = score
                 best_label = "ENTAILMENT" if score >= threshold else "NEUTRAL"
@@ -322,7 +394,9 @@ def evaluate_faithfulness_batch(
 
     n = len(predictions) if predictions else 1
     return {
-        "nli_model": NLI_MODEL_ID if use_model else None,
+        "nli_model": NLI_MODEL_LABEL if use_model else None,
+        "premise_mode": PREMISE_MODE,
+        "window_top_k": WINDOW_TOP_K if PREMISE_MODE == "window" else None,
         "model_loaded": bool(use_model),
         "threshold": threshold,
         "mean_faithfulness": total_faithfulness / n,

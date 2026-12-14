@@ -489,8 +489,19 @@ def taxonomy_for_system(
 def run_faithfulness(
     system: dict[str, Any], rows: list[dict[str, Any]], contexts, threshold: float
 ) -> dict[str, Any] | None:
+    from regqa.evaluation import faithfulness as F
     from regqa.evaluation.faithfulness import evaluate_faithfulness_batch
 
+    # Resume: reuse a sidecar computed with the same NLI model + premise mode.
+    done = load_faithfulness(system)
+    if (
+        done
+        and done.get("nli_model") == F.NLI_MODEL_LABEL
+        and done.get("premise_mode", "passage") == F.PREMISE_MODE
+        and len(done["per_prediction"]) == len(rows)
+    ):
+        print("      (sidecar up to date, reused)", flush=True)
+        return done
     result = evaluate_faithfulness_batch(
         rows,
         threshold=threshold,
@@ -509,6 +520,47 @@ def load_faithfulness(system: dict[str, Any]) -> dict[str, Any] | None:
         return None
     data = json.loads(sidecar.read_text(encoding="utf-8"))
     return data if data.get("model_loaded", True) and data.get("per_prediction") else None
+
+
+def faith_summary(faith, items, faith_by_key) -> dict[str, Any] | None:
+    """Answered-only NLI metrics (NOT_FOUND / empty answers have no claims and are
+    "trivially faithful", which would inflate abstaining systems), split by answer
+    group so faithfulness is not confused with correctness."""
+    if not faith:
+        return None
+
+    def agg(sel):
+        fs = [
+            f
+            for i in items
+            if sel(i) and (f := faith_by_key.get((i.qid, i.repeat_idx))) and f["num_claims"] > 0
+        ]
+        if not fs:
+            return None
+        return {
+            "n": len(fs),
+            "faithfulness": round(sum(f["faithfulness_score"] for f in fs) / len(fs), 4),
+            "hallucination_rate": round(sum(f["hallucination_flag"] for f in fs) / len(fs), 4),
+            "claims": sum(f["num_claims"] for f in fs),
+        }
+
+    answered = agg(lambda i: True)
+    return {
+        "nli_model": faith.get("nli_model"),
+        "premise_mode": faith.get("premise_mode", "passage"),
+        "n": faith["num_predictions"],
+        "n_answered": answered["n"] if answered else 0,
+        "mean_faithfulness": answered["faithfulness"] if answered else None,
+        "hallucination_rate": answered["hallucination_rate"] if answered else None,
+        "mean_faithfulness_incl_abstain": round(faith["mean_faithfulness"], 4),
+        "by_group": {
+            "correct": agg(
+                lambda i: i.answer_class in ("correct_grounded", "correct_weak_citation")
+            ),
+            "partial": agg(lambda i: i.answer_class == "partial"),
+            "wrong": agg(lambda i: i.answer_class in ("incorrect", "false_answer")),
+        },
+    }
 
 
 def load_judge() -> dict[str, Any] | None:
@@ -599,15 +651,7 @@ def main() -> None:
                 "latency_p50_s": lat[len(lat) // 2] if lat else None,
                 "e5": e5,
                 "error_taxonomy": tax,
-                "faithfulness": (
-                    {
-                        "mean_faithfulness": round(faith["mean_faithfulness"], 4),
-                        "hallucination_rate": round(faith["hallucination_rate"], 4),
-                        "n": faith["num_predictions"],
-                    }
-                    if faith
-                    else None
-                ),
+                "faithfulness": faith_summary(faith, items, faith_by_key),
             }
         )
         for qt, row in e5["by_type"].items():
@@ -755,6 +799,8 @@ def main() -> None:
             "auditOk": summary["processing_audit_ok"],
             "faithfulnessStatus": summary["faithfulness_status"],
             "judgeStatus": summary["judge_status"],
+            "judgeModel": (summary["judge"] or {}).get("judge_model"),
+            "judgeByClass": (summary["judge"] or {}).get("rating_by_answer_class"),
             "systems": [
                 {
                     "key": s["key"],
@@ -928,22 +974,44 @@ def render_report(summary: dict[str, Any], audits: list[dict[str, Any]]) -> str:
         "\nTemuan: Qwen3-1.7B (semua presisi) tidak pernah menulis `NOT_FOUND` persis — ia menulis `NOT_FOUND` lalu menambahkan `Sources: [n]`, sehingga parser mencatat `abstained = false`. Menurut kontrak §8 jawaban ini tetap salah, tetapi secara isi model sebenarnya menolak; jadi angka *abstention recall 0%* untuk 1.7B pada laporan Member B adalah **pelanggaran format**, bukan halusinasi.\n"
     )
     if summary["faithfulness_status"] != "pending":
+        f0 = next((s["faithfulness"] for s in summary["systems"] if s["faithfulness"]), {})
         add("## 7. NLI Faithfulness\n")
-        add("| Sistem | Mean faithfulness | Hallucination rate | n |")
-        add("|---|---:|---:|---:|")
+        add(
+            f"Model NLI `{f0.get('nli_model')}`, premis `{f0.get('premise_mode')}` (jendela 1–3 kalimat passage, 6 kandidat teratas per klaim, P(entailment) ≥ 0,5). "
+            "Hanya jawaban yang memuat klaim (bukan NOT_FOUND/kosong) yang dihitung; *hallucination rate* = proporsi jawaban dengan ≥1 klaim yang tidak di-entail. "
+            "Faithfulness ≠ benar: jawaban salah bisa setia pada konteks (mengutip pasal yang salah), maka dirinci per kelompok kelas.\n"
+        )
+        add(
+            "| Sistem | n dijawab | Faithfulness | Halusinasi (≥1 klaim) | Faithful · benar (K1–K2) | · sebagian (K4) | · salah (K8–K9) |"
+        )
+        add("|---|---:|---:|---:|---:|---:|---:|")
         for s in summary["systems"]:
             f = s["faithfulness"]
             if f:
+                g = f.get("by_group") or {}
+
+                def cell(k: str, g=g) -> str:
+                    return pct(g[k]["faithfulness"]) + f" (n={g[k]['n']})" if g.get(k) else "–"
+
                 add(
-                    f"| `{s['key']}` | {pct(f['mean_faithfulness'])} | {pct(f['hallucination_rate'])} | {f['n']} |"
+                    f"| `{s['key']}` | {f['n_answered']} | {pct(f['mean_faithfulness'])} | {pct(f['hallucination_rate'])} | {cell('correct')} | {cell('partial')} | {cell('wrong')} |"
                 )
+        add("")
     else:
         add("## 7. NLI Faithfulness & LLM Judge\n")
         add(
             "Belum dijalankan di workspace ini (model `cross-encoder/nli-deberta-v3-base` dan API Gemini butuh akses jaringan ke huggingface.co / generativelanguage.googleapis.com). Jalankan `python scripts/evaluate_week4_test.py --faithfulness` dan `python scripts/run_judge_week4.py` (lihat docs/MEMBER_D_WEEK4_REPORT.md §9); tabel ini dan dashboard terisi otomatis.\n"
         )
     if summary["judge_status"] == "done":
-        add("## 8. LLM Judge (Gemini) — divalidasi terhadap strict key-fact\n")
+        jm = summary["judge"] or {}
+        add("## 8. LLM Judge — divalidasi terhadap strict key-fact\n")
+        mc = jm.get("rating_method_counts") or {}
+        add(
+            f"Judge: `{jm.get('judge_model')}` · rubrik 0/1/2 (`BATCH_JUDGE_SYSTEM_PROMPT`) · "
+            f"{jm.get('n_items_rated')} jawaban unik dinilai ({mc.get('llm', 0)} oleh LLM, "
+            f"{mc.get('rule', 0)} jawaban trivial NOT_FOUND/kosong oleh aturan) lalu dipetakan ke "
+            f"{jm.get('n_predictions')} prediksi. Judge bukan model yang diuji.\n"
+        )
         add("| Sistem | n | Rata-rata (0-2) | Rating 2 | Setuju dgn strict | Kappa |")
         add("|---|---:|---:|---:|---:|---:|")
         for s in summary["systems"]:
@@ -953,6 +1021,22 @@ def render_report(summary: dict[str, Any], audits: list[dict[str, Any]]) -> str:
                     f"| `{s['key']}` | {j['n_rated']} | {j['mean_rating']:.2f} | {pct(j['full_correct_rate'])} | {pct(j['agreement_with_strict'])} | {j['kappa_with_strict']} |"
                 )
         add("")
+        by_cls = jm.get("rating_by_answer_class") or {}
+        if by_cls:
+            add("### Rating judge per kelas jawaban (K1–K11)\n")
+            add("| Kelas | n | Rating 0 | Rating 1 | Rating 2 |")
+            add("|---|---:|---:|---:|---:|")
+            for c in CLASS_ORDER:
+                d = by_cls.get(c)
+                if not d:
+                    continue
+                n = sum(d.values())
+                add(
+                    f"| {ANSWER_CLASSES[c]['code']} {ANSWER_CLASSES[c]['label_id']} | {n} | "
+                    + " | ".join(pct(d.get(k, 0) / n) for k in ("0", "1", "2"))
+                    + " |"
+                )
+            add("")
     return "\n".join(L) + "\n"
 
 

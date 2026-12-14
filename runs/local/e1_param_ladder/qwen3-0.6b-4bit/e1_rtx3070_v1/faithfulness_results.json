@@ -1,0 +1,3380 @@
+{
+  "nli_model": "cross-encoder/nli-deberta-v3-base@6c749ce",
+  "premise_mode": "window",
+  "window_top_k": 6,
+  "model_loaded": true,
+  "threshold": 0.5,
+  "mean_faithfulness": 0.990909090909091,
+  "mean_faithfulness_answered": 0.0,
+  "n_answered": 3,
+  "hallucination_rate": 0.00909090909090909,
+  "num_predictions": 330,
+  "per_prediction": [
+    {
+      "qid": "test_a_01",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_06",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_08",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_09",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_10",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_11",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_12",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_13",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_14",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_15",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_16",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_17",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_18",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_19",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_20",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_21",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_22",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_23",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_24",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_25",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_26",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_27",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_01",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_06",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_08",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_09",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_10",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_11",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_12",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_13",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_14",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_15",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_16",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 3,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "Ethical Hacking 1 (IN268) has 4 credit units and requires prerequisites IN221 Network Architecture and Security as well as IN222 Modern Computer Architecture.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0044,
+          "best_passage_idx": 2
+        },
+        {
+          "claim": "Ethical Hacking 2 (IN274) also has 4 credit units and requires the same prerequisites.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0003,
+          "best_passage_idx": 2
+        },
+        {
+          "claim": "There are separate practicum credit units for each course.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0098,
+          "best_passage_idx": 3
+        }
+      ]
+    },
+    {
+      "qid": "test_c_17",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_18",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_19",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_20",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_21",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_22",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_23",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_24",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_25",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_26",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_27",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_28",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_01",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_06",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_08",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_09",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_10",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_11",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_12",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_13",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_14",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_15",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_16",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_17",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_18",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_19",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_20",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_21",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_22",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_23",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_24",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_25",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_26",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_27",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_28",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_01",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_06",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_08",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_09",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_10",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_11",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_12",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_13",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_14",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_15",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_16",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_17",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_18",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_19",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_20",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_21",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_22",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_23",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_24",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_25",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_26",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_27",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_01",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_06",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_08",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_09",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_10",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_11",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_12",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_13",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_14",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_15",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_16",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_17",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_18",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_19",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_20",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_21",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_22",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_23",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_24",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_25",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_26",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_27",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_01",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_06",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_08",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_09",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_10",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_11",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_12",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_13",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_14",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_15",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_16",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 3,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "Ethical Hacking 1 (IN268) has 4 credit units and requires prerequisites IN221 Network Architecture and Security as well as IN222 Modern Computer Architecture.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0044,
+          "best_passage_idx": 2
+        },
+        {
+          "claim": "Ethical Hacking 2 (IN274) also has 4 credit units and requires the same prerequisites.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0003,
+          "best_passage_idx": 2
+        },
+        {
+          "claim": "There are separate practicum credit units for each course.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0098,
+          "best_passage_idx": 3
+        }
+      ]
+    },
+    {
+      "qid": "test_c_17",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_18",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_19",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_20",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_21",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_22",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_23",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_24",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_25",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_26",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_27",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_28",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_01",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_06",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_08",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_09",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_10",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_11",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_12",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_13",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_14",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_15",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_16",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_17",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_18",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_19",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_20",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_21",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_22",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_23",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_24",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_25",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_26",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_27",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_28",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_01",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_06",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_08",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_09",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_10",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_11",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_12",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_13",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_14",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_15",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_16",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_17",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_18",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_19",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_20",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_21",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_22",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_23",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_24",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_25",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_26",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_27",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_01",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_06",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_08",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_09",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_10",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_11",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_12",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_13",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_14",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_15",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_16",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_17",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_18",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_19",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_20",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_21",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_22",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_23",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_24",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_25",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_26",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_a_27",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_01",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_06",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_08",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_09",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_10",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_11",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_12",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_13",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_14",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_15",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_16",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 3,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "Ethical Hacking 1 (IN268) has 4 credit units and requires prerequisites IN221 Network Architecture and Security as well as IN222 Modern Computer Architecture.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0044,
+          "best_passage_idx": 2
+        },
+        {
+          "claim": "Ethical Hacking 2 (IN274) also has 4 credit units and requires the same prerequisites.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0003,
+          "best_passage_idx": 2
+        },
+        {
+          "claim": "There are separate practicum credit units for each course.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0098,
+          "best_passage_idx": 3
+        }
+      ]
+    },
+    {
+      "qid": "test_c_17",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_18",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_19",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_20",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_21",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_22",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_23",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_24",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_25",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_26",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_27",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_c_28",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_01",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_06",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_08",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_09",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_10",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_11",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_12",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_13",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_14",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_15",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_16",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_17",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_18",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_19",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_20",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_21",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_22",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_23",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_24",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_25",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_26",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_27",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_d_28",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_01",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_06",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_08",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_09",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_10",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_11",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_12",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_13",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_14",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_15",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_16",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_17",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_18",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_19",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_20",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_21",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_22",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_23",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_24",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_25",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_26",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "test_b_27",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    }
+  ]
+}

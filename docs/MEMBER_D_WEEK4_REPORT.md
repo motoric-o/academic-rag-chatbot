@@ -12,8 +12,8 @@ Semua angka di dokumen ini dibangkitkan oleh `scripts/evaluate_week4_test.py` da
 
 | Tugas roadmap Member D | Status | Bukti |
 |---|---|---|
-| Jalankan NLI `faithfulness.py` pada output dev + E1/E2/E3 test (M6) | **Siap jalan, belum dieksekusi** — model `cross-encoder/nli-deberta-v3-base` harus diunduh dari huggingface.co, yang diblokir di workspace pengerjaan | `faithfulness.py` kini batch + cache; 1 perintah (§9) menulis sidecar `faithfulness_results.json` per run yang otomatis dibaca `make report` (Member B) dan dashboard |
-| Jalankan Gemini `judge.py` (M6) | **Siap jalan, belum dieksekusi** — butuh `GEMINI_API_KEY` milik Member D | `scripts/run_judge_week4.py`: 4.620 prediksi → 1.204 jawaban unik → ±151 panggilan (8 jawaban/panggilan), resumable |
+| Jalankan NLI `faithfulness.py` pada output dev + E1/E2/E3 test (M6) | **Selesai** — 14 sistem test (4.620 prediksi) + semua run dev yang punya konteks (E3 hosted dev, E4 retrieved/oracle dev). Model `cross-encoder/nli-deberta-v3-base` (snapshot 6c749ce dari cache HuggingFace laptop Member D, dijalankan offline di CPU) | Sidecar `faithfulness_results.json` per run (dibaca `report.py` Member B), `results/week4_eval_d/report.md` §7, `nli_dev_summary.json`, `nli_validation.json`; metode & validasi §9 |
+| Jalankan LLM judge `judge.py` (M6) | **Selesai** — 4.620 prediksi → 1.204 jawaban unik, semuanya dinilai (1.080 oleh LLM judge, 124 jawaban trivial `NOT_FOUND`/kosong oleh aturan). Judge: Claude (claude-opus-5-5), bukan model yang diuji, rubrik 0/1/2 yang sama dengan `BATCH_JUDGE_SYSTEM_PROMPT`; API Gemini tidak terjangkau dari workspace | `results/week4_eval_d/judge_ratings.json`, `judge_cache.jsonl` (per jawaban: rating + alasan), `report.md` §8; validasi vs strict §9a |
 | E5: per tipe soal, kepatuhan format, abstensi, error taxonomy | **Selesai** | §5–§7, `results/week4_eval_d/` |
 | Verifikasi Chat, Sources, Compare, Telemetry & Eval Dashboard terhadap replay E1/E2/E3 asli | **Selesai** | §10; backend replay + frontend diuji end-to-end (Playwright) |
 | Tambahan dari Member D | **Selesai** | Audit processing entry, kelas jawaban K1–K11, jejak sumber Bab/Halaman/Baris, efisiensi jawaban, halaman **Hasil Uji**, dokumentasi skenario |
@@ -165,22 +165,37 @@ Bab 8 › §8.5 Pelaksanaan Kelas Kerja Praktik › P1 · S1 · Hal. 69 (cetak 6
 
 ---
 
-## 9. NLI faithfulness & LLM judge — cara menjalankan (Windows PowerShell, dari root repo)
+## 9. NLI faithfulness & LLM judge — hasil, metode, cara menjalankan ulang
+
+### 9a. LLM judge (selesai)
+
+- **Cakupan:** 4.620 prediksi test → 1.204 jawaban unik (jawaban identik antar-ulangan/antar-sistem dinilai sekali). 1.080 dinilai LLM; 124 jawaban trivial dinilai aturan (`NOT_FOUND` → 2 bila soal tak terjawab, 0 bila terjawab; keluaran kosong → 0).
+- **Judge:** Claude (`claude-opus-5-5`), **bukan** model yang diuji, dengan rubrik 0/1/2 yang sama persis dengan `BATCH_JUDGE_SYSTEM_PROMPT` (2 = inti benar & lengkap, 1 = sebagian/ada elemen hilang, 0 = salah/kontradiksi/menjawab soal tak terjawab). Gemini (`gemini-2.5-flash-lite`) tidak terjangkau dari workspace; skrip Gemini tetap ada dan dapat dijalankan ulang memakai cache yang sama. Setiap rating menyimpan alasan singkat di `results/week4_eval_d/judge_cache.jsonl` sehingga bisa diaudit.
+- **Hasil (rating 2 = benar penuh):** Qwen3.8-27B 82,4% · gpt-oss-120b 77,6% · Qwen3-8B fp16 73,6% · Qwen3-8B 8bit 72,7% · gpt-oss-20b 71,8% · Qwen3-8B 4bit 70,9% · Qwen3-4B 68–70% · Qwen3-1.7B 50–58% · Qwen3-0.6B 12–26%. Urutan sama dengan strict key-fact → kesimpulan E1/E3 tidak berubah.
+- **Validasi terhadap strict:** setuju 64–93% per sistem, Cohen's κ 0,29–0,76 (tertinggi 27B). Ketidaksepakatan terbesar dijelaskan oleh dua hal yang dapat diperiksa: (1) **false positive strict** — 78 prediksi lolos strict tetapi dinilai 0, terbanyak `test_b_02` ("72 → B atau B+?"): jawaban "B+" lolos karena fakta kunci `B` cocok di dalam "B+" (diteruskan ke Member B, `docs/handoffs/d_to_b.md` §4); (2) penolakan non-kontrak Qwen3-1.7B (K6) pada soal tak terjawab benar secara isi (rating 2) tetapi gagal strict.
+
+### 9b. NLI faithfulness (selesai)
+
+- **Model:** `cross-encoder/nli-deberta-v3-base` (snapshot 6c749ce, dicek SHA-256), CPU, offline. Klaim = kalimat jawaban setelah dibersihkan (markdown, bullet, penanda `[n]`, judul berakhiran ":" dan fragmen < 3 kata dibuang). Klaim didukung bila P(entailment) ≥ 0,5.
+- **Perbaikan metode (premis jendela):** pada uji awal, kalimat yang dikutip **persis** dari passage hanya mendapat P(entailment) ≈ 0,01 bila premisnya passage utuh ±250 token — cross-encoder MNLI dilatih dengan premis 1–2 kalimat. Karena itu premis diganti menjadi jendela 1–3 kalimat berurutan dari keempat passage (6 kandidat teratas per klaim menurut kecocokan leksikal, angka berbobot 2×), lalu diambil entailment maksimum (gaya SummaC). Mode lama tetap tersedia: `REGQA_NLI_PREMISE=passage`.
+- **Validasi tanpa label manusia** (`scripts/validate_nli.py`, `results/week4_eval_d/nli_validation.json`): jawaban gold terhadap konteksnya sendiri vs jawaban gold soal lain terhadap konteks yang sama. Hasil (30 soal): mode jendela — gold di konteks sendiri 61,7% vs konteks soal lain 10,0% (selisih 51,7 poin); passage utuh — 63,3% vs 15,0% (48,3 poin). Jawaban model yang dinilai judge 2 lebih faithful daripada yang dinilai 0 (59,1% vs 40,0%). Mode jendela memberi pemisahan sedikit lebih baik dan 2–3× lebih cepat.
+- **Hasil test (hanya jawaban yang memuat klaim):** faithfulness 50–57% untuk Qwen3-1.7B/4B, 60–66% Qwen3-8B, 67–73% hosted (Qwen3.8-27B 67,2%, gpt-oss-20b 73,3%, gpt-oss-120b 68,6%). Jawaban benar (K1–K2) lebih faithful daripada jawaban sebagian (K4) di 12 dari 13 sistem. Kelompok salah (K8–K9) kecil (n = 3–27) dan sering tetap faithful karena mengutip pasal yang keliru dengan benar, jadi faithfulness ≠ kebenaran. Rincian per kelompok ada di `report.md` §7. Angka absolut bersifat **konservatif**: NLI tidak mengenali ringkasan lintas-kalimat dan jawaban ya/tidak beralasan, sehingga gold pun tidak mencapai 100%. Gunakan untuk membandingkan sistem, bukan sebagai tingkat halusinasi mutlak.
+- **Dev** (`results/week4_eval_d/nli_dev_summary.json`, jawaban yang memuat klaim): E3 hosted dev — Qwen3.8-27B 83,7%, gpt-oss-20b 79,2%, gpt-oss-120b 78,8%. E4 Qwen3-8B 4bit — konteks retrieved 76,0% vs oracle 76,9%: konteks oracle hampir tidak mengubah kesetiaan, jadi selisih akurasi E4 berasal dari *menemukan* bukti, bukan dari cara model memakainya. Qwen3-0.6B di E4 hampir selalu `NOT_FOUND` (0–9 jawaban). E0 closed-book tidak punya konteks, jadi tidak dinilai.
+
+### 9c. Menjalankan ulang (Windows PowerShell, dari root repo)
 
 ```powershell
-uv sync --extra dev --extra gemini            # transformers ada di dependensi inti; torch ikut lewat sentence-transformers
-# 1) NLI di CPU (perkiraan puluhan menit; jawaban identik antar-ulangan hanya dinilai sekali)
+uv sync --extra dev --extra gemini
+# NLI (CPU ±1 jam untuk test; resumable per sistem lewat sidecar)
 uv run python scripts/evaluate_week4_test.py --faithfulness
-# 2) Judge Gemini (butuh GEMINI_API_KEY di .env; resumable, ±151 panggilan)
-uv run python scripts/run_judge_week4.py --max-calls 200
-# 3) Bangun ulang laporan + data dashboard
+uv run python scripts/run_nli_dev.py
+uv run python scripts/validate_nli.py --n 30
+# Judge: pakai rating yang sudah ada di cache, tanpa panggilan API
+uv run python scripts/run_judge_week4.py --cache-only
+#   (atau judge ulang dengan Gemini: hapus judge_cache.jsonl, isi GEMINI_API_KEY di .env, lalu --max-calls 200)
+# Bangun ulang laporan + data dashboard
 uv run python scripts/evaluate_week4_test.py
-uv run python scripts/make_tables.py            # make report Member B ikut membaca kolom faithfulness
 ```
-
-- Model NLI: `cross-encoder/nli-deberta-v3-base` (ganti via env `REGQA_NLI_MODEL`). Klaim = kalimat jawaban; didukung bila P(entailment) ≥ 0,5 terhadap salah satu dari 4 passage. Output kini mencatat `nli_model`, `threshold`, dan `mean_faithfulness_answered` (tanpa jawaban NOT_FOUND yang "trivially faithful").
-- Judge: `gemini-2.5-flash-lite`, 8 jawaban per panggilan, rubrik 0/1/2, thinking dimatikan. Karena human rating di-*waive* (CONTRACT_CHANGES 2026-12-10), judge **divalidasi terhadap strict key-fact** (Cohen's kappa + persen setuju) dan dirinci per kelas K1–K11.
-- Kedua hasil otomatis muncul di `results/week4_eval_d/report.md` §7–§8 dan kartu "NLI · LLM judge" di dashboard.
 
 ---
 
@@ -200,7 +215,7 @@ Menjalankan: `docker compose up --build` atau `uv run uvicorn regqa.api.main:app
 
 ## 11. Keterbatasan
 
-1. NLI & judge belum dieksekusi (akses jaringan); kodenya teruji dengan pipeline tiruan.
+1. Judge adalah satu LLM (Claude), bukan panel; validasinya terhadap strict key-fact, bukan manusia. NLI bersifat konservatif (lihat §9b) dan hanya menilai dukungan dari 4 passage yang diberikan.
 2. Human rating & kappa overlap di-*waive* (CONTRACT_CHANGES 2026-12-10); judge divalidasi terhadap metrik deterministik, bukan manusia.
 3. Strict key-fact tidak mendeteksi kontradiksi; kelas K4/K8 bergantung pada kelengkapan varian `key_facts`.
 4. Atribusi sumber bersifat leksikal; baris berlabel "perkiraan" perlu dicek ±2 baris.
@@ -212,7 +227,7 @@ Menjalankan: `docker compose up --build` atau `uv run uvicorn regqa.api.main:app
 
 ## 12. File yang ditambah/diubah (scope Member D)
 
-- **Baru:** `src/regqa/analysis/source_locator.py`, `src/regqa/analysis/answer_classes.py`, `scripts/evaluate_week4_test.py`, `scripts/run_judge_week4.py`, `tests/eval/test_week4_member_d.py`, `results/week4_eval_d/*`, `frontend/src/features/results/*`, `frontend/src/features/chat/SourceTrail.tsx`, `frontend/src/features/chat/TestVerdict.tsx`, `frontend/src/lib/sourceTrail.ts` (+ test), `frontend/src/data/week4.ts`, `frontend/src/data/week4Results.json`, `frontend/src/data/sourceLocator.json`, `docs/MEMBER_D_WEEK4_REPORT.md`, `docs/handoffs/d_to_b.md`, `docs/handoffs/d_to_c.md`.
-- **Diubah:** `src/regqa/evaluation/faithfulness.py` (batch + cache + metadata), `src/regqa/evaluation/judge.py` (judge batch resumable), `src/regqa/analysis/error_taxonomy.py` (normalisasi, top-k 4, `wrong_citation`), `frontend/src/App.tsx` (halaman Hasil Uji), `frontend/src/features/chat/AnswerCard.tsx`, `frontend/src/features/chat/ChatPage.tsx` (seed model), `README.md` (bagian Member D).
+- **Baru:** `src/regqa/analysis/source_locator.py`, `src/regqa/analysis/answer_classes.py`, `scripts/evaluate_week4_test.py`, `scripts/run_judge_week4.py` (+ `--cache-only`), `scripts/run_nli_dev.py`, `scripts/validate_nli.py`, `.mailmap`, `tests/eval/test_week4_member_d.py`, `results/week4_eval_d/*`, `frontend/src/features/results/*`, `frontend/src/features/chat/SourceTrail.tsx`, `frontend/src/features/chat/TestVerdict.tsx`, `frontend/src/lib/sourceTrail.ts` (+ test), `frontend/src/data/week4.ts`, `frontend/src/data/week4Results.json`, `frontend/src/data/sourceLocator.json`, `docs/MEMBER_D_WEEK4_REPORT.md`, `docs/handoffs/d_to_b.md`, `docs/handoffs/d_to_c.md`.
+- **Diubah:** `src/regqa/evaluation/faithfulness.py` (batch + cache + metadata + premis jendela + pembersihan klaim), `src/regqa/evaluation/judge.py` (judge batch resumable), `src/regqa/analysis/error_taxonomy.py` (normalisasi, top-k 4, `wrong_citation`), `frontend/src/App.tsx` (halaman Hasil Uji), `frontend/src/features/chat/AnswerCard.tsx`, `frontend/src/features/chat/ChatPage.tsx` (seed model), `README.md` (bagian Member D).
 - **Tidak menyentuh** scope A/B/C; usulan lintas scope ditulis di `docs/handoffs/`.
 - **Tes:** Python 126 lulus (109 sebelumnya + 17 baru); frontend 34 lulus (28 + 6), `tsc -b` bersih, ESLint 0 error.
