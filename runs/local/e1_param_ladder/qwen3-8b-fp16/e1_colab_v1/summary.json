@@ -1,0 +1,13 @@
+{
+  "exp_name": "e1_param_ladder",
+  "model_name": "qwen3-8b-fp16",
+  "run_id": "e1_colab_v1",
+  "split": "test",
+  "answerable_only": false,
+  "total_questions": 110,
+  "repeats": 3,
+  "top_k_context": 4,
+  "total_records": 330,
+  "stopped_for_quota": false,
+  "output_file": "runs/local/e1_param_ladder/qwen3-8b-fp16/e1_colab_v1/predictions.jsonl"
+}

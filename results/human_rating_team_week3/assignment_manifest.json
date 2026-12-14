@@ -1,0 +1,114 @@
+{
+  "n_unique_items": 64,
+  "n_overlap_items": 13,
+  "overlap_ratio_actual": 0.2031,
+  "per_rater_counts": {
+    "A": 19,
+    "B": 20,
+    "C": 19,
+    "D": 19
+  },
+  "per_system_sampled": {
+    "qwen3-0.6b-4bit (4bit)": 32,
+    "qwen3-8b-4bit (4bit)": 32
+  },
+  "files": {
+    "A": "results\\human_rating_team_week3\\ratings_A.csv",
+    "B": "results\\human_rating_team_week3\\ratings_B.csv",
+    "C": "results\\human_rating_team_week3\\ratings_C.csv",
+    "D": "results\\human_rating_team_week3\\ratings_D.csv"
+  },
+  "overlap_pairs": [
+    {
+      "qid": "dev_a_05",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "rater_1": "A",
+      "rater_2": "B"
+    },
+    {
+      "qid": "dev_c_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "rater_1": "B",
+      "rater_2": "C"
+    },
+    {
+      "qid": "draft_b_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "rater_1": "C",
+      "rater_2": "D"
+    },
+    {
+      "qid": "dev_d_05",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "rater_1": "D",
+      "rater_2": "A"
+    },
+    {
+      "qid": "dev_a_04",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "rater_1": "A",
+      "rater_2": "B"
+    },
+    {
+      "qid": "dev_a_07",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "rater_1": "B",
+      "rater_2": "C"
+    },
+    {
+      "qid": "dev_a_06",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "rater_1": "C",
+      "rater_2": "D"
+    },
+    {
+      "qid": "dev_d_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "rater_1": "D",
+      "rater_2": "A"
+    },
+    {
+      "qid": "draft_b_02",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "rater_1": "A",
+      "rater_2": "B"
+    },
+    {
+      "qid": "draft_b_07",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "rater_1": "B",
+      "rater_2": "C"
+    },
+    {
+      "qid": "dev_a_04",
+      "model": "qwen3-8b-4bit",
+      "precision": "4bit",
+      "rater_1": "C",
+      "rater_2": "D"
+    },
+    {
+      "qid": "dev_d_03",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "rater_1": "D",
+      "rater_2": "A"
+    },
+    {
+      "qid": "dev_a_02",
+      "model": "qwen3-0.6b-4bit",
+      "precision": "4bit",
+      "rater_1": "A",
+      "rater_2": "B"
+    }
+  ]
+}

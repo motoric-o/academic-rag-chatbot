@@ -1,0 +1,11 @@
+# E3 (Hosted Dev): Hosted open-weight models on frozen dev contexts (Week 3)
+name: "e3_hosted_dev"
+description: "Hosted Groq open-weight models (GPT-OSS-20B, GPT-OSS-120B, Qwen 27B) on dev split"
+split: "dev"
+use_context: true
+contexts_cache_path: "data/cache/contexts.jsonl"
+repeats: 3
+models:
+  - "configs/models/hosted_groq_gpt_oss_20b.yaml"
+  - "configs/models/hosted_groq_gpt_oss_120b.yaml"
+  - "configs/models/hosted_groq_qwen_27b.yaml"

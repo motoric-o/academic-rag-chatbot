@@ -1,0 +1,9 @@
+# E2 (Remaining 2 models): 1.7B 8-bit and 4B 8-bit (the other 8 E2 configs are already in E1)
+name: "e2_quantization"
+description: "Remaining 8-bit quantization configs (1.7B 8-bit, 4B 8-bit) on locked test split"
+split: "test"
+use_context: true
+repeats: 3
+models:
+  - "configs/models/local_qwen3_1.7b_8bit.yaml"
+  - "configs/models/local_qwen3_4b_8bit.yaml"

@@ -1,0 +1,17 @@
+{
+  "model": "hosted_groq_gpt_oss_120b",
+  "precision": "MXFP4",
+  "hardware_label": "hosted",
+  "n_samples": 120,
+  "load_time_s": null,
+  "peak_vram_mb": null,
+  "latency_p50_s": 6.3319,
+  "latency_p95_s": 9.8281,
+  "tokens_per_sec": 16.03,
+  "mean_tokens_in": 1135.38,
+  "mean_tokens_out": 88.89,
+  "is_reference_hardware": false,
+  "latency_status": "measured",
+  "error_count": 0,
+  "warmup_excluded": 0
+}

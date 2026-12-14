@@ -1,0 +1,50 @@
+qid,model,precision,answer,rating,rater,notes
+dev_c_01,qwen3-0.6b-4bit,4bit,,,,
+dev_c_02,qwen3-0.6b-4bit,4bit,,,,
+dev_c_03,qwen3-0.6b-4bit,4bit,NOT_FOUND,,,
+dev_c_04,qwen3-0.6b-4bit,4bit,NOT_FOUND,,,
+dev_c_05,qwen3-0.6b-4bit,4bit,"Sources: [1], [2], [3], [4].",,,
+dev_c_06,qwen3-0.6b-4bit,4bit,NOT_FOUND,,,
+dev_c_07,qwen3-0.6b-4bit,4bit,,,,
+dev_c_08,qwen3-0.6b-4bit,4bit,NOT_FOUND,,,
+dev_a_01,qwen3-0.6b-4bit,4bit,NOT_FOUND,,,
+dev_a_02,qwen3-0.6b-4bit,4bit,NOT_FOUND,,,
+dev_a_03,qwen3-0.6b-4bit,4bit,,,,
+dev_a_04,qwen3-0.6b-4bit,4bit,NOT_FOUND,,,
+dev_a_05,qwen3-0.6b-4bit,4bit,NOT_FOUND,,,
+dev_a_06,qwen3-0.6b-4bit,4bit,NOT_FOUND,,,
+dev_a_07,qwen3-0.6b-4bit,4bit,NOT_FOUND,,,
+dev_a_08,qwen3-0.6b-4bit,4bit,NOT_FOUND,,,
+dev_d_01,qwen3-0.6b-4bit,4bit,,,,
+dev_d_02,qwen3-0.6b-4bit,4bit,,,,
+dev_d_03,qwen3-0.6b-4bit,4bit,,,,
+dev_d_04,qwen3-0.6b-4bit,4bit,NOT_FOUND,,,
+dev_c_01,qwen3-8b-4bit,4bit,"Minimum credit units: 60, Minimum cumulative GPA: ≥ 2.0",,,
+dev_c_02,qwen3-8b-4bit,4bit,1. KP participants must report to the main supervisor at least 8 times per semester and the field supervisor at least 3 times per semester.,,,
+dev_c_03,qwen3-8b-4bit,4bit,The penalty for not fulfilling the minimum guidance sessions for Practical Work is a reduction of one grade in the student's final grade.,,,
+dev_c_04,qwen3-8b-4bit,4bit,The minimum credit units requirement for a student to register for Undergraduate Thesis is 120 credit units.,,,
+dev_c_05,qwen3-8b-4bit,4bit,The canonical course code for Practical Work is IN270 and for Undergraduate Thesis Seminar is IN280.,,,
+dev_c_06,qwen3-8b-4bit,4bit,The minimum grade required in Practical Work (IN270) as a prerequisite to take Undergraduate Thesis is C.,,,
+dev_c_07,qwen3-8b-4bit,4bit,The required courses are allocated 113 credit units and the elective courses are allocated 31 credit units.,,,
+dev_c_08,qwen3-8b-4bit,4bit,Students must attend Practical Work class meetings and meet with the Practical Work coordinator for three hours per week.,,,
+dev_a_01,qwen3-8b-4bit,4bit,"Yes, the Undergraduate Thesis course (IN281) cannot be selected for the MBKM learning outside the university system.",,,
+dev_a_02,qwen3-8b-4bit,4bit,"The grade conversion requirements for required/elective courses state that the job description must be relevant to the material and competencies of the course to be converted. For enrichment program courses, there are no specific grade conversion requirements mentioned, but the grade conversion for MBKM to enrichment program/advanced topics courses is based on the grade from the field supervisor, with the final grade calculated using the guidelines in Table 15. Each enrichment internship course (IN27A, IN27B, IN27C, IN27D, IN27E) has 8 or 4 credit units, as specified in Table 13.",,,
+dev_a_03,qwen3-8b-4bit,4bit,"The final grade calculation weights for regular/elective course conversion are as follows: Field supervisor (25%), Academic supervisor (25%), Head examiner (25%), and Examining member (25%).",,,
+dev_a_04,qwen3-8b-4bit,4bit,"The types of Practical Work permitted are creating programs/applications according to the provisions determined by the Research Group (RG) Computer Technology and Software Engineering, RG Enterprise System, and RG Intelligence System.",,,
+dev_a_05,qwen3-8b-4bit,4bit,"The procedure for taking Practical Work involves the following steps:
+
+1. Submitting the KP Proposal along with the Practical Work Application Form, Practical Work Certificate Form from the Agency, a photocopy of the latest Grade Transcript, and a photocopy of the DKBS to the Practical Work Coordinator. Submissions are made on the Practical Work website.  
+2. The KP coordinator checks the completeness of documents and determines the KBK for each proposal.  
+3. The KP coordinator sends the proposal to the RG for the determination of the topic evaluator.  
+4. The topic evaluator examines the feasibility of the topic and decides whether the topic is eligible to be accepted with/without revision or rejected.  
+5. Proposals that have been declared eligible have a validity period of 1 (one) semester. The KP course must be taken in the following semester.  
+6. RG & supervisor have the right to change, add, or reduce the scope of the KP proposal.  
+7. Students must attend Practical Work class meetings and meet with the Practical Work coordinator for three hours per week.  
+8. For internship participants, they must report to the supervisor at least once a month, with the supervisor's signature and discussion material on the supervision form.",,,
+dev_a_06,qwen3-8b-4bit,4bit,"The procedure for the Practical Work Defense Exam (USKP) involves submitting the KP documents and draft report to the Practical Work coordinator, completing chapters 1-6 of the Practical Work Report and the application program's testing/implementation phase, and conducting the USKP with the supervisor, 1 examiner lecturer, and up to 10 students. The duration of USKP is 1 hour, focusing on the application development process, testing/implementation report, and findings. After USKP, a graduation judgment (yudisium) is held to determine the grade and any required revisions. Students are then given a revision deadline and must submit administrative requirements for the submission of Practical Work results.",,,
+dev_a_07,qwen3-8b-4bit,4bit,"Students can take elective courses starting from semester 1. The available specialization tracks are Smart Mobile Developer, Artificial Intelligence Specialist, Network and Security Architect, and Health Informatics.",,,
+dev_a_08,qwen3-8b-4bit,4bit,"No, students are required to take basic courses in the Informatics Engineering Undergraduate Program from semester 1 to semester 5. Therefore, you cannot take the MBKM program in semester 5.",,,
+dev_d_01,qwen3-8b-4bit,4bit,The Informatics Engineering Undergraduate Program achieved the Superior accreditation ranking through LAM-INFOKOM Decree No. 069/SK/LAM-INFOKOM/Ak/S/VIII/2023.,,,
+dev_d_02,qwen3-8b-4bit,4bit,The curriculum used by the Informatics Engineering Undergraduate Program is established by Decree of the Rector of Maranatha Christian University No. 044/SK/AK/UKM/VIII/2020 and updated through Decree of the Rector of Maranatha Christian University No. 016/KUR-SK/UKM/IX/2024.,,,
+dev_d_03,qwen3-8b-4bit,4bit,"For theory courses, 1 credit unit consists of 50 minutes of face-to-face meetings, 60 minutes of structured activities, and 60 minutes of independent activities. For practicum courses, 1 credit unit is equivalent to 170 minutes of activity.",,,
+dev_d_04,qwen3-8b-4bit,4bit,The minimum passing grade for each field of Comprehensive Exam TA is 60. The final grade for students taking Comprehensive Exam TA is calculated based on the average of the 4 fields tested. Portfolio projects must be recognized and at most worked on in the last 6 months.,,,

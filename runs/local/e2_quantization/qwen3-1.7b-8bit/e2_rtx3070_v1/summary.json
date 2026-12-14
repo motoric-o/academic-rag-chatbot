@@ -1,0 +1,13 @@
+{
+  "exp_name": "e2_quantization",
+  "model_name": "qwen3-1.7b-8bit",
+  "run_id": "e2_rtx3070_v1",
+  "split": "test",
+  "answerable_only": false,
+  "total_questions": 110,
+  "repeats": 3,
+  "top_k_context": 4,
+  "total_records": 330,
+  "stopped_for_quota": false,
+  "output_file": "runs/local/e2_quantization/qwen3-1.7b-8bit/e2_rtx3070_v1/predictions.jsonl"
+}

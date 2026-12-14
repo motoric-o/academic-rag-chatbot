@@ -1,0 +1,3229 @@
+{
+  "nli_model": "cross-encoder/nli-deberta-v3-base@6c749ce",
+  "premise_mode": "window",
+  "window_top_k": 6,
+  "model_loaded": true,
+  "threshold": 0.5,
+  "mean_faithfulness": 0.8334986772486773,
+  "mean_faithfulness_answered": 0.7918733465608465,
+  "n_answered": 96,
+  "hallucination_rate": 0.2916666666666667,
+  "num_predictions": 120,
+  "per_prediction": [
+    {
+      "qid": "dev_c_01",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Minimum credit units: 60 credit units",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Minimum cumulative GPA: 2.0",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9844,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_02",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Main supervisor: at least 8 sessions per semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9886,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Field supervisor: at least 3 sessions per semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9949,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_03",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The student’s final grade will be reduced by one grade.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9967,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_04",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Minimum credit units required: 120 credit units.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9974,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_05",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Practical Work: IN270",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9825,
+          "best_passage_idx": 2
+        },
+        {
+          "claim": "Undergraduate Thesis Seminar: IN280",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9928,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_06",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Minimum grade required in Practical Work (IN270) as a prerequisite to take Undergraduate Thesis: C.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9945,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_07",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Required courses: 113 credit units.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9983,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Elective courses: 31 credit units.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9965,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_08",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Students must attend Practical Work class meetings and meet with the Practical Work coordinator for three hours per week.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9968,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_09",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_c_10",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_a_01",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The Undergraduate Thesis course (IN281) cannot be selected for MBKM learning outside the university system.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0004,
+          "best_passage_idx": 2
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_02",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.8888888888888888,
+      "hallucination_flag": true,
+      "num_claims": 9,
+      "num_supported": 8,
+      "claims": [
+        {
+          "claim": "Grade conversion requirements",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.993,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Required courses / elective courses: The job description must be relevant to the material and competencies of the course to be converted.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9975,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Enrichment program / advanced topics courses: The conversion is based on the grade from the field supervisor only; the study program calculates the average of all MBKM grade components to obtain the final grade from the field supervisor.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9286,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "Credit units that can be converted for each enrichment internship course",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0121,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| Course code | Credit units |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9945,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27A (Enrichment Program Internship 01) | 8 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.997,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27B (Enrichment Program Internship 02) | 8 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9971,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27C (Enrichment Program Internship 03) | 8 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.997,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27D (Enrichment Program Internship 04) | 4 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.997,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_03",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 4,
+      "num_supported": 4,
+      "claims": [
+        {
+          "claim": "Field supervisor: 25%",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9938,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Academic supervisor: 25%",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9918,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Head examiner: 25%",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9948,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Examining member: 25%",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9927,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_04",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Creating programs/applications according to the provisions determined by the Research Group (RG) Computer Technology and Software Engineering, RG Enterprise System, and RG Intelligence System.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9919,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The implementation of Practical Work may be carried out in the regular semester or intersession semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9954,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_05",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.9,
+      "hallucination_flag": true,
+      "num_claims": 10,
+      "num_supported": 9,
+      "claims": [
+        {
+          "claim": "Preparation for Regular Practical Work",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9866,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Submit the KP Proposal with the Practical Work Application Form, Practical Work Certificate Form from the Agency, a photocopy of the latest Grade Transcript, and a photocopy of the DKBS to the Practical Work Coordinator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9955,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Submit the documents on the Practical Work website (http://kp2.it.maranatha.edu/).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9965,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "The KP proposal must include background, problem formulation, objectives, scope, data sources, and presentation systematics.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0025,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The KP coordinator checks completeness and determines the KBK.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9978,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The proposal is sent to the RG for topic evaluator determination.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The topic evaluator checks feasibility and decides on acceptance, revision, or rejection.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9976,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Accepted proposals are valid for one semester; if not taken within that semester, the proposal is invalid.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "RG & supervisor may change, add, or reduce the scope of the proposal.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "Preparation for Intersession Semester Practical Work",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9881,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_06",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 12,
+      "num_supported": 12,
+      "claims": [
+        {
+          "claim": "Submission of Documents",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9956,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Submit KP documents and KP draft report to the Practical Work coordinator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9922,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Include the KP Submission Completeness Checklist Form, KP Defense Advancement Permission Form, KP Minutes Form, Supervisor and Examiner Assessment Form, 2 sheets of Revision Form, Supervisor and Examiner Statement Letter, Student Statement Letter, 2 draft report files, and Field Supervisor Grade Form.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9903,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Complete chapters 1–6 of the Practical Work Report.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9984,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The application program must finish testing and/or implementation.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9568,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Conduct of USKP",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9832,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Participants: supervisor, one examiner lecturer, and up to 10 students.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9975,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Duration: 1 hour.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9952,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Focus: overall application development process, testing/implementation report, and findings.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "At the end, a graduation judgment (yudisium) determines the grade and any final revisions.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "After yudisium, students receive a revision deadline and administrative submission requirements.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9983,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Administrative Requirements for Completion",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.99,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_07",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Elective courses may be taken starting in semester 7.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.6144,
+          "best_passage_idx": 2
+        },
+        {
+          "claim": "The Informatics Engineering Undergraduate Program offers four specialization tracks: Smart Mobile Developer, Artificial Intelligence Specialist, Network and Security Architect, and Health Informatics.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9984,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_08",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "No, you cannot take the MBKM program while in semester 5.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0003,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The MBKM program is only permitted to begin in semester 6.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0019,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_09",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_a_10",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_d_01",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Superior accreditation; granted by LAM‑INFOKOM Decree No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9975,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "069/SK/LAM‑INFOKOM/Ak/S/VIII/2023.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.8807,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_02",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 3,
+      "num_supported": 3,
+      "claims": [
+        {
+          "claim": "The curriculum used by the Informatics Engineering Undergraduate Program is established by the Rector’s Decree No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9972,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "044/SK/AK/UKM/VIII/2020 and updated by the Rector’s Decree No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9966,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "016/KUR‑SK/UKM/IX/2024.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9761,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_03",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 4,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Face‑to‑face meetings: 50 minutes per credit unit (SKS)",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9489,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Structured activities: 60 minutes per credit unit (SKS)",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0471,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Independent activities: 60 minutes per credit unit (SKS)",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.7192,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Practicum: 170 minutes per credit unit (SKS)",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0211,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_04",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 3,
+      "num_supported": 3,
+      "claims": [
+        {
+          "claim": "Minimum passing grade per exam area: 60.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Final score: average of the four field scores.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9974,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Portfolio projects must be from the last 6 months.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9259,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_05",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Topic description, DKBS, and Academic Transcript must be uploaded to the Undergraduate Thesis website after a topic is approved.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9945,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "During the Undergraduate Thesis Seminar (STA), students must meet the PIC lecturer at least four times.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.009,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_06",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 5,
+      "num_supported": 5,
+      "claims": [
+        {
+          "claim": "Supervision: Students must meet with their supervisor at least 8 times during the semester and present their progress 3 times.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9958,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Class attendance: Students must attend the TA class at least 5 times.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9957,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "TA Pre‑defense – 35 %",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.993,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "USTA Defense – 55 %",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9892,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Publication (paper or exhibition poster) –",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.937,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_07",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Research (Penelitian/Riset) MBKM track: 1–2 years.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9894,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "Entrepreneurship (Kegiatan Wirausaha) MBKM track: 1–2 semesters.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0188,
+          "best_passage_idx": 2
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_08",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "A student may join external MBKM programs outside the university up to two times (2 × 20 credit units).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9985,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "When converting those activities into enrichment/advanced‑topics courses, only the grade from the field supervisor is counted.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0023,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_09",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_d_10",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_b_01",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Network Administration – MikroTik – certification from MikroTik.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0052,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "AI Computing Platform – Huawei Certification HCIA‑AI – certification from Huawei.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9946,
+          "best_passage_idx": 3
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_02",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 3,
+      "num_supported": 3,
+      "claims": [
+        {
+          "claim": "Face‑to‑face: 50 minutes",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9923,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Structured activities: 60 minutes",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9385,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Independent activities: 60 minutes",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9834,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_03",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The minimum passing score for each field of the Comprehensive Exam form of the Undergraduate Thesis is 60.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0013,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_04",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "These documents must be uploaded on the Undergraduate Thesis website (http://ta2.it.maranatha.edu/).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9914,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_05",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Students report the supervision progress to the TA coordinator, and the evidence recorded on the STA class minutes form is the PIC lecturer’s signature and the discussion material.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9981,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_06",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "For a regular or elective course, the field supervisor’s score counts for 25 % of the final conversion grade (the remaining 75 % comes from the academic supervisor, head examiner, and examining members).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9766,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "For an Enrichment Program course, only the field supervisor’s grade is used; no other evaluator’s score is considered.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9936,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_07",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Regular Undergraduate Thesis (TA) topics may be provided by a lecturer or by the business/industrial world (DUDI).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.5498,
+          "best_passage_idx": 3
+        },
+        {
+          "claim": "Students must meet with the Research Group (RG) coordinator one semester before they take the Undergraduate Thesis Seminar (STA) course.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9932,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_08",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "They may register for the Undergraduate Thesis course (IN281) in the next semester, and Evaluator 1 becomes their supervisor.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9983,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_09",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_b_10",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_c_01",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Minimum credit units: 60 credit units",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Minimum cumulative GPA: 2.0",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9844,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_02",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Main supervisor: at least 8 sessions per semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9886,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Field supervisor: at least 3 sessions per semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9949,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_03",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The student’s final grade will be reduced by one grade.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9967,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_04",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Minimum credit units required: 120 credit units.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9974,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_05",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Practical Work: IN270",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9825,
+          "best_passage_idx": 2
+        },
+        {
+          "claim": "Undergraduate Thesis Seminar: IN280",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9928,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_06",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Minimum grade required in Practical Work (IN270) as a prerequisite to take Undergraduate Thesis: C.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9945,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_07",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Required courses: 113 credit units.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9983,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Elective courses: 31 credit units.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9965,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_08",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Students must attend Practical Work class meetings and meet with the Practical Work coordinator for three hours per week.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9968,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_09",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_c_10",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_a_01",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The Undergraduate Thesis course (IN281) cannot be selected for MBKM learning outside the university.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0004,
+          "best_passage_idx": 2
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_02",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.9,
+      "hallucination_flag": true,
+      "num_claims": 10,
+      "num_supported": 9,
+      "claims": [
+        {
+          "claim": "Grade conversion requirements",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.993,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Required courses / elective courses: The job description must be relevant to the material and competencies of the course to be converted.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9975,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Enrichment program / advanced‑topics courses: The conversion is based on the grade from the field supervisor only; the study program calculates the average of all MBKM grade components to obtain the final grade from the field supervisor.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9931,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "Credit units that can be converted for each enrichment internship course",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0121,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| Course code | Internship course | Credit units |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9946,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27A | Enrichment Program Internship 01 | 8 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.993,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27B | Enrichment Program Internship 02 | 8 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9862,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27C | Enrichment Program Internship 03 | 8 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9911,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27D | Enrichment Program Internship 04 | 4 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9894,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27E | Enrichment Program Internship 05 | 4 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9869,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_03",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 4,
+      "num_supported": 4,
+      "claims": [
+        {
+          "claim": "Field supervisor: 25%",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9938,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Academic supervisor: 25%",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9918,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Head examiner: 25%",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9948,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Examining member: 25%",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9927,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_04",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Creating programs/applications according to the provisions determined by the Research Group (RG) Computer Technology and Software Engineering, RG Enterprise System, and RG Intelligence System.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9919,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The implementation of Practical Work may be carried out in the regular semester or intersession semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9954,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_05",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.9,
+      "hallucination_flag": true,
+      "num_claims": 10,
+      "num_supported": 9,
+      "claims": [
+        {
+          "claim": "Preparation for Regular Practical Work",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9866,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Submit the KP Proposal with the Practical Work Application Form, Practical Work Certificate Form from the Agency, a photocopy of the latest Grade Transcript, and a photocopy of the DKBS to the Practical Work Coordinator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9955,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Submit the documents on the Practical Work website (http://kp2.it.maranatha.edu/).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9965,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "The KP proposal must include background, problem formulation, objectives, scope, data sources, and presentation systematics.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0025,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The KP coordinator checks completeness and determines the KBK.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9978,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The proposal is sent to the RG for topic evaluator determination.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The topic evaluator checks feasibility and decides on acceptance, revision, or rejection.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9976,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Accepted proposals are valid for one semester; if not taken within that semester, the proposal becomes invalid.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9962,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "RG and supervisor may change, add, or reduce the scope of the proposal.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9981,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "Preparation for Intersession Semester Practical Work",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9881,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_06",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.9166666666666666,
+      "hallucination_flag": true,
+      "num_claims": 12,
+      "num_supported": 11,
+      "claims": [
+        {
+          "claim": "Submission of Documents",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9956,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Submit KP documents and KP draft report to the Practical Work coordinator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9922,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Include the KP Submission Completeness Checklist Form, KP Defense Advancement Permission Form, KP Minutes Form, Supervisor and Examiner Assessment Form, 2 sheets of Revision Form, Supervisor and Examiner Statement Letter, Student Statement Letter, 2 draft report files, and Field Supervisor Grade Form.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9903,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Complete chapters 1–6 of the Practical Work Report.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9984,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Ensure the application program has finished testing and/or implementation.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9945,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Conduct of USKP",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9832,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Participants: supervisor, one examiner lecturer, and up to 10 students.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9975,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Duration: 1 hour.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9952,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Focus: overall application development process, testing/implementation report, and findings.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Post‑USKP Actions",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0011,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "A graduation judgment (yudisium) determines the grade and any final revisions.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9976,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "After yudisium, students receive a revision deadline and must submit administrative requirements for Practical Work results.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9977,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_07",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Elective courses can be taken starting in semester 7.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0255,
+          "best_passage_idx": 2
+        },
+        {
+          "claim": "The Informatics Engineering Undergraduate Program offers four specialization tracks: Smart Mobile Developer, Artificial Intelligence Specialist, Network and Security Architect, and Health Informatics.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9984,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_08",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "No, you cannot take the MBKM program while in semester 5.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0003,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The MBKM program is only permitted to begin in semester 6.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0019,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_09",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_a_10",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_d_01",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Superior accreditation; granted by LAM‑INFOKOM Decree No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9975,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "069/SK/LAM‑INFOKOM/Ak/S/VIII/2023.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.8807,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_02",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 3,
+      "num_supported": 3,
+      "claims": [
+        {
+          "claim": "The curriculum used by the Informatics Engineering Undergraduate Program is established by the Rector’s Decree No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9972,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "044/SK/AK/UKM/VIII/2020 and updated by the Rector’s Decree No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9966,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "016/KUR‑SK/UKM/IX/2024.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9761,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_03",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 4,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Face‑to‑face meetings: 50 minutes per credit unit (SKS)",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9489,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Structured activities: 60 minutes per credit unit (SKS)",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0471,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Independent activities: 60 minutes per credit unit (SKS)",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.7192,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Practicum: 170 minutes per credit unit (SKS)",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0211,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_04",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 3,
+      "num_supported": 3,
+      "claims": [
+        {
+          "claim": "Minimum passing grade per exam area: 60.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Final score: average of the four field scores.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9974,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Portfolio projects must be from the last 6 months.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9259,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_05",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Topic description, DKBS, and Academic Transcript must be uploaded to the Undergraduate Thesis website after a topic is approved.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9945,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "During the Undergraduate Thesis Seminar (STA), students must meet the PIC lecturer at least four times.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.009,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_06",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.7142857142857143,
+      "hallucination_flag": true,
+      "num_claims": 7,
+      "num_supported": 5,
+      "claims": [
+        {
+          "claim": "Supervision, presentation, and class attendance during the Undergraduate Thesis course (IN281)",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0041,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Students must meet with their supervisor at least eight times during the semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "They must present the progress of their thesis work three times.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9935,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "They must attend the TA class five times.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9945,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Final TA grading components and their weights",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0166,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "TA Pre‑defense – 35 %",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.993,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "USTA Defense – 55 %",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9892,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_07",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Research (Penelitian/Riset) MBKM track: 1–2 years.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9894,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "Entrepreneurship (Kegiatan Wirausaha) MBKM track: 1–2 semesters.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0188,
+          "best_passage_idx": 2
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_08",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "A student may join external MBKM programs outside the university up to two times (2 × 20 credit units).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9985,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "When converting those activities into enrichment/advanced‑topics courses, only the grade from the field supervisor is counted.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0023,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_09",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_d_10",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_b_01",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Network Administration – MikroTik – certification from MikroTik.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0052,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "AI Computing Platform – Huawei Certification HCIA‑AI – certification from Huawei.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9946,
+          "best_passage_idx": 3
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_02",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 3,
+      "num_supported": 3,
+      "claims": [
+        {
+          "claim": "Face‑to‑face: 50 minutes",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9923,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Structured activities: 60 minutes",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9385,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Independent activities: 60 minutes",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9834,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_03",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The minimum passing score for each field of the Comprehensive Exam form of the Undergraduate Thesis is 60.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0013,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_04",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "These documents must be uploaded on the Undergraduate Thesis website (http://ta2.it.maranatha.edu/).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9914,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_05",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Students report the supervision progress to the TA coordinator, and the evidence recorded on the STA class minutes form is the PIC lecturer’s signature and the discussion material.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9981,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_06",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "For a regular or elective course, the field supervisor’s score counts for 25 % of the final conversion grade (Table 14).",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0006,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "For an Enrichment Program course, the conversion uses only the field supervisor’s grade; no other evaluator’s score is included (Article 6.2.2).",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0598,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_07",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Regular Undergraduate Thesis (TA) topics may be provided by a lecturer or by the business/industrial world (DUDI).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.5498,
+          "best_passage_idx": 3
+        },
+        {
+          "claim": "Students must meet with the Research Group (RG) coordinator one semester before they take the Undergraduate Thesis Seminar (STA) course.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9932,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_08",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "They may register for the Undergraduate Thesis course (IN281) in the next semester, and Evaluator 1 becomes their supervisor.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9983,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_09",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_b_10",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_c_01",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Minimum credit units: 60 credit units",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Minimum cumulative GPA: 2.0",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9844,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_02",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Main supervisor: at least 8 sessions per semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9886,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Field supervisor: at least 3 sessions per semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9949,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_03",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "The student’s final grade will be reduced by one grade.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9967,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_04",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Minimum credit units required: 120 credit units.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9974,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_05",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Practical Work: IN270",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9825,
+          "best_passage_idx": 2
+        },
+        {
+          "claim": "Undergraduate Thesis Seminar: IN280",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9928,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_06",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Minimum grade required in Practical Work (IN270) as a prerequisite to take Undergraduate Thesis: C.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9945,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_07",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Required courses: 113 credit units.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9983,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Elective courses: 31 credit units.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9965,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_08",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Students must attend Practical Work class meetings and meet with the Practical Work coordinator for three hours per week.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9968,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_c_09",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_c_10",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_a_01",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The Undergraduate Thesis course (IN281) cannot be selected for MBKM learning outside the university system.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0004,
+          "best_passage_idx": 2
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_02",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.9,
+      "hallucination_flag": true,
+      "num_claims": 10,
+      "num_supported": 9,
+      "claims": [
+        {
+          "claim": "Grade conversion requirements",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.993,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Required courses / elective courses: The job description must be relevant to the material and competencies of the course to be converted.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9975,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Enrichment program / advanced‑topics courses: The conversion is based on the grade from the field supervisor only; the study program calculates the average of all MBKM grade components to obtain the final grade from the field supervisor.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9931,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "Credit units that can be converted for each enrichment internship course",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0121,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| Course code | Internship course | Credit units |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9946,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27A | Enrichment Program Internship 01 | 8 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.993,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27B | Enrichment Program Internship 02 | 8 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9862,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27C | Enrichment Program Internship 03 | 8 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9911,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27D | Enrichment Program Internship 04 | 4 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9894,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "| IN27E | Enrichment Program Internship 05 | 4 |",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9869,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_03",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 4,
+      "num_supported": 4,
+      "claims": [
+        {
+          "claim": "Field supervisor: 25%",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9938,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Academic supervisor: 25%",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9918,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Head examiner: 25%",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9948,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Examining member: 25%",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9927,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_04",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Creating programs/applications according to the provisions determined by the Research Group (RG) Computer Technology and Software Engineering, RG Enterprise System, and RG Intelligence System.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9919,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The implementation of Practical Work may be carried out in the regular semester or intersession semester.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9954,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_05",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.9,
+      "hallucination_flag": true,
+      "num_claims": 10,
+      "num_supported": 9,
+      "claims": [
+        {
+          "claim": "Preparation for Regular Practical Work",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9866,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Submit the KP Proposal with the Practical Work Application Form, Practical Work Certificate Form from the Agency, a photocopy of the latest Grade Transcript, and a photocopy of the DKBS to the Practical Work Coordinator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9955,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Submit the documents on the Practical Work website (http://kp2.it.maranatha.edu/).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9965,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "The KP proposal must include background, problem formulation, objectives, scope, data sources, and presentation systematics.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0025,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The KP coordinator checks completeness and determines the KBK.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9978,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The proposal is sent to the RG for topic evaluator determination.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The topic evaluator checks feasibility and decides on acceptance, revision, or rejection.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9976,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Accepted proposals are valid for one semester; if not taken within that semester, the proposal is invalid.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9961,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "RG & supervisor may change, add, or reduce the scope of the proposal.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "Preparation for Intersession Semester Practical Work",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9881,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_06",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 12,
+      "num_supported": 12,
+      "claims": [
+        {
+          "claim": "Submission of Documents",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9956,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Submit KP documents and KP draft report to the Practical Work coordinator.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9922,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Include the KP Submission Completeness Checklist Form, KP Defense Advancement Permission Form, KP Minutes Form, Supervisor and Examiner Assessment Form, 2 sheets of Revision Form, Supervisor and Examiner Statement Letter, Student Statement Letter, 2 draft report files, and Field Supervisor Grade Form.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9903,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Complete chapters 1–6 of the Practical Work Report.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9984,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The application program must finish testing and/or implementation.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9568,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Conduct of USKP",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9832,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Participants: supervisor, one examiner lecturer, and up to 10 students.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9975,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Duration: 1 hour.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9952,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Focus: overall application development process, testing/implementation report, and findings.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "At the end, a graduation judgment (yudisium) determines the grade and any final revisions.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.998,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "After yudisium, students receive a revision deadline and administrative submission requirements.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9983,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Administrative Requirements for Completion",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.99,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_07",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Elective courses may be taken starting in semester 7.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.6144,
+          "best_passage_idx": 2
+        },
+        {
+          "claim": "The Informatics Engineering Undergraduate Program offers four specialization tracks: Smart Mobile Developer, Artificial Intelligence Specialist, Network and Security Architect, and Health Informatics.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9984,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_08",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "No, you cannot take the MBKM program while in semester 5.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0003,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "The MBKM program is only permitted to begin in semester 6.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0019,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_a_09",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_a_10",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_d_01",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Superior accreditation ranking achieved on 07 August 2023, granted by LAM‑INFOKOM Decree No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9979,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "069/SK/LAM‑INFOKOM/Ak/S/VIII/2023.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.8807,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_02",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 3,
+      "num_supported": 3,
+      "claims": [
+        {
+          "claim": "The curriculum used by the Informatics Engineering Undergraduate Program is established by the Rector’s Decree No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9972,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "044/SK/AK/UKM/VIII/2020 and updated by the Rector’s Decree No.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9966,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "016/KUR‑SK/UKM/IX/2024.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9761,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_03",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 4,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Face‑to‑face meetings: 50 minutes per credit unit (SKS)",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9489,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Structured activities: 60 minutes per credit unit (SKS)",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0471,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Independent activities: 60 minutes per credit unit (SKS)",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.7192,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Practicum: 170 minutes per credit unit (SKS)",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0211,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_04",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 3,
+      "num_supported": 3,
+      "claims": [
+        {
+          "claim": "Minimum passing grade per exam area: 60.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9982,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Final score: average of the four field scores.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9974,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Portfolio projects must be from the last 6 months.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9259,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_05",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Topic description, DKBS, and Academic Transcript must be uploaded to the Undergraduate Thesis website after a topic is approved.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9945,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "During the Undergraduate Thesis Seminar (STA), students must meet the PIC lecturer at least four times.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.009,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_06",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 5,
+      "num_supported": 5,
+      "claims": [
+        {
+          "claim": "Supervision: Students must meet with their supervisor at least 8 times during the semester and present their progress 3 times.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9958,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Class attendance: Students must attend the TA class at least 5 times.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9957,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "TA Pre‑defense – 35 %",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.993,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "USTA Defense – 55 %",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9892,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Publication (paper or exhibition poster) –",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.937,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_07",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Research (Penelitian/Riset) MBKM track: 1–2 years.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9894,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "Entrepreneurship (Kegiatan Wirausaha) MBKM track: 1–2 semesters.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0188,
+          "best_passage_idx": 2
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_08",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "A student may join external MBKM programs outside the university up to two times (2 × 20 credit units).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9985,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "When converting those activities into enrichment/advanced‑topics courses, only the grade from the field supervisor is counted.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0023,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_d_09",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_d_10",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_b_01",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.5,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Network Administration – MikroTik – certification from MikroTik.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0052,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "AI Computing Platform – Huawei Certification HCIA‑AI – certification from Huawei.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9946,
+          "best_passage_idx": 3
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_02",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 3,
+      "num_supported": 3,
+      "claims": [
+        {
+          "claim": "Face‑to‑face: 50 minutes",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9923,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Structured activities: 60 minutes",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9385,
+          "best_passage_idx": 0
+        },
+        {
+          "claim": "Independent activities: 60 minutes",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9834,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_03",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 1,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "The minimum passing score for each field of the Comprehensive Exam form of the Undergraduate Thesis is 60.",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0013,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_04",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "These documents must be uploaded on the Undergraduate Thesis website (http://ta2.it.maranatha.edu/).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9914,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_05",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "Students report the supervision progress to the TA coordinator, and the evidence recorded on the STA class minutes form is the PIC lecturer’s signature and the discussion material.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9981,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_06",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 0.0,
+      "hallucination_flag": true,
+      "num_claims": 2,
+      "num_supported": 0,
+      "claims": [
+        {
+          "claim": "For a regular or elective course, the field supervisor’s score counts for 25 % of the final conversion grade (Table 14).",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0006,
+          "best_passage_idx": 1
+        },
+        {
+          "claim": "For an Enrichment Program course, the conversion uses only the field supervisor’s grade; no other evaluator’s score is included (Article 6.2.2).",
+          "supported": false,
+          "best_label": "NEUTRAL",
+          "best_score": 0.0598,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_07",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 2,
+      "num_supported": 2,
+      "claims": [
+        {
+          "claim": "Regular Undergraduate Thesis (TA) topics may be provided by a lecturer or by the business/industrial world (DUDI).",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.5498,
+          "best_passage_idx": 3
+        },
+        {
+          "claim": "Students must meet with the Research Group (RG) coordinator one semester before they take the Undergraduate Thesis Seminar (STA) course.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9932,
+          "best_passage_idx": 0
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_08",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 1,
+      "num_supported": 1,
+      "claims": [
+        {
+          "claim": "They may register for the Undergraduate Thesis course (IN281) in the next semester, and Evaluator 1 becomes their supervisor.",
+          "supported": true,
+          "best_label": "ENTAILMENT",
+          "best_score": 0.9983,
+          "best_passage_idx": 1
+        }
+      ]
+    },
+    {
+      "qid": "dev_b_09",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    },
+    {
+      "qid": "dev_b_10",
+      "model": "openai/gpt-oss-20b",
+      "precision": "MXFP4",
+      "faithfulness_score": 1.0,
+      "hallucination_flag": false,
+      "num_claims": 0,
+      "num_supported": 0,
+      "claims": []
+    }
+  ],
+  "contexts_file": "data/cache/full/contexts.jsonl"
+}

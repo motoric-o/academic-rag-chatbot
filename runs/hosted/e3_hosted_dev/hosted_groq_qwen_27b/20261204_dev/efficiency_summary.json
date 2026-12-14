@@ -1,0 +1,17 @@
+{
+  "model": "hosted_groq_qwen_27b",
+  "precision": "4-bit",
+  "hardware_label": "hosted",
+  "n_samples": 120,
+  "load_time_s": null,
+  "peak_vram_mb": null,
+  "latency_p50_s": 9.7045,
+  "latency_p95_s": 12.5016,
+  "tokens_per_sec": 5.84,
+  "mean_tokens_in": 1136.72,
+  "mean_tokens_out": 50.63,
+  "is_reference_hardware": false,
+  "latency_status": "measured",
+  "error_count": 0,
+  "warmup_excluded": 0
+}
