@@ -158,9 +158,15 @@ export async function compareModels(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(req),
     });
+    if (res.status === 404) throw new Error("Rekaman belum tersedia untuk semua model yang dipilih. Pilih soal uji lain.");
     if (!res.ok) throw new Error(`Perbandingan gagal (HTTP ${res.status}).`);
     const data = (await res.json()) as CompareResponse;
     if (!Array.isArray(data.results) || !data.results.length) throw new Error("Hasil perbandingan kosong.");
+    if (data.question !== req.question || data.results.length !== req.model_ids.length ||
+        data.results.some((r, i) => r.question !== req.question || r.model !== req.model_ids[i] ||
+          r.qid !== data.results[0].qid)) {
+      throw new Error("Hasil server tidak sesuai dengan pertanyaan dan model yang dipilih.");
+    }
     if (data.results.some((r) => r.mode !== (req.mode ?? "replay"))) {
       throw new Error("Server mengembalikan mode yang berbeda. Pilih Replay untuk melihat hasil tersimpan.");
     }

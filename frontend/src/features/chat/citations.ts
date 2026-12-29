@@ -72,3 +72,46 @@ export function attachCitations(
   }
   return segments;
 }
+
+const HANDBOOK = "Buku Panduan S1 Teknik Informatika 2024";
+
+/** "Buku Panduan FTRC 2025, hlm. 18" names its book. "Bab 8, hlm. 60" is the study program's own. */
+export function bookOf(source: SourceCitation): { name: string; year: number } {
+  const label = source.chapter.replace(/,\s*(?:hlm\.|p\.).*$/, "");
+  const name = /^(?:Bab|Chapter|Section)\b/.test(label) ? HANDBOOK : label;
+  return { name, year: Number(name.match(/\b20\d\d\b/)?.[0] ?? 0) };
+}
+
+/** The sentences of an answer per book, newest book first. Empty unless it cites two books. */
+export function rulesPerBook(answer: string, sources: SourceCitation[]) {
+  const rules = new Map<string, { year: number; items: { index: number; text: string; source: SourceCitation }[] }>();
+  attachCitations(answer, sources).forEach((segment, index) => {
+    for (const ref of segment.refs) {
+      const source = sources.find((s) => s.passage_idx === ref);
+      if (!source) continue;
+      const { name, year } = bookOf(source);
+      if (!rules.has(name)) rules.set(name, { year, items: [] });
+      const items = rules.get(name)!.items;
+      if (!items.some((item) => item.index === index)) items.push({ index, text: segment.text.trim(), source });
+    }
+  });
+  return rules.size < 2 ? [] : [...rules].map(([name, rule]) => ({ name, ...rule })).sort((a, b) => b.year - a.year);
+}
+
+/** The answer as plain text with the places it comes from, ready to paste. */
+export function withSources(question: string, answer: string, sources: SourceCitation[]): string {
+  const places = sources.map((s) => {
+    const page = s.chapter.match(/(?:hlm\.|p\.)\s*[\d-]+/)?.[0].replace("p.", "hlm.");
+    return `- ${bookOf(s).name}, ${[`pasal ${s.section_id.replace(/^[A-Z]+-/, "")} ${s.article}`, page].filter(Boolean).join(", ")}`;
+  });
+  return `${question}\n\n${answer.replace(MARKER, "")}\n\nSumber:\n${[...new Set(places)].join("\n")}`;
+}
+
+/** The first sentence that names a source. While text streams in, only a finished marker counts. */
+export function firstCited(answer: string, sources: SourceCitation[], guess = false) {
+  if (!sources.length || (!guess && !/\[\d+\]/.test(answer))) return null;
+  const segments = attachCitations(answer, sources);
+  const index = segments.findIndex((s) => s.refs.length > 0);
+  const source = sources.find((s) => s.passage_idx === segments[index]?.refs[0]);
+  return source ? { index, source, sentence: segments[index].text.trim() } : null;
+}

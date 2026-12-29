@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { CheckCheck, Flag, Languages, LoaderCircle, Pencil, RefreshCw, Search, X } from "lucide-react";
+import { LoaderCircle, Search } from "lucide-react";
 import { ErrorState } from "@/components/ui/error-state";
 import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
+import { loadSourceLocator, type SourceLocatorData } from "@/lib/sourceTrail";
+import { flowText } from "./flowText";
 import { DiffViewer } from "./DiffViewer";
 import {
   fetchReviewSections,
@@ -14,57 +16,32 @@ import {
 type FilterMode = "priority" | "all" | "pending" | "changed";
 type ViewMode = "diff" | "side-by-side" | "clean";
 
-const ERROR_TYPES = [
-  "mistranslation",
-  "numeric_or_date",
-  "modal_verb",
-  "glossary_mismatch",
-  "omission",
-  "hallucination",
-  "table_layout",
-];
+const ERROR_TYPES: Record<string, string> = {
+  mistranslation: "Salah arti",
+  numeric_or_date: "Angka atau tanggal",
+  modal_verb: "Wajib/boleh tertukar",
+  glossary_mismatch: "Istilah tidak seragam",
+  omission: "Ada yang terlewat",
+  hallucination: "Ada tambahan",
+  table_layout: "Susunan tabel",
+};
 
-function StatusBadge({ section }: { section: CorpusReviewSection }) {
-  const base = "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold";
-  if (!section.review) return <span className={cn(base, "bg-slate-200/70 text-slate-600")}>Pending</span>;
-  if (section.review.status === "approved")
-    return <span className={cn(base, "bg-emerald-100 text-emerald-700")}>Approved</span>;
-  if (section.review.status === "corrected")
-    return <span className={cn(base, "bg-amber-100 text-amber-800")}>Corrected</span>;
-  return <span className={cn(base, "bg-rose-100 text-rose-700")}>Flagged</span>;
-}
+type State = "approved" | "corrected" | "flagged" | "waiting";
+const STATE: Record<State, string> = {
+  approved: "Sudah sesuai",
+  corrected: "Diperbaiki",
+  flagged: "Perlu dilihat lagi",
+  waiting: "Belum dicocokkan",
+};
+const stateOf = (s: CorpusReviewSection): State => (s.review ? s.review.status : "waiting") as State;
+const FILL: Record<State, string | undefined> = { approved: "benar", corrected: "benar", flagged: "kurang", waiting: undefined };
+const DATE = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
-function Progress({ label, value, pct }: { label: string; value: string; pct: number | null }) {
+function TextColumn({ title, text, lang }: { title: string; text: string; lang: "id" | "en" }) {
   return (
-    <div className="min-w-28 sm:min-w-32">
-      <div className="flex items-baseline justify-between gap-3 text-[11px]">
-        <span className="font-medium text-slate-500">{label}</span>
-        <span className="font-semibold text-slate-900 tabular-nums">{value}</span>
-      </div>
-      <div className="frost-inset mt-1 h-1.5 overflow-hidden rounded-full">
-        {pct !== null && (
-          <div
-            className="h-full origin-left animate-reveal-x rounded-full bg-blue-600"
-            style={{ width: `${Math.min(100, pct)}%` }}
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function TextCard({ title, text, sans = false }: { title: string; text: string; sans?: boolean }) {
-  return (
-    <div className="frost rounded-3xl p-5">
-      <h4 className="eyebrow mb-2.5">{title}</h4>
-      <pre
-        className={cn(
-          "leading-relaxed whitespace-pre-wrap text-slate-800",
-          sans ? "font-sans text-sm" : "font-mono text-xs",
-        )}
-      >
-        {text}
-      </pre>
+    <div>
+      <h4 className="review-column-title">{title}</h4>
+      <p lang={lang} className="review-text">{lang === "id" ? flowText(text) : text}</p>
     </div>
   );
 }
@@ -87,9 +64,17 @@ export function ReviewPage() {
   const [editDraftExcerpt, setEditDraftExcerpt] = useState("");
   const [editCorrectedExcerpt, setEditCorrectedExcerpt] = useState("");
   const [editNotes, setEditNotes] = useState("");
+  const [reviewer, setReviewer] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+
+  const [places, setPlaces] = useState<SourceLocatorData | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadSourceLocator().then((d) => alive && setPlaces(d), () => undefined);
+    return () => { alive = false; };
+  }, []);
 
   async function load() {
     setError(null);
@@ -101,7 +86,7 @@ export function ReviewPage() {
         setSelectedId(firstPriority.section_id);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load review sections");
+      setError(err instanceof Error ? err.message : "Gagal memuat terjemahan.");
     }
   }
 
@@ -127,6 +112,12 @@ export function ReviewPage() {
 
   const selected = filteredSections.find((s) => s.section_id === selectedId) ?? filteredSections[0];
   const local = data?.offline_fallback;
+  useEffect(() => {
+    if (!isEditing && !(local && data?.reviewed_count)) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isEditing, local, data?.reviewed_count]);
 
   function openEditor(sec: CorpusReviewSection) {
     setEditTitle(sec.reviewed_title);
@@ -149,7 +140,7 @@ export function ReviewPage() {
     try {
       const updated = await saveSectionReview({
         section_id: sec.section_id,
-        reviewer: "A",
+        reviewer,
         status: "approved",
         error_type: "none",
         source_excerpt: "",
@@ -157,9 +148,9 @@ export function ReviewPage() {
         corrected_en_excerpt: "",
         reviewed_title: sec.reviewed_title,
         reviewed_text: sec.reviewed_text,
-        notes: "Verified by Member A against Indonesian source",
+        notes: "",
       }, local ? sec : undefined);
-      setSaveMessage(local ? `§${updated.section_id} disetujui di tab ini saja.` : `Approved section ${updated.section_id}`);
+      setSaveMessage(local ? `Pasal ${updated.section_id} disetujui di tab ini saja.` : `Pasal ${updated.section_id} disetujui.`);
       await load();
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Gagal menyimpan.");
@@ -177,7 +168,7 @@ export function ReviewPage() {
     try {
       const updated = await saveSectionReview({
         section_id: selected.section_id,
-        reviewer: "A",
+        reviewer,
         status: editStatus,
         error_type: editErrorType,
         source_excerpt: editSourceExcerpt,
@@ -188,7 +179,7 @@ export function ReviewPage() {
         notes: editNotes,
       }, local ? selected : undefined);
       setIsEditing(false);
-      setSaveMessage(local ? `§${updated.section_id} tersimpan di tab ini saja.` : `Saved ${updated.review?.status} review for ${updated.section_id}`);
+      setSaveMessage(local ? `Koreksi pasal ${updated.section_id} tersimpan di tab ini saja.` : `Koreksi pasal ${updated.section_id} tersimpan.`);
       await load();
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Gagal menyimpan.");
@@ -201,394 +192,194 @@ export function ReviewPage() {
 
   if (!data) {
     return (
-      <div className="mx-auto flex max-w-4xl items-center gap-2 p-6 text-sm text-slate-500">
-        <LoaderCircle className="size-4 animate-spin text-blue-500 [animation-duration:1.4s]" />
-        Loading bilingual corpus review...
-      </div>
+      <p className="flex items-center gap-2 px-4 pt-8 text-[15px] text-slate-500 sm:px-8">
+        <LoaderCircle className="size-4 animate-spin [animation-duration:1.4s]" /> Memuat terjemahan…
+      </p>
     );
   }
 
   if (!data.available) {
     return (
-      <div className="mx-auto max-w-4xl p-6">
-        <div className="rounded-2xl bg-amber-50/85 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
-          {data.message ?? "Corpus draft files are not available in .tmp/."}
-        </div>
-      </div>
+      <p className="max-w-[60ch] px-4 pt-8 text-[15px] text-slate-600 sm:px-8">
+        Naskah terjemahannya tidak ada di komputer ini, jadi belum bisa dicocokkan.
+      </p>
     );
   }
 
-  const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : 0);
+  const choose = (id: string) => {
+    setSelectedId(id);
+    setIsEditing(false);
+    setSaveMessage(null);
+    setSaveError(null);
+  };
+  const count = (state: State) => data.sections.filter((s) => stateOf(s) === state).length;
+  const done = data.reviewed_count === data.total_sections;
+  const busy = isEditing || saving;
+  const place = selected && places?.sections[selected.section_id];
 
   return (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto px-3 pt-2 pb-4 sm:px-6 lg:overflow-hidden">
-      {/* Top progress bar */}
-      <header className="frost flex shrink-0 flex-wrap items-center justify-between gap-4 rounded-3xl px-4 py-3.5">
-        <div className="flex items-center gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--edge)] bg-[var(--inset-bg)] text-slate-900">
-            <Languages className="size-4.5" strokeWidth={1.75} />
-          </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-editorial text-[28px] leading-tight text-slate-900">Bilingual Corpus Review</h2>
-              {data.offline_fallback && (
-                <span className="rounded-full border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800">
-                  Mode lokal · Hanya di tab ini
-                </span>
-              )}
-            </div>
-            <p className="text-[11px] text-slate-500">
-              {local
-                ? data.message ?? "Teks Inggris dari buku panduan bawaan. Perubahan tidak dikirim ke server dan hilang saat dimuat ulang."
-                : "Bandingkan sumber Indonesia, draf, dan versi tinjauan."}
-            </p>
-          </div>
-        </div>
+    <div className="h-full overflow-y-auto">
+      <div className="mx-auto w-full max-w-7xl px-4 pt-6 pb-16 sm:px-8">
+        <h2 className="font-editorial text-[clamp(1.9rem,3vw,2.5rem)] leading-tight text-slate-900">
+          {done ? `Semua ${data.total_sections} pasal sudah dicocokkan` : `${data.reviewed_count} dari ${data.total_sections} pasal sudah dicocokkan`}
+        </h2>
+        <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-slate-500">
+          Buku panduan diterjemahkan ke bahasa Inggris untuk pengujian. Di sini tiap pasal dibandingkan dengan aslinya.
+          {local && " Server tinjauan tidak terhubung, jadi perubahan hanya ada di tab ini dan hilang saat dimuat ulang."}
+        </p>
 
-        <div className="flex flex-wrap items-center gap-3 sm:gap-6">
-          <Progress
-            label="Reviewed"
-            value={`${data.reviewed_count}/${data.total_sections}`}
-            pct={pct(data.reviewed_count, data.total_sections)}
-          />
-          <Progress
-            label={`Priority (${data.priority_total})`}
-            value={`${data.priority_reviewed}/${data.priority_total}`}
-            pct={pct(data.priority_reviewed, data.priority_total)}
-          />
-          <Progress
-            label="Error rate"
-            value={data.error_rate !== null ? `${(data.error_rate * 100).toFixed(1)}%` : "n/a"}
-            pct={data.error_rate !== null ? data.error_rate * 100 : null}
-          />
+        <div className="mt-8 flex flex-wrap gap-1" role="group" aria-label="Semua pasal" inert={busy}>
+          {data.sections.map((sec) => (
+            <button key={sec.section_id} type="button" data-mark={FILL[stateOf(sec)]} data-fixed={stateOf(sec) === "corrected" || undefined}
+              aria-current={sec.section_id === selected?.section_id || undefined}
+              title={`Pasal ${sec.section_id}, ${sec.id_title}`}
+              aria-label={`Lembar ${sec.section_id}, ${sec.id_title}: ${STATE[stateOf(sec)]}`}
+              onClick={() => { setFilter("all"); setSearch(""); choose(sec.section_id); }}
+              className="sheet-cell score-cell" style={{ width: 26, height: 36 }} />
+          ))}
         </div>
+        <p className="results-legend !mt-4">
+          {(["approved", "corrected", "flagged", "waiting"] as State[]).filter((k) => count(k) > 0).map((k) => (
+            <span key={k}><i aria-hidden data-mark={FILL[k]} data-fixed={k === "corrected" || undefined} className="sheet-cell" /> {STATE[k]} <b className="tabular-nums">{count(k)}</b></span>
+          ))}
+        </p>
 
-        <div className="flex min-w-0 items-center gap-2">
-          <Segmented
-            ariaLabel="Mode tampilan"
-            value={viewMode}
-            onChange={setViewMode}
-            options={[
-              { value: "diff", label: "Diff", title: "Diff (Draft → Reviewed)" },
-              { value: "side-by-side", label: "Side-by-Side", title: "ID | Draft | Reviewed" },
-              { value: "clean", label: "Clean", title: "Clean Reviewed" },
-            ]}
-          />
-          <button
-            type="button"
-            onClick={() => void load()}
-            disabled={saving || isEditing}
-            aria-label="Refresh"
-            title="Refresh"
-            className="btn-ghost size-8 rounded-lg p-0"
-          >
-            <RefreshCw className="size-3.5" />
-          </button>
-        </div>
-      </header>
-
-      {/* Main split */}
-      <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:flex-row">
-        {/* Sidebar */}
-        <aside
-          inert={isEditing || saving}
-          className="frost flex max-h-80 shrink-0 flex-col overflow-hidden rounded-3xl inert:opacity-60 lg:max-h-none lg:w-72 xl:w-80"
-        >
-          <div className="space-y-2.5 border-b border-slate-900/5 p-3">
+        <div className="mt-10 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(240px,300px)_minmax(0,1fr)]">
+          <aside inert={busy} className="inert:opacity-60 lg:sticky lg:top-4">
             <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-slate-400" />
-              <input
-                type="search"
-                aria-label="Filter sections"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search section ID or title..."
-                className="field py-1.5 pl-8 text-xs"
-              />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
+              <input type="search" aria-label="Cari pasal" value={search} onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari nomor atau judul…" className="field h-11 pr-3 pl-10 text-[15px]" />
             </div>
-            <Segmented
-              stretch
-              size="xs"
-              ariaLabel="Filter bagian"
-              value={filter}
-              onChange={setFilter}
-              options={[
-                { value: "priority", label: "Priority" },
-                { value: "all", label: "All" },
-                { value: "pending", label: "Pending" },
-                { value: "changed", label: "Changed" },
-              ]}
-            />
-          </div>
-
-          <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
-            {filteredSections.length === 0 && (
-              <li className="px-3 py-6 text-center text-xs text-slate-400">Tidak ada bagian yang cocok.</li>
-            )}
-            {filteredSections.map((sec) => {
-              const active = selected?.section_id === sec.section_id;
-              return (
-                <li key={sec.section_id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedId(sec.section_id);
-                      setIsEditing(false);
-                      setSaveMessage(null);
-                      setSaveError(null);
-                    }}
-                    className={cn(
-                      "relative w-full rounded-xl border px-3 py-2.5 text-left transition-[background-color,border-color] duration-[var(--dur-quick)] ease-standard",
-                      active
-                        ? "border-[var(--edge-strong)] bg-[var(--inset-bg)]"
-                        : "border-transparent hover:bg-[var(--inset-bg)]/70",
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "absolute top-3 bottom-3 left-0 w-[3px] origin-center rounded-full bg-blue-500 transition-[opacity,scale] duration-300 ease-glide",
-                        active ? "scale-y-100 opacity-100" : "scale-y-50 opacity-0",
-                      )}
-                    />
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="flex items-center gap-1 font-mono text-xs font-semibold text-slate-900">
-                        §{sec.section_id}
-                        {sec.is_priority && (
-                          <span className="rounded bg-indigo-500/10 px-1 py-0.5 font-sans text-[10px] font-semibold text-indigo-700">
-                            Priority
-                          </span>
-                        )}
-                        {sec.has_changes && (
-                          <span className="rounded bg-amber-100 px-1 py-0.5 font-sans text-[10px] font-semibold text-amber-800">
-                            Changed
-                          </span>
-                        )}
-                      </span>
-                      <StatusBadge section={sec} />
-                    </div>
-                    <p className="mt-1 truncate text-xs text-slate-700">{sec.reviewed_title || sec.id_title}</p>
-                    <p className="text-[10px] text-slate-400">
-                      p.{sec.page_start}–{sec.page_end}
-                    </p>
+            <div className="mt-1 -ml-2.5 flex flex-wrap text-[14px]" role="group" aria-label="Saring pasal">
+              {([["priority", "Terpenting"], ["all", "Semua"], ["changed", "Diubah"], ["pending", "Belum"]] as [FilterMode, string][]).map(([value, label]) => (
+                <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className="version-button">{label}</button>
+              ))}
+            </div>
+            <ul className="mt-2 max-h-72 overflow-y-auto border-t border-[var(--edge)] lg:max-h-[calc(100dvh-15rem)]">
+              {filteredSections.length === 0 && <li className="py-6 text-[15px] text-slate-500">Tidak ada pasal yang cocok.</li>}
+              {filteredSections.map((sec) => (
+                <li key={sec.section_id} className="border-b border-[var(--edge)]">
+                  <button type="button" aria-pressed={selected?.section_id === sec.section_id} onClick={() => choose(sec.section_id)}
+                    className="review-row">
+                    <span className="tabular-nums">{sec.section_id}</span>
+                    <span>{sec.id_title}</span>
                   </button>
                 </li>
-              );
-            })}
-          </ul>
-        </aside>
+              ))}
+            </ul>
+          </aside>
 
-        {/* Reading & diff pane */}
-        <section className="@container min-w-0 flex-1 [overflow-wrap:anywhere] lg:min-h-0 lg:overflow-y-auto lg:pr-1">
-          {!selected ? (
-            <p className="text-sm text-slate-500">No sections match the current filter.</p>
-          ) : (
-            <div className="space-y-4 pb-2">
-              {/* Section header + actions */}
-              <div className="frost flex flex-wrap items-start justify-between gap-3 rounded-3xl p-5">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-semibold text-slate-900">
-                      §{selected.section_id} — {selected.reviewed_title || selected.id_title}
-                    </h3>
-                    <StatusBadge section={selected} />
-                    {selected.has_changes && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-                        Edited vs. Draft
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Indonesian: <em>{selected.id_title}</em> · Pages {selected.page_start}–{selected.page_end}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={saving || isEditing || (local && !selected.draft_text)}
-                    onClick={() => void handleQuickApprove(selected)}
-                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 text-xs font-semibold text-white transition-[background-color,scale] duration-[var(--dur-quick)] ease-out hover:bg-emerald-800 dark:bg-emerald-600 dark:text-[var(--cta-fg)] dark:hover:bg-emerald-500 enabled:active:scale-[0.97] active:duration-[var(--dur-micro)] disabled:cursor-not-allowed disabled:opacity-45"
-                  >
-                    <CheckCheck className="size-3.5" /> Approve Section
-                  </button>
-                  <button
-                    type="button"
-                    disabled={saving || (local && !selected.draft_text)}
-                    onClick={() => (isEditing ? setIsEditing(false) : openEditor(selected))}
-                    className="btn-ghost h-9 rounded-xl px-3.5"
-                  >
-                    {isEditing ? <X className="size-3.5" /> : <Pencil className="size-3.5" />}
-                    {isEditing ? "Cancel Edit" : "Edit / Log Correction"}
-                  </button>
-                </div>
-              </div>
-
-              {saveError && (
-                <p role="alert" className="rounded-2xl bg-rose-50 px-4 py-2.5 text-sm text-rose-800">
-                  {saveError}
+          <section className="@container min-w-0 [overflow-wrap:anywhere]">
+            {!selected ? (
+              <p className="text-[15px] text-slate-500">Ubah kata pencarian atau saringannya untuk melihat pasal.</p>
+            ) : (
+              <>
+                <p className="text-[14px] text-slate-500">
+                  Pasal {selected.section_id}
+                  {place && `, halaman ${place.printedStart}${place.printedEnd === place.printedStart ? "" : `–${place.printedEnd}`}`}
                 </p>
-              )}
-              {saveMessage && (
-                <div className="animate-rise rounded-2xl bg-blue-50/85 px-4 py-2.5 text-xs text-blue-900 ring-1 ring-blue-200/80">
-                  {saveMessage}
-                </div>
-              )}
+                <h3 className="font-editorial mt-1 text-[clamp(1.6rem,2.4vw,2.1rem)] leading-tight text-slate-900">{selected.id_title}</h3>
+                <p lang="en" className="mt-1 text-[15px] text-slate-500">{selected.reviewed_title}</p>
+                <p className="mt-4 text-[15px] text-slate-700">
+                  <b className="font-semibold text-slate-900">{STATE[stateOf(selected)]}.</b>{" "}
+                  {selected.review && `Dicek anggota ${selected.review.reviewer} pada ${DATE.format(new Date(selected.review.review_date))}.`}
+                  {selected.review && ERROR_TYPES[selected.review.error_type] && ` Masalahnya: ${ERROR_TYPES[selected.review.error_type].toLowerCase()}.`}
+                </p>
+                {selected.review?.notes && <p className="mt-1 max-w-[68ch] text-[14px] text-slate-500">Catatan: {selected.review.notes}</p>}
 
-              {/* Logged review metadata */}
-              {selected.review && (
-                <div className="frost flex flex-wrap gap-x-5 gap-y-1 rounded-2xl px-4 py-3 text-xs text-slate-700">
-                  <span>
-                    <span className="text-slate-400">Reviewer</span> <strong>{selected.review.reviewer}</strong>
-                  </span>
-                  <span>
-                    <span className="text-slate-400">Date</span> <strong>{selected.review.review_date}</strong>
-                  </span>
-                  <span>
-                    <span className="text-slate-400">Error type</span> <strong>{selected.review.error_type}</strong>
-                  </span>
-                  {selected.review.notes && (
-                    <span>
-                      <span className="text-slate-400">Notes</span> {selected.review.notes}
-                    </span>
+                <div className="mt-6">
+                  <Segmented ariaLabel="Cara membandingkan" size="md" value={viewMode} onChange={setViewMode}
+                    options={[
+                      { value: "diff", label: "Asli dan terjemahan" },
+                      { value: "side-by-side", label: "Tiga versi" },
+                      { value: "clean", label: "Hasil akhir" },
+                    ]} />
+                </div>
+
+                {saveError && <p role="alert" className="mt-5 text-[15px] text-rose-700">{saveError}</p>}
+                {saveMessage && <p role="status" className="mt-5 text-[15px] text-slate-700">{saveMessage}</p>}
+
+                {isEditing && (
+                  <form onSubmit={handleSaveEdit} className="mt-6 space-y-5 border-y border-[var(--edge)] py-6 text-[14px] text-slate-600">
+                    <h4 className="font-editorial text-[1.4rem] text-slate-900">Perbaiki terjemahan</h4>
+                    <div className="flex flex-wrap items-center gap-3">
+                      Hasilnya
+                      <Segmented ariaLabel="Hasil pemeriksaan" size="md" value={editStatus} onChange={setEditStatus}
+                        options={[{ value: "corrected", label: "Sudah saya perbaiki" }, { value: "flagged", label: "Perlu dilihat lagi" }]} />
+                    </div>
+                    <label className="flex flex-wrap items-center gap-3">
+                      Jenis masalah
+                      <select value={editErrorType} onChange={(e) => setEditErrorType(e.target.value)} className="field h-11 w-auto text-[15px]">
+                        {Object.entries(ERROR_TYPES).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                      </select>
+                    </label>
+                    <label className="block space-y-1.5">
+                      <span>Judul dalam bahasa Inggris</span>
+                      <input type="text" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="field h-11 text-[15px]" />
+                    </label>
+                    <label className="block space-y-1.5">
+                      <span>Terjemahan yang benar</span>
+                      <textarea rows={8} value={editText} onChange={(e) => setEditText(e.target.value)} className="field text-[15px] leading-relaxed" />
+                    </label>
+                    <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-3">
+                      {([
+                        ["Kalimat asli", editSourceExcerpt, setEditSourceExcerpt],
+                        ["Terjemahan yang salah", editDraftExcerpt, setEditDraftExcerpt],
+                        ["Seharusnya", editCorrectedExcerpt, setEditCorrectedExcerpt],
+                      ] as const).map(([label, value, set]) => (
+                        <label key={label} className="block space-y-1.5">
+                          <span>{label}</span>
+                          <input type="text" required={editStatus === "corrected"} value={value} onChange={(e) => set(e.target.value)} className="field h-11 text-[15px]" />
+                        </label>
+                      ))}
+                    </div>
+                    <label className="block space-y-1.5">
+                      <span>Catatan (boleh kosong)</span>
+                      <input type="text" value={editNotes} onChange={(e) => setEditNotes(e.target.value)} className="field h-11 text-[15px]" />
+                    </label>
+                    <button type="submit" disabled={!reviewer || saving} className="btn-primary h-11 rounded-xl px-5">
+                      {saving ? "Menyimpan…" : "Simpan koreksi"}
+                    </button>
+                    {!reviewer && <p>Pilih dulu nama pemeriksa di bawah.</p>}
+                  </form>
+                )}
+
+                <div className={cn("review-columns", viewMode === "side-by-side" && "three", viewMode === "clean" && "one")}>
+                  {viewMode !== "clean" && <TextColumn lang="id" title="Buku asli" text={selected.id_text || "Pasal ini kosong."} />}
+                  {viewMode === "diff" && (
+                    <DiffViewer draft={selected.draft_text} reviewed={selected.reviewed_text}
+                      onRevertHunk={busy ? undefined : (text) => {
+                        openEditor(selected);
+                        setEditText(text);
+                        setSaveMessage("Satu perubahan dikembalikan ke draf. Tekan Simpan koreksi untuk mencatatnya.");
+                      }} />
                   )}
+                  {viewMode === "side-by-side" && <TextColumn lang="en" title="Draf terjemahan" text={selected.draft_text || "Drafnya tidak ada."} />}
+                  {viewMode !== "diff" && <TextColumn lang="en" title="Terjemahan akhir" text={selected.reviewed_text || "Pasal ini kosong."} />}
                 </div>
-              )}
 
-              {/* Interactive editor */}
-              {isEditing && (
-                <form
-                  onSubmit={handleSaveEdit}
-                  className="frost animate-rise space-y-4 rounded-3xl p-5 text-xs ring-1 ring-blue-300/50"
-                >
-                  <h4 className="text-sm font-semibold text-slate-900">
-                    {local ? "Edit tinjauan lokal" : "Edit Reviewed Section & Log to review_log.csv"}
-                  </h4>
-                  <div className="flex flex-wrap items-center gap-6">
-                    <div className="space-y-1.5">
-                      <span className="font-medium text-slate-600">Status</span>
-                      <div>
-                        <Segmented
-                          ariaLabel="Status"
-                          value={editStatus}
-                          onChange={setEditStatus}
-                          options={[
-                            { value: "corrected", label: "corrected", icon: <Pencil /> },
-                            { value: "flagged", label: "flagged", icon: <Flag /> },
-                          ]}
-                        />
-                      </div>
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <span className="font-medium text-slate-600">Error Type</span>
-                      <div className="flex flex-wrap gap-1" role="group" aria-label="Error Type">
-                        {ERROR_TYPES.map((t) => (
-                          <button
-                            key={t}
-                            type="button"
-                            aria-pressed={editErrorType === t}
-                            onClick={() => setEditErrorType(t)}
-                            className={cn(
-                              "rounded-full border px-2.5 py-1 font-mono text-[11px] transition-[background-color,color,border-color] duration-[var(--dur-quick)] ease-standard",
-                              editErrorType === t
-                                ? "border-transparent bg-[var(--cta-bg)] text-[var(--cta-fg)]"
-                                : "border-[var(--edge)] bg-[var(--frost-bg)] text-slate-600 hover:border-[var(--edge-strong)] hover:text-slate-900",
-                            )}
-                          >
-                            {t}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <label className="block space-y-1.5">
-                    <span className="font-medium text-slate-600">Reviewed Title</span>
-                    <input type="text" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="field text-xs" />
+                <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-[var(--edge)] pt-5 text-[14px] text-slate-500">
+                  <label className="flex items-center gap-3">
+                    Diperiksa oleh
+                    <select className="field h-11 w-auto text-[15px]" value={reviewer} disabled={saving} onChange={(event) => setReviewer(event.target.value)}>
+                      <option value="">Pilih nama</option>
+                      {["A", "B", "C", "D"].map((id) => <option key={id} value={id}>Anggota {id}</option>)}
+                    </select>
                   </label>
-                  <label className="block space-y-1.5">
-                    <span className="font-medium text-slate-600">Reviewed Text</span>
-                    <textarea
-                      rows={8}
-                      value={editText}
-                      onChange={(e) => setEditText(e.target.value)}
-                      className="field font-mono text-xs leading-relaxed"
-                    />
-                  </label>
-                  <div className="grid grid-cols-1 gap-2 @2xl:grid-cols-3">
-                    <input
-                      type="text"
-                      placeholder="Source excerpt (required for corrected)"
-                      aria-label="Source excerpt"
-                      required={editStatus === "corrected"}
-                      value={editSourceExcerpt}
-                      onChange={(e) => setEditSourceExcerpt(e.target.value)}
-                      className="field text-xs"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Draft EN excerpt"
-                      aria-label="Draft EN excerpt"
-                      required={editStatus === "corrected"}
-                      value={editDraftExcerpt}
-                      onChange={(e) => setEditDraftExcerpt(e.target.value)}
-                      className="field text-xs"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Corrected EN excerpt"
-                      aria-label="Corrected EN excerpt"
-                      required={editStatus === "corrected"}
-                      value={editCorrectedExcerpt}
-                      onChange={(e) => setEditCorrectedExcerpt(e.target.value)}
-                      className="field text-xs"
-                    />
-                  </div>
-                  <input
-                    type="text"
-                    aria-label="Notes"
-                    placeholder="Notes"
-                    value={editNotes}
-                    onChange={(e) => setEditNotes(e.target.value)}
-                    className="field text-xs"
-                  />
-                  <button type="submit" disabled={saving} className="btn-primary">
-                    {saving ? "Saving..." : "Save Correction"}
+                  <button type="button" disabled={!reviewer || busy || (local && !selected.draft_text)}
+                    onClick={() => void handleQuickApprove(selected)} className="btn-primary h-11 rounded-xl px-5">
+                    Sudah sesuai
                   </button>
-                </form>
-              )}
-
-              {/* Content views */}
-              {viewMode === "diff" && (
-                <div className="grid grid-cols-1 gap-4 @min-[38rem]:grid-cols-2">
-                  <TextCard title="Indonesian Source" text={selected.id_text || "(empty section)"} />
-                  <DiffViewer
-                    draft={selected.draft_text}
-                    reviewed={selected.reviewed_text}
-                    onRevertHunk={isEditing || saving ? undefined : (text) => {
-                      openEditor(selected);
-                      setEditText(text);
-                      setSaveMessage("Satu perubahan dikembalikan ke draft di editor. Tekan Save Correction untuk mencatatnya.");
-                    }}
-                  />
+                  <button type="button" disabled={saving || (local && !selected.draft_text)}
+                    onClick={() => (isEditing ? setIsEditing(false) : openEditor(selected))} className="btn-ghost h-11 rounded-xl px-4">
+                    {isEditing ? "Batal" : "Perbaiki"}
+                  </button>
                 </div>
-              )}
-
-              {viewMode === "side-by-side" && (
-                <div className="grid grid-cols-1 gap-4 @min-[48rem]:grid-cols-3">
-                  <TextCard title="Indonesian Source" text={selected.id_text || "(empty)"} />
-                  <TextCard title="English Draft" text={selected.draft_text || "(empty)"} />
-                  <TextCard title="English Reviewed" text={selected.reviewed_text || "(empty)"} />
-                </div>
-              )}
-
-              {viewMode === "clean" && (
-                <div className="">
-                  <TextCard title="Clean Reviewed English" text={selected.reviewed_text || "(empty section)"} sans />
-                </div>
-              )}
-            </div>
-          )}
-        </section>
+              </>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );

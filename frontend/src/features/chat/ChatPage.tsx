@@ -1,36 +1,36 @@
 /**
  * ChatPage — Editorial Academic Q&A workspace.
  *
- * Layout: Asymmetric editorial masthead + hairline question index on empty
- * state; structured research-brief thread during Q&A; floating Liquid Glass
- * prompt dock with pointer-tracking specular sheen; floating glass right rail
- * for Sources & Evidence Search (shares the reading row on compact screens).
+ * Question and answer on one side, the real handbook pages on the other. Every cited sentence
+ * moves the desk to its page and marks the matching line.
  *
  * Owner: Member D (spec §12.2).
  */
 
 import { lazy, useState, useCallback, useRef, useEffect } from "react";
 import {
-  ArrowRight,
   ArrowUp,
-  ArrowUpRight,
   BookOpenText,
-  FileSearch,
-  LoaderCircle,
   RotateCcw,
   Search,
+  Square,
+  SquarePen,
   TriangleAlert,
 } from "lucide-react";
-import type { AskResponse, ModelInfo } from "../../api/types";
+import type { ModelInfo, SourceCitation } from "../../api/types";
+import { askLive, type ChatTurn, type LiveAnswer } from "../../api/chatStream";
 import { askQuestion, getModels } from "../../api/client";
 import { HandbookBoundary } from "@/components/ui/error-state";
-import { MEMBER_D_SCENARIOS } from "../../data/memberDScenarios";
 import { Segmented } from "@/components/ui/segmented";
-import { ContextRing } from "@/components/ui/token-meter";
 import { usePresence } from "@/lib/motion";
+import { loadPages, type PagesInfo } from "./deskEngine";
+import { EXAMPLE_QUESTIONS, followUps, quoteExample, sectionOf } from "@/data/examples";
+import { VERSION_LABEL } from "@/data/week4";
 import { cn } from "@/lib/utils";
 import { AnswerCard } from "./AnswerCard";
+import { firstCited } from "./citations";
 import { ModelPicker } from "./ModelPicker";
+import { PageDesk, type Evidence } from "./PageDesk";
 
 const SourcesPanel = lazy(() => import("../sources/SourcesPanel").then((m) => ({ default: m.SourcesPanel })));
 const HumanSearchInspector = lazy(() => import("./HumanSearchInspector").then((m) => ({ default: m.HumanSearchInspector })));
@@ -43,9 +43,14 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  response?: AskResponse;
+  response?: LiveAnswer;
   loading?: boolean;
+  streaming?: boolean;
+  sources?: SourceCitation[];
+  status?: string;
   error?: string;
+  /** The reader pressed stop. What had arrived is kept. */
+  stopped?: boolean;
 }
 
 /** A question pushed in from outside (command palette or ResultsPage). */
@@ -56,11 +61,46 @@ export interface ChatSeed {
 }
 
 type RailTab = "sources" | "evidence";
+type AnswerSource = "live" | "recorded";
 
-const PRECISION_OPTIONS = ["4-bit", "8-bit", "fp16"] as const;
+/** Finished questions to the handbook, oldest first. Greetings, failed and recorded turns are left out. */
+function liveHistory(messages: ChatMessage[]): ChatTurn[] {
+  return messages.flatMap((m, i) => {
+    const res = m.response;
+    if (!res || !["live", "quote", "evidence"].includes(res.mode)) return [];
+    const answer = res.abstained ? "Tidak ada di buku panduan."
+      : m.content || `Bagian yang ditampilkan: ${res.cited_sources.map((s) => s.article).join("; ")}.`;
+    return [{ role: "user" as const, content: messages[i - 1].content }, { role: "assistant" as const, content: answer }];
+  });
+}
+
+/** The conversation survives a reload, but not the closed tab: campus computers are shared. */
+const STORE = "chat";
+const STORED_MESSAGES = 40;
+
+function storedMessages(): ChatMessage[] {
+  try {
+    const saved: unknown = JSON.parse(sessionStorage.getItem(STORE) ?? "[]");
+    return Array.isArray(saved) ? saved.filter((m) => typeof m?.id === "string" && typeof m.content === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The same questions in a new order, so every visit offers different ones. */
+const shuffled = (questions: string[]) =>
+  questions.map((q) => [Math.random(), q] as const).sort((a, b) => a[0] - b[0]).map(([, q]) => q);
+
+/** The experiment was run in English, so only English test questions have a recording. */
+const RECORDED_QUESTIONS = [
+  "How many supervision sessions are required?",
+  "How many credit units are scheduled for semester 1?",
+  "How long is a proposal or project portfolio valid?",
+  "Can I ask the coordinator about a bug during KP class?",
+];
 
 const MODE_HINT: Record<string, string> = {
-  replay: "Chat memakai rekaman model jika tersedia. Jawaban dari buku panduan lokal diberi label tersendiri.",
+  replay: "Jawaban asli model dari pengujian. Hanya untuk 150 soal uji.",
   "live-hosted": "Jawaban dibuat langsung oleh model di server Groq.",
   "live-local": "Jawaban dibuat langsung oleh model di GPU lokal.",
 };
@@ -70,14 +110,25 @@ const MODE_HINT: Record<string, string> = {
 /* ------------------------------------------------------------------ */
 
 export function ChatPage({ seed }: { seed?: ChatSeed }) {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [examples] = useState(() => ({ live: shuffled(EXAMPLE_QUESTIONS), recorded: shuffled(RECORDED_QUESTIONS) }));
+  const [messages, setMessages] = useState(storedMessages);
+  const [answerSource, setAnswerSource] = useState<AnswerSource>("live");
+  const recorded = answerSource === "recorded";
   const [input, setInput] = useState("");
-  const [models, setModels] = useState<ModelInfo[]>([]);
+  const [models, setModels] = useState<ModelInfo[]>();
+  const [reload, setReload] = useState(0);
   const [selectedModel, setSelectedModel] = useState("qwen3-4b");
-  const hasModel = models.some((model) => model.id === selectedModel);
-  const [selectedPrecision, setSelectedPrecision] = useState<string>("4-bit");
-  const [mode] = useState<"replay" | "live-hosted" | "live-local">("replay");
+  const model = models?.find((m) => m.id === selectedModel);
+  const [requestedPrecision, setSelectedPrecision] = useState("4-bit");
+  const [live, setLive] = useState(false);
+  const canLive = model?.available_modes.includes("live-hosted") && model.provider === "groq";
+  const mode = canLive && live ? "live-hosted" : "replay";
+  const precisions = model?.replay_precisions ?? [];
+  const selectedPrecision = precisions.includes(requestedPrecision) ? requestedPrecision : precisions[0] ?? model?.precision;
+  const canSubmit = !recorded || !!model?.available_modes.includes(mode);
   const [submitting, setSubmitting] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  const [round, setRound] = useState(0);
 
   // Right rail (sources + evidence search share one floating glass sheet)
   const [railOpen, setRailOpen] = useState(false);
@@ -86,33 +137,65 @@ export function ChatPage({ seed }: { seed?: ChatSeed }) {
   const [openSectionId, setOpenSectionId] = useState<string | null>(null);
   const [highlightText, setHighlightText] = useState<string | undefined>();
 
+  /** The books stay closed until a question or a page label needs them. */
+  const [deskOpen, setDeskOpen] = useState(false);
+  const [ghostHidden, setGhostHidden] = useState(false);
+  // The first three are listed on the empty page, so the suggestion starts after them.
+  const asked = messages.filter((m) => m.role === "user").map((m) => m.content);
+  const pool = examples[answerSource];
+  const suggestion = [...pool.slice(3), ...pool.slice(0, 3)].find((q) => !asked.includes(q));
+  const ghost = input || ghostHidden || submitting ? undefined : suggestion;
+
+  // What the desk shows. `active` is the lit sentence, as "message/sentence".
+  const [found, setFound] = useState<SourceCitation[]>();
+  const [evidence, setEvidence] = useState<Evidence | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<SVGPathElement>(null);
+  /** Off as soon as the reader scrolls by hand. */
+  const follow = useRef(true);
+  const anchor = useRef<{ x: number; y: number } | null>(null);
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const composerRef = useRef<HTMLFormElement>(null);
   const railRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    let active = true;
     getModels().then((list) => {
+      if (!active) return;
       setModels(list);
       setSelectedModel((id) => list.some((model) => model.id === id) ? id : list[0]?.id ?? "");
     });
-  }, []);
+    return () => { active = false; };
+  }, [reload]);
+
+  useEffect(() => {
+    if (submitting) return;
+    try {
+      sessionStorage.setItem(STORE, JSON.stringify(messages.slice(-STORED_MESSAGES)));
+    } catch { /* storage is full or blocked: the chat works without it */ }
+  }, [messages, submitting]);
 
   useEffect(() => {
     if (!seed) return;
     setRailOpen(false);
     setInput(seed.text);
+    setAnswerSource(seed.modelId ? "recorded" : "live");
     if (seed.modelId) setSelectedModel(seed.modelId);
-    if (seed.precision && (PRECISION_OPTIONS as readonly string[]).includes(seed.precision)) {
-      setSelectedPrecision(seed.precision);
-    }
+    setLive(false);
+    if (seed.precision) setSelectedPrecision(seed.precision);
     inputRef.current?.focus();
   }, [seed]);
 
   useEffect(() => {
-    if (messages.length > 0 && scrollRef.current && typeof scrollRef.current.scrollTo === "function") {
-      scrollRef.current.scrollTo({ top: scrollRef.current.scrollHeight });
-    }
+    const thread = scrollRef.current;
+    if (!messages.length || !thread || typeof thread.scrollTo !== "function") return;
+    // Keep the newest question at the top, so its answer is read from the start.
+    const question = [...thread.querySelectorAll<HTMLElement>("[data-question]")].at(-1);
+    if (!follow.current || !question) return;
+    const top = question.getBoundingClientRect().top - thread.getBoundingClientRect().top + thread.scrollTop;
+    thread.scrollTo({ top: top - 20 });
   }, [messages]);
 
   useEffect(() => {
@@ -132,50 +215,134 @@ export function ChatPage({ seed }: { seed?: ChatSeed }) {
     };
   }, [railOpen]);
 
+  const showEvidence = useCallback((key: string, source: SourceCitation, query: string) => {
+    setActive(key);
+    setEvidence({ source, query });
+    setDeskOpen(true);
+  }, []);
+
+  /** A thin line from the lit sentence to the marked line on the page. */
+  const drawLine = useCallback(() => {
+    const stage = stageRef.current;
+    const thread = scrollRef.current;
+    const refs = thread?.querySelectorAll("[data-lit] .page-ref");
+    // After the last label, so the line never runs through a neighbouring one.
+    const sentence = (refs?.[refs.length - 1] ?? thread?.querySelector("[data-lit]"))?.getBoundingClientRect();
+    const desk = stage?.querySelector(".page-desk")?.getBoundingClientRect();
+    const end = anchor.current;
+    let d = "";
+    if (stage?.dataset.desk === "open" && thread && sentence && desk && end) {
+      const base = stage.getBoundingClientRect();
+      const view = thread.getBoundingClientRect();
+      const y = sentence.top + sentence.height / 2;
+      const target = desk.top + end.y;
+      const beside = desk.left >= view.right - 2;
+      if (beside && y > view.top + 8 && y < view.bottom - 8 && target > desk.top + 8 && target < desk.bottom - 8) {
+        // Level through the blank rest of the text line, then a curve over the desk only.
+        const from = y - base.top;
+        const to = target - base.top;
+        const x0 = Math.min(sentence.right + 10, view.right - 24) - base.left;
+        const edge = view.right - base.left;
+        const x1 = desk.left + end.x - 8 - base.left;
+        const mid = (edge + x1) / 2;
+        d = `M${x0} ${from}H${edge}C${mid} ${from} ${mid} ${to} ${x1} ${to}`;
+      }
+    }
+    lineRef.current?.setAttribute("d", d);
+  }, []);
+
+  const onAnchor = useCallback((next: { x: number; y: number } | null) => {
+    anchor.current = next;
+    drawLine();
+  }, [drawLine]);
+
+  useEffect(drawLine, [active, messages, deskOpen, drawLine]);
+
   /* — submit — */
-  const handleSubmit = useCallback(
-    async (e?: React.FormEvent) => {
-      e?.preventDefault();
-      const q = input.trim();
-      if (!q || !hasModel || submitting) return;
+  const ask = useCallback(
+    async (question: string) => {
+      const q = question.trim();
+      if (!q || !canSubmit || submitting) return;
 
       const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: "user", content: q };
       const assistantMsg: ChatMessage = { id: `a-${Date.now()}`, role: "assistant", content: "", loading: true };
+      const abort = new AbortController();
+      request.current = abort;
 
       setMessages((prev) => [...prev, userMsg, assistantMsg]);
       setInput("");
       inputRef.current?.focus({ preventScroll: true });
       setSubmitting(true);
-      if (scrollRef.current && getComputedStyle(scrollRef.current).visibility === "hidden") {
-        setRailOpen(false);
-      }
+      setRailOpen(false);
+      // The books open once there is something to look up in them, so not for a greeting.
+      const openBooks = () => {
+        setDeskOpen(true);
+        setRound((n) => n + 1);
+      };
+      if (recorded) openBooks();
+      let opened = recorded;
+      setFound(undefined);
+      setEvidence(null);
+      setActive(null);
+      let pointed = false;
+      follow.current = true;
 
+      const update = (change: Partial<ChatMessage>) =>
+        setMessages((prev) => prev.map((m) => (m.id === assistantMsg.id ? { ...m, ...change } : m)));
       try {
-        const res = await askQuestion({
-          question: q,
-          model_id: selectedModel,
-          precision: selectedPrecision,
-          mode,
-        });
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantMsg.id ? { ...m, content: res.answer_text, response: res, loading: false } : m,
-          ),
-        );
+        const res: LiveAnswer = recorded
+          ? await askQuestion({ question: q, model_id: selectedModel, precision: selectedPrecision, mode })
+          : quoteExample(q, await askLive(q, liveHistory(messages), ({ text, sources, status }) => {
+              if (sources.length && !opened) {
+                opened = true;
+                setFound(sources);
+                openBooks();
+              }
+              update(text
+                ? { content: text, streaming: true, loading: false, sources }
+                : { status: sources.length ? "Ketemu. Menyusun jawaban…" : status });
+              const first = pointed ? null : firstCited(text, sources);
+              if (first) {
+                pointed = true;
+                showEvidence(`${assistantMsg.id}/${first.index}`, first.source, `${q} ${first.sentence}`);
+              }
+            }, abort.signal));
+        update({ content: res.answer_text, response: res, loading: false, streaming: false });
+        if (!pointed && !res.abstained && res.cited_sources.length) {
+          const first = firstCited(res.answer_text, res.cited_sources, true);
+          showEvidence(`${assistantMsg.id}/${first?.index ?? 0}`, first?.source ?? res.cited_sources[0],
+            `${q} ${first?.sentence ?? ""}`);
+        }
+        if (!res.cited_sources.length) setDeskOpen(false); // nothing to read in the book
       } catch (err) {
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantMsg.id
-              ? { ...m, loading: false, error: err instanceof Error ? err.message : "Something went wrong" }
-              : m,
-          ),
-        );
+        if (!pointed) setDeskOpen(false);
+        update({ loading: false, streaming: false, ...(abort.signal.aborted
+          ? { stopped: true }
+          : { error: err instanceof Error ? err.message : "Jawaban gagal dimuat." }) });
       } finally {
         setSubmitting(false);
       }
     },
-    [input, hasModel, selectedModel, selectedPrecision, mode, submitting],
+    [canSubmit, messages, recorded, selectedModel, selectedPrecision, mode, submitting, showEvidence],
   );
+
+  const handleSubmit = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    void ask(input);
+  };
+
+  const closeDesk = useCallback(() => {
+    setDeskOpen(false);
+    setActive(null);
+    inputRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const newChat = () => {
+    setMessages([]);
+    setFound(undefined);
+    setEvidence(null);
+    closeDesk();
+  };
 
   /* — retry — */
   const handleRetry = useCallback(
@@ -208,14 +375,21 @@ export function ChatPage({ seed }: { seed?: ChatSeed }) {
     inputRef.current?.focus();
   }, []);
 
-  function onComposerPointer(e: React.PointerEvent<HTMLFormElement>) {
-    if (!composerRef.current) return;
-    const rect = composerRef.current.getBoundingClientRect();
-    composerRef.current.style.setProperty("--px", `${e.clientX - rect.left}px`);
-    composerRef.current.style.setProperty("--py", `${e.clientY - rect.top}px`);
-  }
+  const takeGhost = () => {
+    if (ghost) pickQuestion(ghost);
+  };
 
-  const lastResponse = [...messages].reverse().find((m) => m.response)?.response;
+  const last = messages.at(-1);
+  const cited = submitting || recorded ? undefined : last?.response?.cited_sources[0]?.section_id;
+  const next = cited ? followUps(cited, asked) : [];
+
+  const newChatButton = (className: string) => messages.length > 0 && !submitting && (
+    <button type="button" onClick={newChat} aria-label="Obrolan baru" title="Obrolan baru"
+      className={cn("inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-3 text-[13px] font-medium text-slate-600 transition-colors duration-[var(--dur-quick)] hover:bg-[var(--inset-bg)] hover:text-slate-900", className)}>
+      <SquarePen className="size-3.5" /> <span>Obrolan baru</span>
+    </button>
+  );
+
   const evidenceActive = railOpen && railTab === "evidence";
 
   /* ---------------------------------------------------------------- */
@@ -223,104 +397,140 @@ export function ChatPage({ seed }: { seed?: ChatSeed }) {
   /* ---------------------------------------------------------------- */
 
   return (
-    <div className="chat-stage" data-rail={railOpen ? "open" : "closed"}>
+    <div className="@container h-full">
+    <div ref={stageRef} className="chat-stage" data-rail={railOpen ? "open" : "closed"} data-desk={deskOpen ? "open" : "closed"}>
       {/* -- Scrollable reading column -- */}
-      <div ref={scrollRef} className="chat-thread @container/thread overflow-y-auto [overflow-wrap:anywhere]">
-        <div className={cn("mx-auto w-full px-4 pt-3 pb-6 @lg/thread:px-7 @lg/thread:pt-6", messages.length === 0 ? "max-w-4xl" : "max-w-3xl")}>
+      <div ref={scrollRef} onScroll={drawLine} onWheel={() => { follow.current = false; }} onTouchMove={() => { follow.current = false; }}
+        className="chat-thread @container/thread overflow-y-auto [overflow-wrap:anywhere]">
+        <div className="chat-measure mx-auto flex min-h-full w-full flex-col px-5 pt-5 pb-8 @min-[28rem]/thread:px-9 @min-[28rem]/thread:pt-9">
           {messages.length === 0 ? (
-            <EmptyState onPick={pickQuestion} onBrowse={openEvidence} />
+            <EmptyState questions={pool.slice(0, 3)} onPick={pickQuestion} />
           ) : (
-            <div className="space-y-8">
-              {messages.map((msg) => (
-                <MessageEntry key={msg.id} message={msg} onRetry={handleRetry} onOpenSource={openSource} />
+            <div className="space-y-10">
+              {messages.map((msg, i) => msg.role === "assistant" && (
+                <section key={msg.id} className="chat-turn">
+                  <p data-question className="mb-3 whitespace-pre-wrap text-slate-500">{messages[i - 1]?.content}</p>
+                  <div className="min-w-0">
+                    <MessageEntry message={msg} question={messages[i - 1]?.content ?? ""} active={active}
+                      onRetry={handleRetry} onOpenSource={openSource} onShow={showEvidence} />
+                    {msg === last && next.length > 0 && (
+                      <div className="mt-8">
+                        <p className="text-[13px] text-slate-500">Tanyakan juga</p>
+                        <ul className="mt-1">
+                          {next.map((q) => (
+                            <li key={q} className="border-b border-[var(--edge)]">
+                              <button type="button" onClick={() => void ask(q)}
+                                className="min-h-11 w-full py-2.5 text-left text-[15px] leading-snug text-slate-600 transition-colors duration-[var(--dur-quick)] hover:text-slate-900 active:text-slate-900">
+                                {q}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </section>
               ))}
+              {/* A narrow question box has no room for it. */}
+              {newChatButton("-ml-3 @min-[28rem]/thread:hidden")}
             </div>
           )}
         </div>
       </div>
 
-      {/* -- Floating Liquid Glass Prompt Dock -- */}
-      <div className="@container/dock relative z-30 col-start-1 row-start-2 px-3 pt-2 pb-4 @xl:px-6">
-        <form
-          ref={composerRef}
-          onSubmit={handleSubmit}
-          onPointerMove={onComposerPointer}
-          className="glass group/dock relative mx-auto max-w-3xl overflow-visible rounded-[22px] transition-[border-color] duration-[var(--dur-quick)] ease-standard focus-within:border-[var(--edge-strong)]"
-        >
-          {/* Subtle Liquid Glass specular pointer glow */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] opacity-0 transition-opacity duration-[var(--dur-base)] ease-standard group-hover/dock:opacity-100"
-            style={{
-              background:
-                "radial-gradient(240px circle at var(--px, 50%) var(--py, 0%), var(--hl), transparent 72%)",
-            }}
-          />
+      <PageDesk open={deskOpen} onClose={closeDesk} typed={submitting ? messages.at(-2)?.content ?? "" : input} searching={submitting && !found} round={round} found={found} evidence={evidence}
+        onClear={() => { setEvidence(null); setFound(undefined); setActive(null); }} onAnchor={onAnchor} />
+      <svg aria-hidden className="desk-line"><path ref={lineRef} /></svg>
 
-          <div className="px-4 pt-3 pb-1.5">
+      {/* -- Question box -- */}
+      <div className="chat-dock @container/dock">
+        <form onSubmit={handleSubmit} className="chat-measure mx-auto border-t border-[var(--edge-strong)]">
+          <div className="relative pt-3 pb-1">
+            {ghost && (
+              <div className="ghost-question">
+                <span id="ghost-question">
+                  <span className="sr-only">Contoh pertanyaan: </span>{ghost}<span className="sr-only">. Tekan Tab untuk memakainya.</span>
+                </span>
+                <button type="button" tabIndex={-1} onClick={takeGhost} aria-label="Pakai contoh ini">
+                  <kbd>Tab</kbd><span>Pakai</span>
+                </button>
+              </div>
+            )}
             <textarea
               ref={inputRef}
               rows={1}
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(e) => { setInput(e.target.value); setGhostHidden(false); }}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                if (e.key === "Tab" && !e.shiftKey && ghost) {
                   e.preventDefault();
-                  void handleSubmit();
+                  takeGhost();
+                } else if (e.key === "Escape" && ghost) {
+                  setGhostHidden(true); // Tab moves on to the next control again
+                } else if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  handleSubmit();
                 }
               }}
-              placeholder="Type your question here…"
+              placeholder="Tulis pertanyaan tentang peraturan akademik…"
               aria-label="Pertanyaan"
-              className="max-h-36 min-h-10 w-full resize-none bg-transparent text-[15px] leading-6 text-slate-900 [field-sizing:content] placeholder:text-slate-400 focus:outline-none"
+              aria-describedby={ghost ? "ghost-question" : undefined}
+              data-ghost={ghost ? "" : undefined}
+              className="max-h-36 min-h-10 w-full resize-none bg-transparent text-base leading-6 text-slate-900 [field-sizing:content] placeholder:text-slate-400 focus:outline-none data-ghost:placeholder:text-transparent"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--edge)] px-2.5 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
             <div className="flex min-w-0 flex-wrap items-center gap-1">
-              <span className="hidden pl-1.5 text-[11px] font-medium text-slate-400 @md/dock:inline">Model:</span>
-              <ModelPicker models={models} value={selectedModel} onChange={setSelectedModel} />
-              <span aria-hidden className="mx-1 hidden h-4 w-px bg-[var(--edge)] @md/dock:inline" />
-              <span className="hidden pr-0.5 text-[11px] font-medium text-slate-400 @md/dock:inline">Precision:</span>
-              <Segmented
-                size="xs"
-                ariaLabel="Precision"
-                options={PRECISION_OPTIONS.map((p) => ({ value: p, label: p }))}
-                value={selectedPrecision}
-                onChange={setSelectedPrecision}
-              />
-              <ModeBadge mode={mode} />
+              <Segmented size="xs" ariaLabel="Sumber jawaban" value={answerSource} onChange={setAnswerSource}
+                options={[{ value: "live", label: "Tanya bebas" }, { value: "recorded", label: "Rekaman uji" }]} />
+              {!recorded ? null : model && models ? (
+                <>
+                  <span className="hidden pl-1.5 text-xs text-slate-500 @md/dock:inline">Model:</span>
+                  <ModelPicker models={models} value={selectedModel} onChange={(id) => { setLive(false); setSelectedModel(id); }} />
+                  <span className="hidden px-1 text-xs text-slate-500 @md/dock:inline">Versi:</span>
+                  {precisions.length > 1 ? (
+                    <Segmented size="xs" ariaLabel="Presisi" value={selectedPrecision ?? model.precision}
+                      options={precisions.map((p) => ({ value: p, label: VERSION_LABEL[p] ?? p }))} onChange={setSelectedPrecision} />
+                  ) : <span className="text-xs font-medium">{selectedPrecision}</span>}
+                  {canLive ? (
+                    <Segmented size="xs" ariaLabel="Mode jawaban" value={mode} onChange={(v) => setLive(v === "live-hosted")}
+                      options={[{ value: "replay", label: "Replay", disabled: !precisions.length }, { value: "live-hosted", label: "Live · Groq" }]} />
+                  ) : mode !== "replay" && <ModeBadge mode={mode} />}
+                </>
+              ) : (
+                <span role="status" className="px-2 text-xs text-slate-600">
+                  {models ? <>Rekaman tidak bisa dimuat · <button type="button" onClick={() => setReload((n) => n + 1)}
+                    className="underline">Coba lagi</button></> : "Memuat model…"}
+                </span>
+              )}
             </div>
 
             <div className="ml-auto flex items-center gap-1.5">
-              {lastResponse && lastResponse.mode !== "handbook" && <ContextRing input={lastResponse.tokens_in} output={lastResponse.tokens_out} />}
+              {newChatButton("hidden @min-[26rem]/dock:inline-flex @max-[36rem]/dock:[&>span]:hidden")}
               <button
                 type="button"
                 onClick={() => (evidenceActive ? setRailOpen(false) : openEvidence())}
                 aria-label="Cari Bukti Dokumen"
                 aria-pressed={evidenceActive}
                 className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium transition-[background-color,color,scale] duration-[var(--dur-quick)] ease-out active:scale-[0.97] active:duration-[var(--dur-micro)]",
+                  "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-3 text-[13px] font-medium transition-[background-color,color,scale] duration-[var(--dur-quick)] ease-out active:scale-[0.97] active:duration-[var(--dur-micro)]",
                   evidenceActive
                     ? "bg-[var(--inset-bg)] font-semibold text-slate-900"
                     : "text-slate-600 hover:bg-[var(--inset-bg)] hover:text-slate-900",
                 )}
               >
                 <Search className="size-3.5" />
-                <span>Cari Bukti<span className="@max-sm/dock:hidden"> Dokumen</span></span>
+                <span className="hidden @min-[25rem]/dock:inline">Cari bukti</span>
               </button>
+              {/* One button for both, so the keyboard focus stays on it. */}
               <button
                 type="submit"
-                disabled={(!input.trim() || !hasModel) && !submitting}
-                aria-busy={submitting || undefined}
-                aria-disabled={submitting || undefined}
-                className="btn-primary h-8 shrink-0 rounded-xl px-3.5 text-xs"
+                disabled={(!input.trim() || !canSubmit) && !submitting}
+                onClick={submitting ? (e) => { e.preventDefault(); request.current?.abort(); } : undefined}
+                className="btn-primary h-11 min-w-[7.25rem] shrink-0 rounded-xl px-5 text-sm"
               >
-                Ask
-                {submitting ? (
-                  <LoaderCircle className="size-3.5 animate-spin [animation-duration:1.2s]" />
-                ) : (
-                  <ArrowUp className="size-3.5" />
-                )}
+                {submitting ? <>Berhenti <Square className="size-3 fill-current" /></> : <>Tanya <ArrowUp className="size-3.5" /></>}
               </button>
             </div>
           </div>
@@ -335,7 +545,7 @@ export function ChatPage({ seed }: { seed?: ChatSeed }) {
           aria-label="Panel sumber dan bukti"
           data-state={railOpen ? "open" : "closed"}
           inert={!railOpen}
-          className="glass chat-rail z-20 flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl"
+          className="chat-rail z-20 flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl"
         >
           <div className="border-b border-[var(--edge)] p-2">
             <Segmented
@@ -371,6 +581,7 @@ export function ChatPage({ seed }: { seed?: ChatSeed }) {
         </aside>
       )}
     </div>
+    </div>
   );
 }
 
@@ -401,166 +612,106 @@ function ModeBadge({ mode }: { mode: string }) {
   );
 }
 
-function EmptyState({ onPick, onBrowse }: { onPick: (q: string) => void; onBrowse: () => void }) {
+function EmptyState({ questions, onPick }: { questions: string[]; onPick: (q: string) => void }) {
+  const [books, setBooks] = useState<PagesInfo["books"]>([]);
+  useEffect(() => {
+    let active = true;
+    void loadPages().then((info) => { if (active && info) setBooks(info.books); });
+    return () => { active = false; };
+  }, []);
+  const place = (question: string) => {
+    const section = sectionOf(question);
+    const book = section && books.find((b) => b.sections[section]);
+    return book ? `Dijawab di halaman ${book.sections[section][0] - (book.page_offset ?? 0)}` : "";
+  };
   return (
-    <div className="space-y-8 pt-4">
-      {/* Editorial Masthead */}
-      <header className="animate-rise border-b border-[var(--edge)] pb-7">
-        <p className="eyebrow">Buku Panduan S1 Teknik Informatika 2024 · Fixed RAG</p>
-        <h2 className="font-editorial mt-2.5 max-w-2xl text-[clamp(1.875rem,5cqi,2.375rem)] leading-[1.08] font-normal text-slate-900">
-          Ask a question about academic regulations
+    <div className="chat-empty my-auto">
+      <div>
+        <h2 className="font-editorial text-[clamp(2.25rem,10cqi,4.5rem)] leading-[1.02] font-normal tracking-[-0.025em] text-balance text-slate-900">
+          Tanya peraturan akademik
         </h2>
-        <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-slate-500">
-          Setiap jawaban terikat pada pasal resmi dengan nomor rujukan per kalimat, jejak Bab · Halaman · Baris, dan
-          guardrail <code className="font-mono text-xs text-slate-700">NOT_FOUND</code> untuk pertanyaan di luar
-          panduan.
+        <p className="mt-4 max-w-[42ch] text-base leading-relaxed text-slate-500">
+          Jawabannya dicari di buku panduan, lalu halamannya dibuka dan bagiannya ditandai.
         </p>
-
-        {/* Quiet Inline Metric Strip */}
-        <dl className="mt-6 grid grid-cols-2 gap-4 @lg/thread:grid-cols-4">
-          {[
-            { k: "Korpus", v: "50 Pasal" },
-            { k: "Konfigurasi", v: "14 Model" },
-            { k: "Test Split", v: "110 Soal" },
-            { k: "Retrieval", v: "BM25 + bge-m3" },
-          ].map((m) => (
-            <div key={m.k} className="border-l border-[var(--edge)] pl-3">
-              <dt className="text-[10.5px] font-medium tracking-wide text-slate-400 uppercase">{m.k}</dt>
-              <dd className="mt-0.5 font-mono text-xs font-semibold text-slate-900 tabular-nums">{m.v}</dd>
-            </div>
-          ))}
-        </dl>
-      </header>
-
-      {/* Asymmetric Split: Editorial Question Index (8 cols) + Evidence Workbench (4 cols) */}
-      <div className="grid grid-cols-1 gap-8 @2xl/thread:grid-cols-12">
-        <section className="@2xl/thread:col-span-8">
-          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <h3 className="eyebrow">Indeks pertanyaan cepat</h3>
-            <span className="text-[11px] text-slate-400">Klik baris untuk memuat ke prompt</span>
-          </div>
-
-          <ul className="divide-y divide-[var(--edge)] border-y border-[var(--edge)]">
-            {MEMBER_D_SCENARIOS.slice(0, 4).map((sc, i) => {
-              const ev = sc.evidence[0];
-              return (
-                <li key={sc.id} className="animate-rise" style={{ animationDelay: `${35 + i * 35}ms` }}>
-                  <button
-                    type="button"
-                    onClick={() => onPick(sc.questionId)}
-                    title={sc.question}
-                    className="group flex w-full items-start gap-4 py-3.5 text-left transition-colors duration-[var(--dur-quick)] hover:bg-[var(--inset-bg)]/70"
-                  >
-                    <span className="pt-0.5 pl-1 font-mono text-[11px] font-medium text-slate-400 tabular-nums">
-                      0{i + 1}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-slate-900">{sc.title}</span>
-                        {ev && (
-                          <span className="rounded bg-[var(--inset-bg)] px-1.5 py-0.5 font-mono text-[10px] text-slate-500">
-                            §{ev.sectionId}
-                          </span>
-                        )}
-                        <span className="text-[10.5px] text-slate-400">{sc.type}</span>
-                      </span>
-                      <span className="mt-0.5 block truncate text-xs text-slate-500">{sc.questionId}</span>
-                    </span>
-                    <ArrowUpRight className="mt-1 mr-1 size-4 shrink-0 text-slate-300 transition-[translate,color] duration-[var(--dur-base)] ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-slate-900" />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <aside className="animate-rise @2xl/thread:col-span-4 [animation-delay:140ms]">
-          <div className="flex h-full flex-col justify-between rounded-2xl border border-[var(--edge)] bg-[var(--inset-bg)] p-5">
-            <div>
-              <span className="grid size-9 place-items-center rounded-xl border border-[var(--edge)] bg-[var(--frost-bg)] text-slate-800">
-                <FileSearch className="size-4" strokeWidth={1.75} />
-              </span>
-              <h3 className="mt-3.5 text-sm font-semibold text-slate-900">Telusuri bukti manual</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                Cari bukti per paragraf, kata kunci, atau nomor kalimat di
-                Buku Panduan S1 TI.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {["Paragraf (P#)", "Kata Kunci", "Kalimat (S#)"].map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-md border border-[var(--edge)] bg-[var(--frost-bg)] px-2 py-0.5 font-mono text-[10px] text-slate-600"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-
+      </div>
+      {/* Loose sheets, laid out like a hand of cards. The one you reach for comes up. */}
+      <ul className="question-sheets">
+        {questions.map((question) => (
+          <li key={question}>
             <button
               type="button"
-              onClick={onBrowse}
-              className="group mt-5 inline-flex items-center justify-between rounded-xl border border-[var(--edge)] bg-[var(--frost-bg)] px-3.5 py-2.5 text-xs font-semibold text-slate-900 transition-[border-color,scale] duration-[var(--dur-quick)] ease-out hover:border-[var(--edge-strong)] active:scale-[0.98]"
+              onClick={() => onPick(question)}
             >
-              <span>Lihat semua {MEMBER_D_SCENARIOS.length} skenario</span>
-              <ArrowRight className="size-3.5 text-slate-400 transition-[translate,color] duration-[var(--dur-base)] ease-out group-hover:translate-x-0.5 group-hover:text-slate-900" />
+              <span>{question}</span>
+              <small>{place(question)}</small>
             </button>
-          </div>
-        </aside>
-      </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
 function MessageEntry({
   message,
+  question,
+  active,
   onRetry,
   onOpenSource,
+  onShow,
 }: {
   message: ChatMessage;
+  question: string;
+  active: string | null;
   onRetry: (id: string) => void;
   onOpenSource: (sectionId: string, text: string) => void;
+  onShow: (key: string, source: SourceCitation, query: string) => void;
 }) {
-  if (message.role === "user") {
+  if (message.loading) {
     return (
-      <div className="animate-rise [animation-duration:320ms] border-l-2 border-[var(--cta-bg)] pl-4">
-        <p className="eyebrow text-[10px]">Pertanyaan</p>
-        <p className="mt-1 text-[17px] leading-snug font-semibold whitespace-pre-wrap text-slate-900">
-          {message.content}
-        </p>
+      <p role="status" className="font-editorial py-1.5 text-[clamp(1.375rem,5.4cqi,1.75rem)] leading-[1.35] text-slate-500">
+        {message.status ?? "Mencari di buku panduan…"}
+      </p>
+    );
+  }
+  if (message.stopped && !message.content) {
+    return (
+      <div>
+        <p className="text-[15px] text-slate-500">Pencarian dihentikan.</p>
+        <button type="button" onClick={() => onRetry(message.id)} className="btn-ghost mt-3 min-h-11">
+          <RotateCcw className="size-3.5" /> Tanya lagi
+        </button>
       </div>
     );
   }
-
+  if (message.error) {
+    return (
+      <div>
+        <p className="flex items-center gap-2 text-[15px] font-medium text-rose-700">
+          <TriangleAlert className="size-4 shrink-0" /> {message.error}
+        </p>
+        <button type="button" onClick={() => onRetry(message.id)} className="btn-ghost mt-3 min-h-11">
+          <RotateCcw className="size-3.5" /> Coba lagi
+        </button>
+      </div>
+    );
+  }
   return (
-    <div className="animate-rise [animation-duration:320ms]">
-      {message.loading ? (
-        <div className="frost rounded-2xl px-5 py-4" role="status" aria-label="Sedang menyiapkan jawaban">
-          <p className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <LoaderCircle className="size-3.5 animate-spin text-slate-500 [animation-duration:1.2s]" /> Membaca buku
-            panduan…
-          </p>
-          <div className="mt-3 space-y-2">
-            {["w-11/12", "w-4/5", "w-3/5"].map((w, idx) => (
-              <div
-                key={w}
-                className={cn("calm-skeleton h-2.5 rounded-full", w)}
-                style={{ "--shimmer-delay": `${idx * 140}ms` } as React.CSSProperties}
-              />
-            ))}
-          </div>
-        </div>
-      ) : message.error ? (
-        <div className="frost rounded-2xl border-rose-200/80 px-5 py-4">
-          <p className="flex items-center gap-2 text-sm font-medium text-rose-700">
-            <TriangleAlert className="size-4" /> {message.error}
-          </p>
-          <button type="button" onClick={() => onRetry(message.id)} className="btn-ghost mt-3">
-            <RotateCcw className="size-3.5" /> Coba lagi
-          </button>
-        </div>
-      ) : (
-        <AnswerCard content={message.content} response={message.response} onOpenSource={onOpenSource} />
+    <div>
+      <AnswerCard
+        content={message.content}
+        response={message.response}
+        streaming={message.streaming}
+        streamedSources={message.sources}
+        onOpenSource={onOpenSource}
+        active={active?.startsWith(`${message.id}/`) ? Number(active.split("/")[1]) : null}
+        onShow={(index, source, sentence) => onShow(`${message.id}/${index}`, source, `${question} ${sentence}`)}
+      />
+      {message.stopped && <p className="mt-3 text-[13px] text-slate-500">Dihentikan. Jawaban ini belum lengkap.</p>}
+      {message.response?.mode === "evidence" && (
+        <button type="button" onClick={() => onRetry(message.id)} className="btn-ghost mt-3 min-h-11">
+          <RotateCcw className="size-3.5" /> Coba lagi
+        </button>
       )}
     </div>
   );

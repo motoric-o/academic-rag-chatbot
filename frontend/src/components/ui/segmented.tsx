@@ -123,6 +123,7 @@ export function Segmented<T extends string>({
         buttons[next].focus();
         buttons[next].click();
       }}
+      data-segmented
       className={cn(
         "group/track relative isolate inline-flex min-w-0 max-w-full flex-wrap items-center gap-y-1 p-1",
         isLens ? "glass rounded-2xl" : "frost-inset rounded-xl",

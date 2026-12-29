@@ -15,11 +15,10 @@
 /* ================================================================== */
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+  --font-sans: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, sans-serif;
   --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
-    monospace;
+  --font-mono: var(--font-sans);
 
   --color-surface: #ffffff;
   --color-slate-50: #f8fafc;
@@ -158,6 +157,7 @@
 /* ------------------------------------------------------------------ */
 
 :root {
+  --mark: #ffd84d;
   --canvas: #f5f7fa;
   --shell-bg: #f2f4f8;
   --stage-bg: #fbfcfe;
@@ -192,9 +192,9 @@
   --night-bg: linear-gradient(155deg, #162033 0%, #0f172a 100%);
 
   /* Crisp scientific chart series (Sapphire · Deep Teal · Warm Honey · Fresh Jade) */
-  --chart-1: #2563eb;
-  --chart-2: #0d9488;
-  --chart-3: #d97706;
+  --chart-1: #0f172a;
+  --chart-2: #b98500;
+  --chart-3: #7c8aa0;
   --chart-4: #059669;
 
   --selection-bg: rgb(37 99 235 / 0.16);
@@ -211,6 +211,7 @@
 .dark {
   color-scheme: dark;
 
+  --mark: #e9b92c;
   --canvas: #090b10;
   --shell-bg: #090b10;
   --stage-bg: #0f1219;
@@ -241,9 +242,9 @@
   --night-bg: linear-gradient(155deg, #1b2436 0%, #141a26 100%);
 
   /* Luminous dark chart series (Sapphire · Teal · Warm Honey · Fresh Jade) */
-  --chart-1: #60a5fa;
-  --chart-2: #2dd4bf;
-  --chart-3: #fbbf24;
+  --chart-1: #e2e8f0;
+  --chart-2: #d6a21a;
+  --chart-3: #76849a;
   --chart-4: #34d399;
 
   --selection-bg: rgb(96 165 250 / 0.3);
@@ -506,15 +507,20 @@
   /* The dock always owns the last row. Narrow panels replace only the reading area. */
   .chat-stage {
     display: grid;
-    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    position: relative;
+    grid-template: 40% minmax(0, 1fr) auto / minmax(0, 1fr);
     height: 100%;
-    container-type: inline-size;
   }
   .chat-thread {
-    grid-area: 1 / 1;
+    grid-area: 2 / 1;
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
+    /* Text fades out above the question box instead of being cut. */
+    mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
   }
+  .chat-stage[data-desk="closed"] > .chat-thread { grid-row: 1 / 3; }
+  .chat-measure { max-width: 42rem; }
+  .chat-turn > [data-question] { font-size: 15px; line-height: 1.6; }
 
   /* Reserve bold width on sidebar nav labels so active state causes zero text jitter. */
   .nav-label {
@@ -574,16 +580,690 @@
     opacity: 0.7;
     animation: calm-sweep 1.8s var(--ease-in-out) var(--shimmer-delay, 0ms) infinite;
   }
-  .chat-rail {
+  .chat-dock {
+    grid-area: 3 / 1;
+    padding: 0 20px 14px;
+  }
+  /* Kept outside the width query below: the dock is itself a container, so there this rule would
+     measure the dock, and the box would stop taking clicks once it narrows beside the book. */
+  .chat-dock > form { pointer-events: auto; }
+  /* The handbook pages lie on this table. The page and the marker are its only colours. */
+  .page-desk {
+    --mark: #ffd84d;
     grid-area: 1 / 1;
+    position: relative;
+    overflow: hidden;
+    background: #dfe3ea;
+    /* The table stays in place and is uncovered, so nothing large flies across the screen. */
+    clip-path: inset(0);
+    transition: clip-path 620ms var(--ease-out), visibility 0s;
+  }
+  .chat-stage[data-desk="closed"] > .page-desk {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition: clip-path 420ms var(--ease-out), visibility 0s 420ms;
+  }
+  /* The text takes its new width in one step and comes up softly there. Two names, so that it
+     also runs on the way back. */
+  @keyframes settle-beside { from { opacity: 0; } }
+  @keyframes settle-wide { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .chat-stage > .chat-thread { animation: none !important; }
+    .chat-stage > .chat-dock { transition: none !important; }
+  }
+  /* A suggested question, lying where the reader's own words will go. */
+  .ghost-question {
+    position: absolute;
+    inset: 12px 0 auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    pointer-events: none;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--color-slate-500);
+    transition: opacity 260ms var(--ease-standard);
+  }
+  .ghost-question > span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ghost-question > button {
+    position: relative;
+    pointer-events: auto;
+    font: 500 12px/22px var(--font-sans);
+    color: var(--color-slate-600);
+  }
+  .ghost-question > button::after {
+    content: "";
+    position: absolute;
+    inset: -11px;
+  }
+  .ghost-question kbd {
+    display: block;
+    padding: 0 8px;
+    border: 1px solid var(--edge-strong);
+    border-radius: 6px;
+    font: inherit;
+  }
+  .ghost-question kbd + span { display: none; }
+  @media (pointer: coarse) {
+    .ghost-question kbd { display: none; }
+    .ghost-question kbd + span {
+      display: block;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+  @starting-style {
+    .ghost-question { opacity: 0; }
+  }
+  .dark .page-desk {
+    --mark: #ffcf33;
+    background: #0d0e11;
+  }
+  .page-ruler {
+    position: relative;
+    height: 44px;
+    margin: 0 4px;
+    animation: words-in 260ms var(--ease-standard) backwards;
+  }
+  .page-ruler > svg {
+    position: absolute;
+    /* Half a thumb at both ends, so the thumb stands exactly on its line. */
+    inset: 9px 10px auto;
+    width: calc(100% - 20px);
+    height: 24px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .page-ruler path {
+    stroke: var(--color-slate-400);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .page-ruler path[data-kind="chapter"] { stroke: var(--color-slate-700); }
+  .page-ruler path[data-kind="lit"] {
+    stroke: var(--mark);
+    stroke-width: 4;
+  }
+  .page-ruler input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: ew-resize;
+    touch-action: none;
+    outline: none;
+  }
+  .page-ruler input::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 36px;
+    background: linear-gradient(var(--color-slate-900), var(--color-slate-900)) center / 3px 100% no-repeat;
+  }
+  .page-ruler input::-moz-range-thumb {
+    border: 0;
+    border-radius: 0;
+    width: 20px;
+    height: 36px;
+    background: linear-gradient(var(--color-slate-900), var(--color-slate-900)) center / 3px 100% no-repeat;
+  }
+  .page-ruler:has(input:focus-visible) {
+    border-radius: 10px;
+    outline: 2px solid var(--color-slate-900);
+  }
+
+  .question-sheets { margin-top: 32px; }
+  .question-sheets button {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 0;
+    text-align: left;
+    color: var(--color-slate-800);
+    border-bottom: 1px solid var(--edge);
+  }
+  .question-sheets small {
+    min-height: 1.4em;
+    font-size: 13px;
+    color: var(--color-slate-500);
+  }
+
+  .desk-bar {
+    position: absolute;
+    inset: auto 12px 12px;
+    margin-inline: auto;
+    max-width: 460px;
+    min-height: 56px;
+    padding: 6px;
+    border-radius: 18px;
+  }
+  .desk-button {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    color: var(--color-slate-700);
+    white-space: nowrap;
+    transition: background-color var(--dur-quick) var(--ease-standard);
+  }
+  .desk-button:hover {
+    background: var(--inset-bg);
+  }
+  .desk-button:active {
+    background: var(--edge-strong);
+    transition-duration: 0ms;
+  }
+  .desk-button:disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .desk-line {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    fill: none;
+    stroke: #a57c00;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .dark .desk-line {
+    stroke: #d9ab2b;
+  }
+  .page-ref {
+    position: relative;
+    margin-left: 0.45em;
+    font: 500 13px/1 var(--font-sans);
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: var(--color-slate-500);
+    text-decoration: underline;
+    text-decoration-color: var(--edge-strong);
+    text-underline-offset: 4px;
+  }
+  /* A larger target than the small label. */
+  .page-ref::after {
+    content: "";
+    position: absolute;
+    inset: -15px -4px;
+  }
+  .page-ref:hover,
+  [data-lit] .page-ref {
+    color: var(--color-slate-900);
+  }
+  [data-lit] .page-ref {
+    text-decoration-color: #e0b100;
+    text-decoration-thickness: 2px;
+  }
+  /* Results: each question is a sheet, and the marker fills it as far as the answer was right. */
+  .results-stage {
+    display: grid;
+    gap: 40px;
+  }
+  .rank-row {
+    display: grid;
+    grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr) 3rem;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 48px;
+    text-align: left;
+    font-size: 15px;
+    color: var(--color-slate-600);
+  }
+  .rank-row:hover,
+  .rank-row[aria-pressed="true"] {
+    color: var(--color-slate-900);
+  }
+  .rank-row[aria-pressed="true"] {
+    font-weight: 600;
+  }
+  .rank-track {
+    height: 6px;
+    background: var(--inset-bg);
+  }
+  .rank-track > span {
+    display: block;
+    height: 100%;
+    background: var(--color-slate-300);
+    transform-origin: left;
+    transition: transform var(--dur-slow) var(--ease-out), background-color var(--dur-base) var(--ease-standard);
+  }
+  .rank-row[aria-pressed="true"] .rank-track > span {
+    background: var(--mark);
+  }
+  .version-button {
+    min-height: 44px;
+    padding-inline: 10px;
+    color: var(--color-slate-500);
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 7px;
+    transition: color var(--dur-quick) var(--ease-standard), text-decoration-color var(--dur-quick) var(--ease-standard);
+  }
+  .version-button:hover,
+  .version-button[aria-pressed="true"] {
+    color: var(--color-slate-900);
+  }
+  .version-button[aria-pressed="true"] {
+    text-decoration-color: var(--mark);
+  }
+  @media (width < 40rem) {
+    [data-segmented][aria-label="Bagian hasil uji"] > button {
+      padding-inline: 7px !important; /* over the size utility */
+    }
+  }
+  .late-note {
+    animation: words-in 200ms 500ms var(--ease-standard) backwards;
+  }
+  .sheet-flight {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+  .results-field[data-flying] button.sheet-cell {
+    visibility: hidden;
+  }
+  .results-finding {
+    max-width: 44ch;
+    min-height: 3.9em;
+    margin-top: 20px;
+    font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+    line-height: 1.3;
+    text-wrap: pretty;
+    color: var(--color-slate-900);
+  }
+  .results-finding,
+  .results-row > p {
+    animation: words-in 260ms var(--ease-standard);
+  }
+  @keyframes words-in {
+    from { opacity: 0; }
+  }
+  .results-field {
+    position: relative;
+    display: grid;
+    align-content: start;
+    align-items: start;
+    min-width: 0;
+  }
+  .results-rows {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 18px;
+    transition: opacity var(--dur-base) var(--ease-standard);
+  }
+  .results-field[data-open] :is(.results-rows, .results-legend) {
+    opacity: 0.35;
+  }
+  .results-row {
+    display: grid;
+    grid-template: "name count" "cells cells" / minmax(0, 1fr) auto;
+    gap: 7px 12px;
+    font-size: 14px;
+    color: var(--color-slate-700);
+  }
+  .results-cells {
+    grid-area: cells;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .sheet-cell {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 26px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: 3px;
+    /* Painted, not transformed: 110 moving layers cost far more than 110 tiny repaints. */
+    background: var(--frost-bg) linear-gradient(var(--mark), var(--mark)) bottom / 100% 0 no-repeat;
+    transition: background-size var(--dur-slow) var(--ease-out) var(--late, 0ms);
+    box-shadow: inset 0 0 0 1px var(--edge-strong);
+  }
+  .sheet-cell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--edge-strong);
+  }
+  .sheet-cell[data-mark="benar"] {
+    background-size: 100% 100%;
+  }
+  .sheet-cell[data-mark="kurang"] {
+    background-size: 100% 45%;
+  }
+  button.sheet-cell:hover::after {
+    box-shadow: inset 0 0 0 2px var(--color-slate-900);
+  }
+  i.sheet-cell {
+    width: 15px;
+    height: 21px;
+    border-radius: 2px;
+  }
+  button.score-cell {
+    width: 36px;
+    height: 50px;
+  }
+  .score-cell[aria-current]::after {
+    box-shadow: inset 0 0 0 2px var(--color-slate-900);
+  }
+  .book-mark {
+    background: linear-gradient(transparent 12%, color-mix(in oklab, #ffd84d 55%, transparent) 12% 88%, transparent 88%);
+    box-decoration-break: clone;
+    color: inherit;
+  }
+  .dark .book-mark {
+    background: linear-gradient(transparent 12%, color-mix(in oklab, #ffcf33 26%, transparent) 12% 88%, transparent 88%);
+  }
+  .results-legend {
+    grid-area: 2 / 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 22px;
+    margin-top: 26px;
+    font-size: 14px;
+    color: var(--color-slate-600);
+    transition: opacity var(--dur-base) var(--ease-standard);
+  }
+  .results-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .results-legend b {
+    font-weight: 600;
+    color: var(--color-slate-900);
+  }
+  .results-hint {
+    color: var(--color-slate-500);
+  }
+  .question-sheet {
+    position: relative;
+    z-index: 2;
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: stretch;
+  }
+  .question-paper {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    background: var(--frost-bg);
+    box-shadow: 0 0 0 1px var(--edge-strong), 0 18px 40px -18px var(--drop);
+    transform-origin: 0 0;
+  }
+  .question-body {
+    position: sticky;
+    top: 8px;
+    padding: 16px 20px 24px;
+  }
+  .sheet-action {
+    min-height: 44px;
+    padding-inline: 18px;
+    border-radius: 12px;
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+    font-weight: 600;
+    transition: background-color var(--dur-quick) var(--ease-standard);
+  }
+  .sheet-action:hover {
+    background: var(--cta-bg-hover);
+  }
+  /* Report panels keep their content but lose the box around every group. */
+  .flat-panels .frost {
+    padding-inline: 0;
+    border: 0;
+    border-top: 1px solid var(--edge);
+    border-radius: 0 !important; /* over rounded-* utilities */
+    background: none;
+    box-shadow: none;
+  }
+  /* Translation review: the book on the left, the translation beside it. */
+  .review-row {
+    display: grid;
+    grid-template-columns: 3.4rem minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+    width: 100%;
+    min-height: 48px;
+    padding-block: 12px;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--color-slate-600);
+  }
+  .review-row > :first-child {
+    font-size: 14px;
+    color: var(--color-slate-500);
+  }
+  .review-row:hover,
+  .review-row[aria-pressed="true"] {
+    color: var(--color-slate-900);
+  }
+  .review-row[aria-pressed="true"] {
+    font-weight: 600;
+    box-shadow: inset 0 -2px var(--mark);
+  }
+  .review-columns {
+    display: grid;
+    gap: 32px 40px;
+    margin-top: 28px;
+  }
+  .review-column-title {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--edge);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-slate-900);
+  }
+  .review-text {
+    max-width: 68ch;
+    margin-top: 14px;
+    white-space: pre-line;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--color-slate-700);
+  }
+  @container (width >= 38rem) {
+    .review-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .review-columns.one {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container (width >= 50rem) {
+    .review-columns.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  /* A corrected sheet carries a folded corner. */
+  .sheet-cell[data-fixed]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 45%;
+    aspect-ratio: 1;
+    background: linear-gradient(to bottom left, var(--color-slate-900) 50%, transparent 50%);
+  }
+  .type-table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-slate-600);
+  }
+  .type-table :is(th, td) {
+    height: 48px;
+    padding: 4px 12px;
+    border-bottom: 1px solid var(--edge);
+    text-align: right;
+    font-weight: 400;
+    transition: background-color var(--dur-base) var(--ease-standard);
+  }
+  .type-table td.font-bold {
+    font-weight: 700;
+  }
+  .type-table tr > :first-child {
+    padding-left: 0;
+    text-align: left;
+    color: var(--color-slate-800);
+  }
+  .type-table thead button {
+    font-variant-numeric: normal;
+    min-height: 44px;
+    font-size: 14px;
+    line-height: 1.25;
+    text-align: right;
+  }
+  .type-table thead button:hover,
+  .type-table thead [data-on] {
+    color: var(--color-slate-900);
+  }
+  .type-table [data-on] {
+    background: color-mix(in oklab, #ffd84d 20%, transparent);
+  }
+  .dark .type-table [data-on] {
+    background: color-mix(in oklab, #ffcf33 11%, transparent);
+  }
+  .type-table thead [data-on] button {
+    font-weight: 600;
+  }
+  @media (pointer: coarse) {
+    [data-segmented] > button,
+    .ice-questionnaire footer button {
+      min-height: 44px;
+    }
+    button.sheet-cell {
+      width: 36px;
+      height: 44px;
+    }
+  }
+  @media (min-width: 1180px) {
+    .results-stage {
+      grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
+      gap: 64px;
+    }
+    .question-sheet {
+      margin: 26px 0 0 13%;
+    }
+    .question-body {
+      padding: 20px 28px 28px;
+    }
+  }
+  .chat-rail {
+    grid-area: 1 / 1 / 3;
+    background: var(--frost-bg);
+    border: 1px solid var(--edge);
     margin: 12px;
     transition: opacity 200ms ease-out, transform var(--dur-medium) var(--ease-out);
   }
   @container (width >= 56rem) {
-    .chat-rail {
+    .chat-stage {
+      grid-template: minmax(0, 1fr) auto / minmax(0, 46fr) minmax(0, 54fr);
+    }
+    .chat-thread > .chat-measure {
+      max-width: 84rem;
+      padding-inline: 36px;
+    }
+    .chat-dock > .chat-measure { max-width: calc(84rem - 72px); }
+    .chat-stage[data-desk="closed"] > .page-desk { clip-path: inset(0 0 0 100%); }
+    .chat-stage > .chat-thread {
+      grid-area: 1 / 1;
+      animation: settle-beside 360ms var(--ease-out);
+    }
+    /* The box glides to its new width. It lies over the table, so only the form takes clicks. */
+    .chat-stage > .chat-dock {
+      grid-area: 2 / 1 / 3 / 3;
+      padding: 0 calc(54cqi + 36px) 24px 36px;
+      pointer-events: none;
+      transition: padding-right 620ms var(--ease-out);
+    }
+    /* With the books closed, reading takes the whole width: question left, answer right. */
+    .chat-stage[data-desk="closed"][data-rail="closed"] {
+      > .chat-thread {
+        grid-area: 1 / 1 / 2 / 3;
+        animation-name: settle-wide;
+      }
+      > .chat-dock { padding-right: 36px; }
+      .chat-turn,
+      .chat-empty {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        column-gap: 56px;
+      }
+      .chat-turn + .chat-turn {
+        border-top: 1px solid var(--edge);
+        padding-top: 40px;
+      }
+      .chat-turn > [data-question] {
+        padding-top: 6px;
+        font: 400 1.375rem/1.38 var(--font-serif);
+        text-wrap: pretty;
+      }
+      .chat-empty {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: end;
+      }
+      .chat-empty { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); }
+      .question-sheets {
+        display: flex;
+        margin: 0;
+        padding: 20px 24px 20px 8px;
+      }
+      .question-sheets > li {
+        --turn: -4deg;
+        flex: 1 1 0;
+        min-width: 0;
+        margin-right: -18px;
+        transform: rotate(var(--turn));
+        transform-origin: 50% 130%;
+        transition: transform 420ms var(--ease-out);
+      }
+      .question-sheets > li:nth-child(2) { --turn: 0.5deg; }
+      .question-sheets > li:nth-child(3) { --turn: 5deg; margin-right: 0; }
+      .question-sheets > li:is(:hover, :focus-within) {
+        z-index: 1;
+        transform: translateY(-14px) rotate(calc(var(--turn) / 3));
+      }
+      .question-sheets button {
+        height: 264px;
+        padding: 20px 30px 16px 20px;
+        font: 400 1.25rem/1.32 var(--font-serif);
+        color: var(--color-slate-900);
+        background: var(--frost-bg);
+        border: 1px solid var(--edge-strong);
+        border-radius: 4px;
+        box-shadow: 0 10px 24px -18px var(--drop);
+      }
+      .question-sheets small { font-family: var(--font-sans); }
+    }
+    .chat-stage > .page-desk { grid-area: 1 / 2 / 3; }
+    .chat-stage > .desk-line { display: block; }
+    .chat-stage > .chat-rail {
       grid-area: 1 / 2 / 3;
-      width: clamp(352px, 38cqi, 420px);
-      margin-left: 0;
+      justify-self: end;
+      width: clamp(352px, 38cqi, 460px);
     }
   }
   @container (width < 56rem) {
@@ -601,9 +1281,8 @@
       transform: translateX(14px);
     }
   }
-  .chat-stage form:has(textarea:focus-visible) {
-    outline: 2px solid var(--color-blue-600);
-    outline-offset: 2px;
+  .chat-dock form:has(textarea:focus-visible) {
+    border-color: var(--color-slate-900);
   }
 
   /* Reversible, zero-blink overlay transitions (@starting-style, calm-fluid-ui web.md §4). */
@@ -689,8 +1368,6 @@ html[data-vt="theme"]::view-transition-new(root) {
 .workspace-page[inert] {
   z-index: 1;
   visibility: hidden;
-  opacity: 0;
-  transition: opacity 180ms var(--ease-in-out), visibility 180ms;
 }
 
 /* Evil Charts reveal easing. Only marks move, so axes and values stay readable. */
@@ -749,7 +1426,7 @@ html[data-vt="theme"]::view-transition-new(root) {
 
 /* Questionnaire (chatcn) retinted to Apple Sequoia Porcelain / Linear Midnight. */
 .ice-questionnaire {
-  --chatcn-accent: #2563eb;
+  --chatcn-accent: #0f172a;
   --chatcn-primary: #0f172a;
   --chatcn-primary-fg: #f8fafc;
   --chatcn-primary-hover: #1e293b;
@@ -763,7 +1440,7 @@ html[data-vt="theme"]::view-transition-new(root) {
   --chatcn-radius-md: 10px;
 }
 .dark .ice-questionnaire {
-  --chatcn-accent: #60a5fa;
+  --chatcn-accent: #f1f5f9;
   --chatcn-primary: #f1f5f9;
   --chatcn-primary-fg: #090b10;
   --chatcn-primary-hover: #ffffff;

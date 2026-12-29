@@ -180,6 +180,9 @@ export async function fetchReviewSections(): Promise<CorpusReviewResponse> {
     if (res.ok) {
       const data = (await res.json()) as CorpusReviewResponse;
       if (data.available && Array.isArray(data.sections)) return data;
+      const local = await buildOfflineReview();
+      local.message ??= data.message ?? "Korpus tinjauan belum tersedia di server.";
+      return local;
     }
   } catch {
     // Backend offline — fall through to bundled real corpus.
@@ -202,7 +205,7 @@ export async function saveSectionReview(
       throw new Error(typeof body?.detail === "string" ? body.detail : `Gagal menyimpan (HTTP ${res.status}).`);
     }
     const saved = (await res.json()) as CorpusReviewSection;
-    if (saved.section_id !== req.section_id || saved.review?.status !== req.status) {
+    if (saved.section_id !== req.section_id || saved.review?.status !== req.status || saved.review.reviewer !== req.reviewer) {
       throw new Error("Server belum mengonfirmasi penyimpanan.");
     }
     return saved;

@@ -38,7 +38,7 @@ const SCENARIOS: Record<
     rq: "RQ1",
     title: "E1 · Tangga parameter Qwen3 (0.6B → 8B)",
     varies:
-      "Hanya jumlah parameter. L-uniform = semua 4-bit NF4 (bisa diulang di RTX 3070); L-best = presisi tertinggi yang dijalankan per ukuran.",
+      "Hanya jumlah parameter. Versi paling hemat (L-uniform) = 4-bit NF4 (bisa diulang di RTX 3070); versi penuh (L-best) = fp16 untuk setiap ukuran yang diuji pada Week 4.",
     systems: [
       "qwen3-0.6b-4bit",
       "qwen3-1.7b-4bit",
@@ -47,7 +47,7 @@ const SCENARIOS: Record<
       "qwen3-0.6b-fp16",
       "qwen3-1.7b-fp16",
       "qwen3-4b-fp16",
-      "qwen3-8b-8bit",
+      "qwen3-8b-fp16",
     ],
     read: () => {
       const a = by("qwen3-0.6b-4bit"),
@@ -136,10 +136,8 @@ function ScenarioBlock({ id }: { id: Exclude<Scn, "eff"> }) {
     <div className="grid grid-cols-1 gap-4 @min-[54rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div key={id} className="frost animate-rise space-y-4 rounded-3xl p-5">
         <div>
-          <span className="rounded-md bg-blue-100 px-1.5 py-0.5 text-[10.5px] font-bold text-blue-700">
-            {sc.rq}
-          </span>
-          <h3 className="mt-2 text-lg leading-snug font-semibold tracking-tight text-slate-900">
+          <p className="text-[14px] text-slate-500">{sc.rq}</p>
+          <h3 className="font-editorial mt-1 text-[1.5rem] leading-tight text-slate-900">
             {sc.title}
           </h3>
         </div>
@@ -175,12 +173,7 @@ function ScenarioBlock({ id }: { id: Exclude<Scn, "eff"> }) {
             </output>
           </div>
         </div>
-        <div className="rounded-2xl bg-blue-50/70 p-3 text-[12.5px] leading-relaxed text-slate-700 ring-1 ring-blue-200/60 dark:bg-blue-500/10">
-          <p className="mb-1 text-[10.5px] font-semibold tracking-wide text-blue-700 uppercase">
-            Bacaan data
-          </p>
-          {sc.read()}
-        </div>
+        <p className="max-w-[68ch] text-[15px] leading-relaxed text-slate-700">{sc.read()}</p>
       </div>
       <ScenarioTable systems={systems} {...chart} />
     </div>
@@ -198,11 +191,11 @@ function Block({
 }) {
   return (
     <div>
-      <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-500 uppercase [&_svg]:size-3.5">
+      <p className="mb-1 flex items-center gap-1.5 text-[14px] font-semibold text-slate-900 [&_svg]:size-3.5">
         {icon}
         {title}
       </p>
-      <div className="text-[12.5px] leading-relaxed text-slate-600">
+      <div className="text-[14px] leading-relaxed text-slate-600">
         {children}
       </div>
     </div>
@@ -227,7 +220,7 @@ function YGrid() {
             y1={yPos(v)}
             y2={yPos(v)}
             stroke="currentColor"
-            className={v === 0.8 ? "text-emerald-600/55" : "text-slate-900/8"}
+            className={v === 0.8 ? "text-slate-900/40" : "text-slate-900/8"}
             strokeDasharray={v === 0.8 ? "4 3" : undefined}
           />
           <text
@@ -263,7 +256,7 @@ function LadderChart(chart: ChartSelection) {
       (W - PAD.l - PAD.r);
   const series = [
     {
-      name: "L-uniform (4-bit)",
+      name: "Versi paling hemat (4-bit)",
       color: "var(--chart-1)",
       keys: [
         "qwen3-0.6b-4bit",
@@ -273,20 +266,20 @@ function LadderChart(chart: ChartSelection) {
       ],
     },
     {
-      name: "L-best",
+      name: "Versi penuh (fp16)",
       color: "var(--chart-2)",
       keys: [
         "qwen3-0.6b-fp16",
         "qwen3-1.7b-fp16",
         "qwen3-4b-fp16",
-        "qwen3-8b-8bit",
+        "qwen3-8b-fp16",
       ],
     },
   ];
   return (
     <figure className="@container/chart">
       <figcaption className="mb-2 text-xs font-semibold text-slate-700">
-        Strict correctness vs ukuran (sumbu x log)
+        Jawaban benar menurut ukuran model (skala log)
       </figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
@@ -398,7 +391,7 @@ function QuantBars(chart: ChartSelection) {
   return (
     <figure className="@container/chart">
       <figcaption className="mb-2 text-xs font-semibold text-slate-700">
-        Strict correctness per presisi, dikelompokkan per ukuran
+        Jawaban benar menurut versi, dikelompokkan per ukuran
       </figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
@@ -442,7 +435,7 @@ function HostedBars({ systems, ...chart }: { systems: W4System[] } & ChartSelect
   return (
     <figure className="@container/chart">
       <figcaption className="mb-2 text-xs font-semibold text-slate-700">
-        Strict correctness · label = parameter total / aktif
+        Jawaban benar per model, dengan parameter total / aktif
       </figcaption>
       <div className="overflow-x-auto" role="region" aria-label="Grafik per model" tabIndex={0}>
         <svg
@@ -511,7 +504,7 @@ function Legend({ items }: { items: { label: string; color: string }[] }) {
         </span>
       ))}
       <span className="inline-flex items-center gap-1.5">
-        <span aria-hidden className="w-4 border-t border-dashed border-emerald-600" />
+        <span aria-hidden className="w-4 border-t border-dashed border-slate-500" />
         Target demo 80%
       </span>
     </div>
@@ -550,19 +543,19 @@ function ScenarioTable({ systems, active, onSelect }: { systems: W4System[] } & 
               <tr
                 key={s.key}
                 data-active={active === s}
-                className="border-b border-slate-900/5 transition-colors last:border-0 data-[active=true]:bg-blue-500/10"
+                className="border-b border-slate-900/5 transition-colors last:border-0 data-[active=true]:bg-[var(--inset-bg)]"
               >
                 <td className="font-medium text-slate-700">
                   <button
                     type="button"
                     aria-pressed={active === s}
                     onClick={() => onSelect(s)}
-                    className="flex min-h-6 items-center gap-1.5 rounded hover:underline aria-pressed:text-blue-700"
+                    className="flex min-h-6 items-center gap-1.5 rounded hover:underline aria-pressed:font-semibold"
                   >
                     {s.provider === "groq" ? (
-                      <Cloud className="size-3 text-violet-500" />
+                      <Cloud className="size-3 text-slate-500" />
                     ) : (
-                      <Cpu className="size-3 text-blue-500" />
+                      <Cpu className="size-3 text-slate-900" />
                     )}
                     {systemLabel(s)}
                   </button>
@@ -685,7 +678,7 @@ function EfficiencyBlock() {
       </figure>
       <div className="frost rounded-3xl p-5">
         <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-          <Ruler className="size-4 text-blue-600" /> Benar &amp; ringkas
+          <Ruler className="size-4 text-slate-900" /> Benar &amp; ringkas
         </p>
         <p className="mt-1 text-xs text-slate-500">
           Strict correct (termasuk NOT_FOUND yang tepat) <b>dan</b> panjang ≤
@@ -709,7 +702,7 @@ function EfficiencyBlock() {
                   <span
                     className={cn(
                       "block h-2 origin-left animate-reveal-x rounded-full",
-                      s.provider === "groq" ? "bg-violet-400" : "bg-blue-400",
+                      s.provider === "groq" ? "bg-[var(--chart-2)]" : "bg-[var(--chart-1)]",
                     )}
                     style={{ width: `${s.eff.efficient_correct_rate * 100}%` }}
                   />

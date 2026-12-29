@@ -1,0 +1,17 @@
+[
+  { "question": "Apa syarat mengambil Kerja Praktik?", "section": "8.1", "quotes": ["Menyelesaikan minimal 60 SKS", "IPK ≥ 2.0", "Telah/ sedang mengambil mata kuliah yang berkaitan dengan topik Kerja Praktik yang diambil"] },
+  { "question": "Berapa kali bimbingan Kerja Praktik dalam satu semester?", "section": "8.4", "quotes": ["Peserta KP wajib untuk menghadap dosen pembimbing utama minimal 8 kali per semester dan pembimbing lapangan minimal 3 kali per semester.", "Jika jumlah bimbingan kurang, nilai akhir mahasiswa akan dikurangi sebanyak satu grade."] },
+  { "question": "Apa syarat mengambil Tugas Akhir?", "section": "9.1", "quotes": ["Menyelesaikan minimal 120 SKS", "IPK ≥ 2.0", "Lulus mata kuliah Kerja Praktik (IN270) dengan nilai minimal C", "Sedang mengambil mata kuliah IN280 Seminar Tugas Akhir (STA) atau sudah lulus STA"] },
+  { "question": "Berapa lama sidang Kerja Praktik dan siapa pesertanya?", "section": "8.6", "quotes": ["Lamanya USKP: 1 jam", "Peserta: dosen pembimbing, 1 orang dosen penguji, dan maksimum 10 orang mahasiswa yang sedang mengambil Kerja Praktik"] },
+  { "question": "Berapa jam kelas Kerja Praktik setiap minggu?", "section": "8.5", "quotes": ["Peserta KP wajib menghadiri pertemuan kelas KP dan bertemu dengan koordinator KP dalam sesi kelas selama tiga jam per minggu."] },
+  { "question": "Berapa semester kegiatan wirausaha bisa dijalankan?", "section": "6.1.4", "quotes": ["Program ini dapat dijalankan dalam rentang waktu 1-2 semester sesuai dengan target dan pembiayaan yang telah ditetapkan."] },
+  { "question": "Apakah Kerja Praktik bisa dikerjakan di semester antara?", "section": "8.2", "quotes": ["Pengerjaan Kerja Praktik dapat dilakukan pada semester reguler ataupun semester antara."] },
+  { "question": "Tugas Akhir dibagi menjadi mata kuliah apa saja?", "section": "9", "quotes": ["Tugas Akhir pada Program Sarjana Teknik Informatika dibagi menjadi dua mata kuliah yaitu mata kuliah Seminar Tugas Akhir (IN280) dan mata kuliah Tugas Akhir (IN281)."] },
+  { "question": "Apa alamat email program studi Teknik Informatika?", "section": "10", "quotes": ["Email: informatics.smartech@maranatha.edu"] },
+  { "question": "Kapan proposal Kerja Praktik bisa dikumpulkan?", "section": "8.3", "quotes": ["Tiap semester disediakan dua kali kesempatan untuk pengumpulan proposal KP yaitu sebelum UTS dan sebelum UAS."] },
+  { "question": "Apa yang menjadi fokus sidang Kerja Praktik?", "section": "8.6", "quotes": ["Fokus USKP adalah proses keseluruhan pengembangan aplikasi, dan laporan pelaksanaan testing dan / atau implementasi beserta temuan yang diperoleh"] },
+  { "question": "Berapa nilai minimal lulus TA Ujian Komprehensif?", "section": "9.3", "quotes": ["Nilai minimal kelulusan untuk masing-masing bidang TA Ujian Komprehensif adalah 60."] },
+  { "question": "Dari mana topik TA Reguler bisa berasal?", "section": "9.3", "quotes": ["Topik ini dapat berasal dari dosen atau dunia usaha dan dunia industri (DUDI) yang kemudian dikerjakan dalam STA dan dilanjutkan dalam TA."] },
+  { "question": "Berapa jumlah SKS mata kuliah wajib dan pilihan?", "section": "4.2", "quotes": ["Jumlah SKS untuk mata kuliah wajib adalah 113 SKS dan 31 SKS untuk mata kuliah pilihan."] },
+  { "question": "Berapa menit kegiatan untuk 1 SKS praktikum?", "section": "4.2", "quotes": ["Sedangkan 1 SKS praktikum setara dengan 170 menit kegiatan."] }
+]

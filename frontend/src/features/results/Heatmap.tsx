@@ -3,10 +3,9 @@
  * Owner: Member D (Week 4).
  */
 
-import { BadgeCheck } from "lucide-react";
 import { QTYPE_LABEL, QTYPE_ORDER, W4, pct, systemLabel } from "../../data/week4";
 
-export function SectionTitle({ icon, title, hint }: { icon: React.ReactNode; title: string; hint?: string }) {
+export function SectionTitle({ icon, title, hint }: { icon?: React.ReactNode; title: string; hint?: string }) {
   return (
     <div>
       <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900 [&_svg]:size-4 [&_svg]:text-slate-600">
@@ -22,7 +21,7 @@ export function E5Heatmap() {
   const types = QTYPE_ORDER.filter((t) => W4.typeCounts[t]);
   return (
     <section className="frost rounded-3xl p-5 [contain-intrinsic-size:auto_36rem] [content-visibility:auto]">
-      <SectionTitle icon={<BadgeCheck />} title="E5 · Strict correctness per tipe soal" hint="Warna makin hijau = makin benar. Tipe tak terjawab dinilai benar hanya bila model menjawab NOT_FOUND persis (kontrak §8)." />
+      <SectionTitle title="Hasil semua versi untuk tiap jenis soal" hint="Makin hijau, makin sering benar. Untuk soal yang tidak dibahas di buku, jawaban dianggap benar bila model mengakuinya." />
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[760px] border-separate border-spacing-1 text-[11.5px]">
           <thead>

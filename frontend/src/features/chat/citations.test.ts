@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SourceCitation } from "../../api/types";
-import { attachCitations } from "./citations";
+import { rulesPerBook, withSources, attachCitations } from "./citations";
 
 const src = (passage_idx: number, text: string): SourceCitation => ({
   passage_idx,
@@ -8,6 +8,23 @@ const src = (passage_idx: number, text: string): SourceCitation => ({
   chapter: "Chapter",
   article: "Article",
   text,
+});
+
+const TI: SourceCitation = { passage_idx: 1, section_id: "8.4", chapter: "Bab 8, hlm. 61-62", article: "Bimbingan", text: "" };
+const FTRC: SourceCitation = { passage_idx: 2, section_id: "FTRC-1.2", chapter: "Buku Panduan FTRC 2025, hlm. 18-20", article: "MBKM", text: "" };
+
+describe("two books", () => {
+  it("puts the newest book first, and only when both are cited", () => {
+    const rules = rulesPerBook("Satu semester [1]. Paling lama dua semester [2].", [TI, FTRC]);
+    expect(rules.map((r) => [r.year, r.items[0].text])).toEqual([[2025, "Paling lama dua semester."], [2024, "Satu semester."]]);
+    expect(rulesPerBook("Satu semester [1].", [TI, FTRC])).toEqual([]);
+  });
+
+  it("copies the answer with its sources", () => {
+    expect(withSources("Tanya?", "Minimal 8 kali [1].", [TI])).toBe(
+      "Tanya?\n\nMinimal 8 kali.\n\nSumber:\n- Buku Panduan S1 Teknik Informatika 2024, pasal 8.4 Bimbingan, hlm. 61-62",
+    );
+  });
 });
 
 describe("attachCitations", () => {

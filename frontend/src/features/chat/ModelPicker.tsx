@@ -94,7 +94,7 @@ export function ModelPicker({
         ) : (
           <Cpu className="size-3.5 shrink-0 text-blue-700" />
         )}
-        <span className="truncate">{label}</span>
+        <span className="truncate" title={label}>{label.split(" (")[0]}</span>
         <ChevronDown
           className={cn(
             "size-3.5 shrink-0 text-slate-400 transition-transform duration-[var(--dur-base)] ease-out",

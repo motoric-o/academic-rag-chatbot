@@ -15,7 +15,7 @@ import {
   Gauge,
   GitCompareArrows,
   Languages,
-  ListChecks,
+  FileQuestion,
   MessageSquareText,
   Moon,
   PanelLeftClose,
@@ -25,6 +25,7 @@ import {
   Sun,
 } from "lucide-react";
 import { ChatPage, type ChatSeed } from "./features/chat/ChatPage";
+import { loadPages, type BookInfo } from "./features/chat/deskEngine";
 import { ComparePlaceholder } from "./features/compare";
 import { QuestionsPage } from "./features/questions";
 import { ReviewPage } from "./features/review";
@@ -34,6 +35,7 @@ import { W4 } from "./data/week4";
 import { MEMBER_D_SCENARIOS } from "./data/memberDScenarios";
 import { CommandPalette, type CommandItem } from "@/components/ui/command-palette";
 import { Segmented } from "@/components/ui/segmented";
+import { smoothSwap } from "@/lib/motion";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -42,66 +44,65 @@ type Page = "chat" | "compare" | "review" | "questions" | "evaluation" | "result
 interface NavItem {
   value: Page;
   label: string;
-  group: "Workspace" | "Benchmark" | "Korpus";
+  group: "Bertanya" | "Pengujian" | "Isi buku";
   icon: React.ReactNode;
   hint: string;
-  badge?: string;
 }
 
 const PAGES: NavItem[] = [
   {
     value: "chat",
     label: "Chat",
-    group: "Workspace",
+    group: "Bertanya",
     icon: <MessageSquareText />,
-    hint: "Tanya jawab dengan rujukan pasal",
+    hint: "Tanya isi buku panduan akademik",
   },
   {
     value: "compare",
-    label: "Compare",
-    group: "Workspace",
+    label: "Bandingkan",
+    group: "Bertanya",
     icon: <GitCompareArrows />,
-    hint: "Bandingkan 2–3 model berdampingan",
+    hint: "Lihat jawaban beberapa model berdampingan",
   },
   {
     value: "results",
     label: "Hasil Uji",
-    group: "Benchmark",
+    group: "Pengujian",
     icon: <FlaskConical />,
-    hint: "110 soal test × 14 konfigurasi model (Week 4)",
-    badge: String(W4.nQuestions),
+    hint: "Seberapa sering tiap model menjawab benar",
   },
   {
     value: "evaluation",
     label: "Evaluasi",
-    group: "Benchmark",
+    group: "Pengujian",
     icon: <Gauge />,
-    hint: "Inspeksi skenario & nilai ketepatan jawaban AI",
-    badge: String(MEMBER_D_SCENARIOS.length),
+    hint: "Nilai jawaban satu per satu",
   },
   {
     value: "questions",
-    label: "Questions",
-    group: "Korpus",
-    icon: <ListChecks />,
-    hint: "Daftar soal evaluasi",
+    label: "Bank soal",
+    group: "Isi buku",
+    icon: <FileQuestion />,
+    hint: "Semua soal yang dipakai untuk menguji",
   },
   {
     value: "review",
-    label: "Review",
-    group: "Korpus",
+    label: "Tinjau terjemahan",
+    group: "Isi buku",
     icon: <Languages />,
-    hint: "Tinjau terjemahan korpus ID → EN",
+    hint: "Cocokkan terjemahan buku dengan aslinya",
   },
 ];
 
-const NAV_GROUPS: NavItem["group"][] = ["Workspace", "Benchmark", "Korpus"];
+const NAV_GROUPS: NavItem["group"][] = ["Bertanya", "Pengujian", "Isi buku"];
 
 const MOD_KEY = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl";
 
 export function App() {
   const [page, setPage] = useState<Page>("chat");
   const [collapsed, setCollapsed] = useState(false);
+  const [books, setBooks] = useState<BookInfo[]>([]);
+  useEffect(() => { void loadPages().then((info) => setBooks(info?.books ?? [])); }, []);
   const [visited, setVisited] = useState<Page[]>(["chat"]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [chatSeed, setChatSeed] = useState<ChatSeed | undefined>();
@@ -207,7 +208,7 @@ export function App() {
   const pages = useMemo(() => ({
     compare: (
       <div className="h-full overflow-y-auto">
-        <div className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-7 sm:py-6">
+        <div className="mx-auto w-full max-w-7xl px-4 pt-6 pb-16 sm:px-8">
           <ComparePlaceholder />
         </div>
       </div>
@@ -226,7 +227,7 @@ export function App() {
       <aside
         aria-label="Navigasi aplikasi"
         className={cn(
-          "app-sidebar hidden h-full shrink-0 flex-col overflow-hidden px-3 py-3.5 select-none transition-[width] duration-[240ms] ease-[var(--ease-out)] min-[960px]:flex",
+          "app-sidebar hidden h-full shrink-0 flex-col overflow-hidden px-3 py-3.5 select-none min-[960px]:flex",
           collapsed ? "w-[68px]" : "w-[244px]",
         )}
       >
@@ -243,9 +244,9 @@ export function App() {
             )}
           >
             <h1 className="truncate text-[13px] leading-snug font-semibold tracking-tight text-slate-900">
-              Academic Regulation QA — Model Scaling
+              Regulasi Akademik
             </h1>
-            <p className="mt-0.5 truncate text-[10.5px] text-slate-500">IN286 · Fixed RAG Lab</p>
+            <p className="mt-0.5 truncate text-[12px] text-slate-500">Tanya isi buku panduan</p>
           </div>
         </div>
 
@@ -267,7 +268,7 @@ export function App() {
               )}
             >
               <span>Cari cepat…</span>
-              <kbd className="rounded-md border border-[var(--edge)] bg-[var(--inset-bg)] px-1.5 py-0.5 font-mono text-[10px] text-slate-500">
+              <kbd className="rounded-md border border-[var(--edge)] bg-[var(--inset-bg)] px-1.5 py-0.5 font-mono text-[12px] text-slate-500">
                 {MOD_KEY} K
               </kbd>
             </span>
@@ -301,7 +302,7 @@ export function App() {
                   <p
                     aria-hidden={collapsed}
                     className={cn(
-                      "eyebrow px-2.5 text-[10px] whitespace-nowrap transition-opacity duration-[150ms] ease-out",
+                      "eyebrow px-2.5 text-[12px] whitespace-nowrap transition-opacity duration-[150ms] ease-out",
                       collapsed ? "opacity-0" : "opacity-100",
                     )}
                   >
@@ -363,11 +364,6 @@ export function App() {
                             <span className="nav-label truncate" data-text={item.label}>
                               {item.label}
                             </span>
-                            {item.badge && (
-                              <span className="ml-auto rounded-md bg-[var(--inset-bg)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500 tabular-nums">
-                                {item.badge}
-                              </span>
-                            )}
                           </span>
                         </button>
                       </li>
@@ -394,7 +390,7 @@ export function App() {
               </button>
               <button
                 type="button"
-                onClick={() => setCollapsed(false)}
+                onClick={() => smoothSwap(() => setCollapsed(false), "layout")}
                 aria-label="Perluas sidebar"
                 title="Perluas sidebar"
                 className="grid size-9 place-items-center rounded-xl text-slate-400 transition-colors hover:bg-[var(--frost-bg)] hover:text-slate-800"
@@ -419,7 +415,7 @@ export function App() {
               />
               <button
                 type="button"
-                onClick={() => setCollapsed(true)}
+                onClick={() => smoothSwap(() => setCollapsed(true), "layout")}
                 aria-label="Ciutkan sidebar"
                 title="Ciutkan sidebar"
                 className="grid size-8 shrink-0 place-items-center rounded-xl text-slate-400 transition-colors hover:bg-[var(--frost-bg)] hover:text-slate-800"
@@ -432,13 +428,13 @@ export function App() {
           <div
             aria-hidden={collapsed}
             className={cn(
-              "grid transition-[grid-template-rows,opacity] duration-[200ms] ease-[var(--ease-out)]",
+              "grid",
               collapsed ? "pointer-events-none grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
             )}
           >
-            <p className="flex min-w-[212px] items-start gap-1.5 overflow-hidden px-1 text-[10.5px] leading-snug text-slate-400">
+            <p className="flex min-w-[212px] items-start gap-1.5 overflow-hidden px-1 text-[12px] leading-snug text-slate-400">
               <ShieldAlert className="mt-0.5 size-3 shrink-0" />
-              <span>Disclaimer: Informational only — always consult the official campus regulation document.</span>
+              <span>Untuk informasi saja. Cek kembali peraturan resmi kampus.</span>
             </p>
           </div>
         </div>
@@ -463,10 +459,10 @@ export function App() {
             <span className="truncate font-medium text-slate-800">{activeNav.hint}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--edge)] bg-[var(--frost-bg)] px-2.5 py-0.5 font-mono text-[10.5px] text-slate-500">
+            {books.length > 0 && <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--edge)] bg-[var(--frost-bg)] px-2.5 py-0.5 font-mono text-[12px] text-slate-500">
               <span className="size-1.5 rounded-full bg-emerald-500" />
-              <span className="max-sm:hidden">Buku Panduan v2024 ·</span> 50 Pasal
-            </span>
+              <span className="max-sm:hidden">{books.length} buku panduan ·</span> {books.reduce((n, b) => n + Object.keys(b.sections).length, 0)} pasal
+            </span>}
           </div>
         </header>
 

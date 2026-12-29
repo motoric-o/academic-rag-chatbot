@@ -511,7 +511,7 @@ export function Questionnaire({
       >
         <p id={headingId} className="text-[0.8125rem]/[1.25rem] text-(color:--chatcn-fg-subtle) flex items-center gap-2">
           <CheckIcon aria-hidden="true" className="text-(color:--chatcn-fg) size-3.5" />
-          Answered {answered} of {total} {total === 1 ? "question" : "questions"}
+          Tersimpan. {answered} dari {total} bagian terisi
         </p>
         <dl className="border-(color:--chatcn-border) ms-1.5 flex flex-col gap-1.5 border-s ps-4">
           {questions.map((q) => (
@@ -519,7 +519,7 @@ export function Questionnaire({
               <dt className="text-(color:--chatcn-fg-subtle)">{q.title}</dt>
               <dd className="text-(color:--chatcn-fg)">
                 {describeAnswer(q, answers[q.id]) ?? (
-                  <span className="text-(color:--chatcn-fg-subtle)">Skipped</span>
+                  <span className="text-(color:--chatcn-fg-subtle)">Dilewati</span>
                 )}
               </dd>
             </div>
@@ -564,9 +564,9 @@ export function Questionnaire({
         <h3 id={headingId} className="text-[0.8125rem]/[1.25rem] text-(color:--chatcn-fg-muted) min-w-0 flex-1">
           <span className="block truncate">{title}</span>
         </h3>
-        <nav aria-label="Questions" className="flex items-center gap-2">
+        <nav aria-label="Bagian penilaian" className="flex items-center gap-2">
           <span className="text-[0.75rem]/[1rem] text-(color:--chatcn-fg-subtle) tabular-nums" aria-live="polite">
-            {reviewing ? "Review" : `${step + 1} of ${total}`}
+            {reviewing ? "Periksa" : `${step + 1} dari ${total}`}
           </span>
           <ol className="flex items-center gap-1">
             {questions.map((q, i) => {
@@ -576,7 +576,7 @@ export function Questionnaire({
                 <li key={q.id}>
                   <button
                     type="button"
-                    aria-label={`Question ${i + 1}${done ? ", answered" : ""}`}
+                    aria-label={`Bagian ${i + 1}${done ? ", sudah diisi" : ""}`}
                     aria-current={current ? "step" : undefined}
                     onClick={(event) => go(i, event.detail === 0)}
                     className="chatcn-focus rounded-(--chatcn-radius-xs) group/seg grid h-6 w-5 place-items-center"
@@ -600,7 +600,7 @@ export function Questionnaire({
         </nav>
         {onDismiss ? (
           <Button size="xs" onClick={onDismiss} className="ms-1">
-            Skip all
+            Lewati semua
           </Button>
         ) : null}
       </header>
@@ -609,7 +609,7 @@ export function Questionnaire({
         {reviewing ? (
           <div key="review" className={cn("flex flex-col gap-3 px-1.5 pt-2", stepClass)}>
             <p className="text-[0.9375rem]/[1.5rem] tracking-[-0.006em] text-(color:--chatcn-fg) font-medium text-balance">
-              Check your answers
+              Periksa dulu sebelum disimpan
             </p>
             <dl className="flex flex-col">
               {questions.map((q, i) => {
@@ -627,15 +627,15 @@ export function Questionnaire({
                           text ? "text-(color:--chatcn-fg)" : "text-(color:--chatcn-fg-subtle)",
                         )}
                       >
-                        {text ?? "Skipped"}
+                        {text ?? "Dilewati"}
                       </dd>
                     </div>
                     <Button
                       size="xs"
                       onClick={(event) => go(i, event.detail === 0)}
-                      aria-label={`Edit answer to ${q.title}`}
+                      aria-label={`Ubah jawaban: ${q.title}`}
                     >
-                      Edit
+                      Ubah
                     </Button>
                   </div>
                 )
@@ -664,7 +664,7 @@ export function Questionnaire({
                   aria-labelledby={`${headingId}-q`}
                   value={answer?.text ?? ""}
                   rows={3}
-                  placeholder={question.placeholder ?? "Type your answer…"}
+                  placeholder={question.placeholder ?? "Tulis di sini…"}
                   onChange={(event) =>
                     setAnswer(question.id, { text: event.target.value, skipped: false })
                   }
@@ -706,7 +706,7 @@ export function Questionnaire({
                   <OptionRow
                     index={question.options?.length ?? 0}
                     tabbable={(question.options?.length ?? 0) === tabIndexFor(question, answer)}
-                    label="Other"
+                    label="Lainnya"
                     multi={question.type === "multi"}
                     checked={answer?.choices?.includes(OTHER) ?? false}
                     onToggle={() => toggle(question, OTHER)}
@@ -716,8 +716,8 @@ export function Questionnaire({
                         <input
                           data-slot="questionnaire-other"
                           value={answer?.other ?? ""}
-                          aria-label="Other answer"
-                          placeholder={question.placeholder ?? "Describe it in a few words…"}
+                          aria-label="Jawaban lain"
+                          placeholder={question.placeholder ?? "Tulis singkat saja…"}
                           onChange={(event) =>
                             setAnswer(question.id, { ...answer, other: event.target.value })
                           }
@@ -746,16 +746,16 @@ export function Questionnaire({
         {step > 0 ? (
           <Button size="sm" onClick={(event) => go(step - 1, event.detail === 0)}>
             <ArrowLeftIcon className="rtl:-scale-x-100" />
-            Back
+            Kembali
           </Button>
         ) : null}
         <span className="text-[0.75rem]/[1rem] text-(color:--chatcn-fg-subtle) ms-1.5 hidden items-center gap-1 sm:flex pointer-coarse:hidden">
           {!reviewing && question?.type !== "text" ? (
             <>
               <Kbd>1</Kbd>
-              <span>to</span>
+              <span>sampai</span>
               <Kbd>{(question?.options?.length ?? 0) + (question?.allowOther ? 1 : 0)}</Kbd>
-              <span>to pick</span>
+              <span>untuk memilih</span>
             </>
           ) : null}
         </span>
@@ -779,7 +779,7 @@ export function Questionnaire({
                   go(step + 1, event.detail === 0)
                 }}
               >
-                Skip
+                Lewati
               </Button>
             ) : null}
             <Button
@@ -788,7 +788,7 @@ export function Questionnaire({
               disabled={!isAnswered(question, answer)}
               onClick={(event) => go(step + 1, event.detail === 0)}
             >
-              {step === total - 1 ? "Review" : "Next"}
+              {step === total - 1 ? "Periksa" : "Lanjut"}
               <Kbd className="bg-(color:--chatcn-bg)/15 text-(color:--chatcn-bg)/80 -me-1 shadow-none pointer-coarse:hidden">
                 ↵
               </Kbd>

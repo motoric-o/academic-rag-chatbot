@@ -1,18 +1,48 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ResultsPage } from "./ResultsPage";
-import { W4, systemKeyFor, findTestQuestion } from "../../data/week4";
+import { questionId } from "../../data/questionText";
+import { MARK_LABEL, W4, findTestQuestion, markOf, systemKeyFor } from "../../data/week4";
 
 describe("ResultsPage (Week 4 test results)", () => {
   it("renders headline numbers straight from the generated bundle", () => {
     render(<ResultsPage />);
-    expect(screen.getByText(/Hasil Uji 110 Soal/)).toBeInTheDocument();
+    expect(screen.getByText(/dari 110 soal dijawab benar oleh Qwen3.8 27B/)).toBeInTheDocument();
     expect(W4.systems).toHaveLength(14);
     expect(W4.nPredictions).toBe(4620);
     // class counts per system add up to 330 predictions
     for (const s of W4.systems) {
       expect(Object.values(s.classes).reduce((a, b) => a + b, 0)).toBe(330);
     }
+  });
+
+  it("refills the field for another model, opens a sheet and returns to it", async () => {
+    render(<ResultsPage />);
+    const right = (key: string) => W4.questions.filter((q) => markOf(q, key) === "benar").length;
+    expect(screen.getByRole("status")).toHaveTextContent(`${right("qwen3.8-27b")} dari 110`);
+    fireEvent.click(screen.getByRole("button", { name: /^GPT-OSS 20B, / }));
+    expect(screen.getByRole("status")).toHaveTextContent(`${right("gpt-oss-20b")} dari 110`);
+
+    const q = W4.questions.find((x) => x.type === "factual")!;
+    const sheet = screen.getByRole("button", { name: `${q.question} ${MARK_LABEL[markOf(q, "gpt-oss-20b")]}` });
+    fireEvent.click(sheet);
+    const dialog = screen.getByRole("dialog", { name: "Isi soal" });
+    expect(dialog).toHaveTextContent(q.gold);
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(sheet).toHaveFocus();
+  });
+
+  it("carries the same 110 sheets to every lens and says what each one shows", () => {
+    render(<ResultsPage />);
+    const sheets = () => document.querySelectorAll("button[data-qid]").length;
+    fireEvent.click(screen.getByRole("button", { name: "Salahnya di mana" }));
+    expect(sheets()).toBe(110);
+    const inBook = W4.questions.filter((q) => q.answerable);
+    expect(screen.getByText(new RegExp(`ditemukan untuk ${inBook.filter((q) => q.evidence).length} dari ${inBook.length} soal`))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Soal tersulit" }));
+    expect(sheets()).toBe(110);
+    expect(W4.questions.filter((q) => !questionId(q.qid))).toHaveLength(0);
   });
 
   it("switches to the per-question matrix and opens a question in chat", () => {
@@ -27,7 +57,7 @@ describe("ResultsPage (Week 4 test results)", () => {
 
   it("keeps the metrics in their own region while switching scenarios by keyboard", () => {
     render(<ResultsPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Perbandingan Model" }));
+    fireEvent.click(screen.getByRole("button", { name: "Antar model" }));
     const first = screen.getByRole("button", { name: /E1 · Parameter/ });
     const table = screen.getByRole("region", { name: "Tabel perbandingan model" });
     expect(table.querySelectorAll("th")).toHaveLength(10);
@@ -42,14 +72,15 @@ describe("ResultsPage (Week 4 test results)", () => {
 
   it("links the chart readout and the corresponding table row", () => {
     render(<ResultsPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Perbandingan Model" }));
+    fireEvent.click(screen.getByRole("button", { name: "Antar model" }));
     const picker = screen.getByLabelText("Konfigurasi pada grafik");
     fireEvent.change(picker, { target: { value: "qwen3-4b-4bit" } });
     const row = screen.getByRole("button", { name: "Qwen3 4B 4-bit" });
     expect(row).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("status")).toHaveTextContent("Strict 61.8%");
-    fireEvent.click(screen.getByRole("button", { name: "Qwen3 8B 8-bit" }));
-    expect(picker).toHaveValue("qwen3-8b-8bit");
+    fireEvent.click(screen.getByRole("button", { name: "Qwen3 8B fp16" }));
+    expect(picker).toHaveValue("qwen3-8b-fp16");
+    expect(screen.getByRole("status")).toHaveTextContent("Strict 72.7%");
     expect(row).toHaveAttribute("aria-pressed", "false");
   });
 

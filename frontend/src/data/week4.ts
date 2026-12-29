@@ -125,13 +125,13 @@ export interface W4Bundle {
 export const W4 = raw as unknown as W4Bundle;
 
 export const QTYPE_LABEL: Record<string, string> = {
-  factual: "Faktual",
-  numeric: "Numerik",
-  procedural: "Prosedural",
-  multi_section: "Multi-pasal",
-  conditional: "Kondisional",
-  ambiguous: "Ambigu",
-  unanswerable: "Tak terjawab",
+  factual: "Fakta langsung",
+  numeric: "Angka dan jumlah",
+  procedural: "Tata cara",
+  multi_section: "Gabungan beberapa pasal",
+  conditional: "Syarat dan pengecualian",
+  ambiguous: "Pertanyaan kurang jelas",
+  unanswerable: "Tidak dibahas di buku",
 };
 
 export const QTYPE_ORDER = [
@@ -209,6 +209,30 @@ export const CLASS_TONE: Record<
 export const CODE_TO_CLASS: Record<string, ClassKey> = Object.fromEntries(
   W4.classOrder.map((k) => [W4.classes[k].code, k]),
 ) as Record<string, ClassKey>;
+
+/** The 11 result classes, told as three marks and one plain sentence each. */
+export type Mark = "benar" | "kurang" | "salah";
+
+export const MARK_LABEL: Record<Mark, string> = { benar: "Benar", kurang: "Belum lengkap", salah: "Salah" };
+
+export const OUTCOME: Record<string, string> = {
+  K1: "Jawabannya benar dan pasal yang dirujuk tepat.",
+  K2: "Jawabannya benar, tetapi pasal yang dirujuk kurang tepat.",
+  K3: "Benar. Model mengakui bahwa hal ini tidak dibahas di buku.",
+  K4: "Sebagian benar. Masih ada informasi yang terlewat.",
+  K5: "Model tidak menjawab karena bagian buku yang tepat tidak ditemukan.",
+  K6: "Model mengakui tidak menemukan jawabannya, tetapi cara menulisnya tidak sesuai aturan.",
+  K7: "Model bilang tidak ada, padahal jawabannya ada di buku.",
+  K8: "Jawabannya salah.",
+  K9: "Model mengarang jawaban yang tidak ada di buku.",
+  K10: "Jawabannya terpotong atau tidak menyebut pasal.",
+  K11: "Model gagal dihubungi.",
+};
+
+export const markOf = (q: W4Question, key: string): Mark => W4.classes[CODE_TO_CLASS[q.systems[key].c]].group;
+
+/** Smaller number formats use less memory and answer a little worse. */
+export const VERSION_LABEL: Record<string, string> = { "4-bit": "Paling hemat", "8-bit": "Hemat", fp16: "Penuh" };
 
 const HOSTED_LABEL: Record<string, string> = {
   "gpt-oss-20b": "GPT-OSS 20B",
