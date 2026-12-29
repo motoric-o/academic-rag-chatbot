@@ -71,9 +71,9 @@ Settings are in `configs/live.yaml` and `configs/prompts/chat_v1.yaml`. Measure 
 
 ### Add a document to the chat
 
-    python -m regqa.ingest.add_document FILE.pdf --id FTRC --name "Buku Panduan FTRC 2025" --year 2025 --first-page 8
+    python -m regqa.ingest.add_document FILE.pdf --id FTRC --name "Buku Panduan FTRC 2025" --year 2025 --first-page 8 --notes NOTES.yaml
 
-Compare the pages it lists with the PDF and pass corrected tables with `--notes`. Restart the server afterwards. Added documents live in `.tmp/documents/`, so they stay on this computer. The experiments never read them. See `data/DATA_SOURCES.md`.
+`NOTES.yaml` must say which PDF pages hold personal data, such as `private_pages: [54, 55]`, or `private_pages: []` if there are none. Their text is left out and their pictures are blurred. Compare the pages the command lists with the PDF, add corrected tables to the notes and run it again with `--replace`. Restart the server afterwards. Added documents live in `.tmp/documents/`, so they stay on this computer. The experiments never read them. See `data/DATA_SOURCES.md`.
 
 ## Team Sections (each owner maintains their own section)
 

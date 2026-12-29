@@ -183,6 +183,9 @@ def load_documents(directory: Path = DOCUMENTS) -> list[Document]:
         document = cast(Document, read_corpus(path.read_bytes(), language="id"))
         if not document.get("name", "").strip():
             raise ValueError(f"{path} has no document name")
+        if "private_pages" not in document:  # unknown is not public, for text and pages alike
+            raise ValueError(f"{path} does not say which pages are private. Add it again with "
+                             "--replace and --notes")
         documents.append(document)
     return documents
 
@@ -200,6 +203,9 @@ def main() -> None:
     args = parser.parse_args()
 
     notes = yaml.safe_load(args.notes.read_text(encoding="utf-8")) if args.notes else None
+    if "private_pages" not in (notes or {}):
+        parser.error("--notes must list private_pages. Write private_pages: [] if every page "
+                     "may be shown")
     corpus, check = parse_document(
         args.pdf.read_bytes(), args.id, args.name, year=args.year, first_page=args.first_page,
         notes=notes,

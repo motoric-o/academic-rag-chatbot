@@ -186,7 +186,6 @@ def get_books() -> dict[str, Book]:
     sources += [
         (d["document"], d["name"], d["source_sha256"], d["sections"], d["private_pages"])
         for d in load_documents()
-        if "private_pages" in d  # unknown is not public: without the list no page is shown
     ]
     # A document whose PDF is not on this computer still answers questions, without its pages.
     return {s[0]: read_book(*s, pdfs[s[2]]) for s in sources if s[2] in pdfs}

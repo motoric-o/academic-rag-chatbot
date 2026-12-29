@@ -1,12 +1,15 @@
 """Documents added to the live chat. All text here is a SYNTHETIC_FIXTURE."""
 
+import json
+
 import pymupdf
 import pytest
 from fastapi.testclient import TestClient
 
 from regqa.api import chat
 from regqa.api.main import app
-from regqa.ingest.add_document import parse_document
+from regqa.ingest import add_document
+from regqa.ingest.add_document import load_documents, parse_document
 from regqa.retrieval import live
 from regqa.retrieval.live import LiveRetriever
 
@@ -80,6 +83,26 @@ def test_text_on_a_private_page_never_enters_the_corpus():
     assert "zamrud" not in str(document["sections"]) and "Aturan umum" in str(document["sections"])
     with pytest.raises(ValueError, match="private_pages"):
         parse_document(BOOK, "UJI", "Buku Uji", notes={"private_pages": "2"})
+
+
+def test_a_document_must_say_which_pages_are_private(tmp_path, monkeypatch, capsys):
+    document, _ = parse_document(BOOK, "UJI", "Buku Uji", notes={"private_pages": []})
+    stored = tmp_path / "UJI.json"
+    stored.write_text(json.dumps(document), encoding="utf-8")
+    assert load_documents(tmp_path)[0]["private_pages"] == []
+    del document["private_pages"]
+    stored.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(ValueError, match="private"):
+        load_documents(tmp_path)
+
+    (tmp_path / "uji.pdf").write_bytes(BOOK)
+    monkeypatch.setattr(add_document, "DOCUMENTS", tmp_path)
+    monkeypatch.setattr("sys.argv", ["add", str(tmp_path / "uji.pdf"), "--id", "UJI",
+                                     "--name", "Buku Uji", "--replace"])
+    with pytest.raises(SystemExit):
+        add_document.main()
+    assert "private_pages" in capsys.readouterr().err
+    assert "private_pages" not in json.loads(stored.read_text(encoding="utf-8"))
 
 
 def test_document_without_headings_gets_one_section_per_page():
