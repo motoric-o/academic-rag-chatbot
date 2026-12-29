@@ -81,3 +81,11 @@ synthetic outputs under `.tmp/`. Calibration uses the Qwen3 chat template to
 count the assembled prompt, including system instructions. It rejects candidates
 over the p95 budget and uses a paired dev bootstrap to choose the smaller size
 when the Recall@4 gap includes zero.
+
+## Documents for the live chat only
+
+These are not part of the frozen corpus. Files stay in `.tmp/` until redistribution is cleared. With a hosted model, the passages found for a question are sent to that provider.
+
+| ID | Document | Source | SHA-256 | Notes |
+|---|---|---|---|---|
+| FTRC | Buku Panduan FTRC 2025, 78 PDF pages | [si.it.maranatha.edu](https://si.it.maranatha.edu/wp-content/uploads/2025/08/Buku-Panduan-FTRC-2025.pdf), 29 Aug 2025 | `b94518f0bf287dc13f83ce2678baa7022f0ec94490209a9ad05d5e217c420620` | Tables and pictures were transcribed by Claude in `.tmp/documents/FTRC.notes.yaml` and still need a human check. Names and private phone numbers of students are left out. The calendar covers 2025/2026. |

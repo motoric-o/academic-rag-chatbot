@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pytest
 from fastapi import HTTPException
+from pydantic import ValidationError
 
 from regqa.api.routes import (
     ask_question,
@@ -153,36 +154,46 @@ def test_api_models() -> None:
     assert "openai/gpt-oss-20b" in model_ids
 
 
+QUESTION = "Can I graduate to become a game developer in this program?"
+
+
 def test_api_ask() -> None:
-    req = AskRequest(
-        question="How many semesters of academic leave can I take?",
-        model_id="qwen3-0.6b",
-        precision="4-bit",
-        mode="replay",
-    )
-    res = ask_question(req)
-    assert res.question == req.question
-    assert res.format_ok is True
-    assert len(res.answer_text) > 0
+    res = ask_question(AskRequest(question=QUESTION.upper(), model_id="qwen3-4b"))
+    assert res.qid == "test_a_02"
+    assert res.precision == "4-bit"
+    assert res.answer_text and res.cited_sources
+    assert get_section(res.cited_sources[0].section_id).text
+
+
+@pytest.mark.parametrize("question", [
+    QUESTION.replace("game developer", "surgeon"),
+    "Where is parking for lunar shuttles?",
+])
+def test_missing_replay_is_not_an_abstention(question: str) -> None:
+    with pytest.raises(HTTPException) as exc:
+        ask_question(AskRequest(question=question))
+    assert exc.value.status_code == 404
 
 
 def test_api_compare() -> None:
-    req = CompareRequest(
-        question="Can I take academic leave?",
-        model_ids=["qwen3-0.6b", "openai/gpt-oss-20b"],
-        precision="4-bit",
-        mode="replay",
-    )
-    res = compare_models(req)
-    assert len(res.results) == 2
-    assert res.results[0].model == "qwen3-0.6b"
-    assert res.results[1].model == "openai/gpt-oss-20b"
+    req = CompareRequest(question=QUESTION, model_ids=["qwen3-0.6b", "openai/gpt-oss-20b"])
+    a, b = compare_models(req).results
+    assert a.qid == b.qid == "test_a_02"
+    assert a.abstained and a.precision == "4-bit"
+    assert b.precision == "MXFP4"
+    with pytest.raises(ValidationError):
+        CompareRequest.model_validate({**req.model_dump(), "mode": "live-local"})
 
 
-def test_api_get_section_found() -> None:
-    res = get_section("pasal_12")
-    assert res.section_id == "pasal_12"
-    assert "Academic Leave" in res.title
+def test_replay_configuration_must_exist() -> None:
+    models = {m.id: m for m in get_models().models}
+    assert "mock-model" not in models
+    assert models["openai/gpt-oss-20b"].replay_precisions == ["MXFP4"]
+    assert "8-bit" not in models["qwen3-0.6b"].replay_precisions
+    for model in ("qwen3-0.6b", "openai/gpt-oss-20b"):
+        with pytest.raises(HTTPException) as exc:
+            ask_question(AskRequest(question=QUESTION, model_id=model, precision="8-bit"))
+        assert exc.value.status_code == 422
 
 
 def test_api_get_section_not_found() -> None:

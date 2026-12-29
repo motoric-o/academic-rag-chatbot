@@ -6,7 +6,7 @@ Consumers: Member D (Frontend API types via openapi.json), Member A (Compare UI)
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -32,6 +32,7 @@ class ModelInfo(BaseModel):
     )
     precision: str = Field("4-bit", description="Quantization precision (4-bit, 8-bit, fp16, mock)")
     provider: str = Field("local", description="Provider location ('local', 'groq', 'mock')")
+    replay_precisions: list[str] = Field(default_factory=list)
     available_modes: list[str] = Field(
         default_factory=lambda: ["replay", "live-hosted", "live-local"],
         description="Supported operational modes",
@@ -77,13 +78,14 @@ class AskRequest(BaseModel):
     model_id: str = Field("qwen3-0.6b", description="Model ID to query")
     precision: str = Field("4-bit", description="Model precision (4-bit, 8-bit, fp16)")
     top_k: int = Field(4, ge=1, le=10, description="Number of context passages to feed")
-    mode: str = Field("replay", description="Execution mode: 'replay', 'live-hosted', 'live-local'")
+    mode: Literal["replay", "live-hosted", "live-local"] = "replay"
 
 
 class AskResponse(BaseModel):
     """Response payload for /api/ask."""
 
     question: str
+    qid: str | None = None
     model: str
     precision: str
     mode: str
@@ -107,7 +109,7 @@ class CompareRequest(BaseModel):
         ..., min_length=2, max_length=3, description="2 or 3 model IDs to compare"
     )
     precision: str = Field("4-bit", description="Default precision to use across models")
-    mode: str = Field("replay", description="Execution mode")
+    mode: Literal["replay"] = "replay"
 
 
 class CompareResponse(BaseModel):
@@ -175,7 +177,7 @@ class SaveReviewRequest(BaseModel):
     """Payload for POST /api/review/save."""
 
     section_id: str = Field(..., min_length=1)
-    reviewer: str = Field("A", min_length=1)
+    reviewer: str = Field(..., min_length=1, max_length=80, pattern=r"\S")
     status: str = Field(..., pattern="^(approved|corrected|flagged)$")
     error_type: str = Field("none", min_length=1)
     source_excerpt: str = ""

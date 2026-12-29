@@ -262,6 +262,186 @@
           }
         }
       }
+    },
+    "/api/chat": {
+      "post": {
+        "tags": [
+          "Live chat"
+        ],
+        "summary": "Chat",
+        "description": "Answer any handbook question. The response is a server-sent event stream.",
+        "operationId": "chat_api_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pages": {
+      "get": {
+        "tags": [
+          "Handbook pages"
+        ],
+        "summary": "List Pages",
+        "description": "Every available page, with the words that let the desk light up while someone types.",
+        "operationId": "list_pages_api_pages_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pages/{book_id}/sheet": {
+      "get": {
+        "tags": [
+          "Handbook pages"
+        ],
+        "summary": "Page Sheet",
+        "description": "All pages of one book, small, in a single image.",
+        "operationId": "page_sheet_api_pages__book_id__sheet_get",
+        "parameters": [
+          {
+            "name": "book_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Book Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pages/{book_id}/{number}": {
+      "get": {
+        "tags": [
+          "Handbook pages"
+        ],
+        "summary": "Page Image",
+        "description": "One page, large enough to read.",
+        "operationId": "page_image_api_pages__book_id___number__get",
+        "parameters": [
+          {
+            "name": "book_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Book Id"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/locate": {
+      "post": {
+        "tags": [
+          "Handbook pages"
+        ],
+        "summary": "Locate",
+        "description": "Find the sentence on the real page that supports an answer sentence.",
+        "operationId": "locate_api_locate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -323,8 +503,12 @@
           },
           "mode": {
             "type": "string",
+            "enum": [
+              "replay",
+              "live-hosted",
+              "live-local"
+            ],
             "title": "Mode",
-            "description": "Execution mode: 'replay', 'live-hosted', 'live-local'",
             "default": "replay"
           }
         },
@@ -340,6 +524,17 @@
           "question": {
             "type": "string",
             "title": "Question"
+          },
+          "qid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qid"
           },
           "model": {
             "type": "string",
@@ -427,6 +622,129 @@
         "title": "AskResponse",
         "description": "Response payload for /api/ask."
       },
+      "BookInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sizes": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Sizes"
+          },
+          "titles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Titles",
+            "description": "Section title per page, empty for the cover"
+          },
+          "words": {
+            "additionalProperties": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Words",
+            "description": "Page numbers for each word"
+          },
+          "sections": {
+            "additionalProperties": {
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "object",
+            "title": "Sections",
+            "description": "First and last page per section"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "sizes",
+          "titles",
+          "words",
+          "sections"
+        ],
+        "title": "BookInfo"
+      },
+      "ChatRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Question"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ChatTurn"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "ChatRequest"
+      },
+      "ChatTurn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "ChatTurn"
+      },
       "CompareRequest": {
         "properties": {
           "question": {
@@ -453,8 +771,8 @@
           },
           "mode": {
             "type": "string",
+            "const": "replay",
             "title": "Mode",
-            "description": "Execution mode",
             "default": "replay"
           }
         },
@@ -819,6 +1137,76 @@
         "title": "HealthResponse",
         "description": "Health check response."
       },
+      "LocateRequest": {
+        "properties": {
+          "section_id": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Section Id"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Text",
+            "description": "The passage the answer is based on"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Query",
+            "description": "The answer sentence, or the question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "section_id",
+          "text",
+          "query"
+        ],
+        "title": "LocateRequest"
+      },
+      "LocateResponse": {
+        "properties": {
+          "book": {
+            "type": "string",
+            "title": "Book"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "boxes": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 4,
+              "minItems": 4
+            },
+            "type": "array",
+            "title": "Boxes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "book",
+          "page",
+          "boxes"
+        ],
+        "title": "LocateResponse"
+      },
       "ModelInfo": {
         "properties": {
           "id": {
@@ -872,6 +1260,13 @@
             "description": "Provider location ('local', 'groq', 'mock')",
             "default": "local"
           },
+          "replay_precisions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Replay Precisions"
+          },
           "available_modes": {
             "items": {
               "type": "string"
@@ -906,6 +1301,42 @@
         ],
         "title": "ModelsListResponse",
         "description": "List of available models."
+      },
+      "PagesResponse": {
+        "properties": {
+          "sheet_columns": {
+            "type": "integer",
+            "title": "Sheet Columns"
+          },
+          "sheet_cell": {
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Sheet Cell"
+          },
+          "books": {
+            "items": {
+              "$ref": "#/components/schemas/BookInfo"
+            },
+            "type": "array",
+            "title": "Books"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sheet_columns",
+          "sheet_cell",
+          "books"
+        ],
+        "title": "PagesResponse"
       },
       "ReviewLogEntry": {
         "properties": {
@@ -970,9 +1401,10 @@
           },
           "reviewer": {
             "type": "string",
+            "maxLength": 80,
             "minLength": 1,
-            "title": "Reviewer",
-            "default": "A"
+            "pattern": "\\S",
+            "title": "Reviewer"
           },
           "status": {
             "type": "string",
@@ -1017,6 +1449,7 @@
         "type": "object",
         "required": [
           "section_id",
+          "reviewer",
           "status",
           "reviewed_title",
           "reviewed_text"
