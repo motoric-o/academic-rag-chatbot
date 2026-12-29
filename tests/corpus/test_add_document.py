@@ -1,6 +1,7 @@
 """Documents added to the live chat. All text here is a SYNTHETIC_FIXTURE."""
 
 import json
+import sys
 
 import pymupdf
 import pytest
@@ -81,8 +82,9 @@ def test_text_on_a_private_page_never_enters_the_corpus():
     document, _ = parse_document(BOOK, "UJI", "Buku Uji", notes={"private_pages": [2]})
     assert document["private_pages"] == [2]
     assert "zamrud" not in str(document["sections"]) and "Aturan umum" in str(document["sections"])
-    with pytest.raises(ValueError, match="private_pages"):
-        parse_document(BOOK, "UJI", "Buku Uji", notes={"private_pages": "2"})
+    for wrong in ("2", None, False, 0, "", [0], ["2"]):  # an empty value is unknown, not "none"
+        with pytest.raises(ValueError, match="private_pages"):
+            parse_document(BOOK, "UJI", "Buku Uji", notes={"private_pages": wrong})
 
 
 def test_a_document_must_say_which_pages_are_private(tmp_path, monkeypatch, capsys):
@@ -90,6 +92,9 @@ def test_a_document_must_say_which_pages_are_private(tmp_path, monkeypatch, caps
     stored = tmp_path / "UJI.json"
     stored.write_text(json.dumps(document), encoding="utf-8")
     assert load_documents(tmp_path)[0]["private_pages"] == []
+    stored.write_text(json.dumps({**document, "private_pages": None}), encoding="utf-8")
+    with pytest.raises(ValueError, match="private"):
+        load_documents(tmp_path)
     del document["private_pages"]
     stored.write_text(json.dumps(document), encoding="utf-8")
     with pytest.raises(ValueError, match="private"):
@@ -101,7 +106,11 @@ def test_a_document_must_say_which_pages_are_private(tmp_path, monkeypatch, caps
                                      "--name", "Buku Uji", "--replace"])
     with pytest.raises(SystemExit):
         add_document.main()
-    assert "private_pages" in capsys.readouterr().err
+    (tmp_path / "notes.yaml").write_text("private_pages:\n", encoding="utf-8")
+    monkeypatch.setattr("sys.argv", [*sys.argv, "--notes", str(tmp_path / "notes.yaml")])
+    with pytest.raises(SystemExit):
+        add_document.main()
+    assert capsys.readouterr().err.count("must list private_pages") == 2
     assert "private_pages" not in json.loads(stored.read_text(encoding="utf-8"))
 
 

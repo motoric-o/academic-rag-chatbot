@@ -147,7 +147,7 @@ def parse_document(
     if not DOCUMENT_ID.fullmatch(document):
         raise ValueError("--id needs 2 to 12 capital letters or digits, such as FTRC")
     notes = notes or {}
-    private = notes.get("private_pages") or []
+    private = notes.get("private_pages", [])
     if not isinstance(private, list) or not all(type(n) is int and n > 0 for n in private):
         raise ValueError("private_pages needs a list of PDF page numbers")
     lines: list[Line] = []
@@ -183,7 +183,8 @@ def load_documents(directory: Path = DOCUMENTS) -> list[Document]:
         document = cast(Document, read_corpus(path.read_bytes(), language="id"))
         if not document.get("name", "").strip():
             raise ValueError(f"{path} has no document name")
-        if "private_pages" not in document:  # unknown is not public, for text and pages alike
+        # Unknown is not public, for text and pages alike.
+        if not isinstance(document.get("private_pages"), list):
             raise ValueError(f"{path} does not say which pages are private. Add it again with "
                              "--replace and --notes")
         documents.append(document)
@@ -203,7 +204,7 @@ def main() -> None:
     args = parser.parse_args()
 
     notes = yaml.safe_load(args.notes.read_text(encoding="utf-8")) if args.notes else None
-    if "private_pages" not in (notes or {}):
+    if not isinstance((notes or {}).get("private_pages"), list):
         parser.error("--notes must list private_pages. Write private_pages: [] if every page "
                      "may be shown")
     corpus, check = parse_document(
