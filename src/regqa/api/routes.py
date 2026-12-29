@@ -11,10 +11,13 @@ import json
 import os
 from datetime import date
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Lock
 
 from fastapi import APIRouter, HTTPException, status
 
-from regqa.api.replay import ReplayService
+from regqa.api.pages import printed_page
+from regqa.api.replay import ReplayService, display_precision
 from regqa.api.schemas import (
     AskRequest,
     AskResponse,
@@ -34,21 +37,13 @@ from regqa.generation.parser import parse_output
 from regqa.generation.prompt_builder import PromptBuilder
 from regqa.models.base import GenerationConfig
 from regqa.models.hosted_openai_compat import HostedOpenAICompatAdapter
-from regqa.translate.review_log import FIELDS, PRIORITY, read_review_log
+from regqa.retrieval import live
+from regqa.translate.review_log import ERROR_TYPES, FIELDS, PRIORITY, read_review_log
 
+_review_lock = Lock()
 router = APIRouter(prefix="/api", tags=["Regulation QA"])
 replay_service = ReplayService()
 prompt_builder = PromptBuilder()
-
-
-def normalize_precision(precision: str) -> str:
-    """Normalize precision string representations defensively (spec §7.1 and handoff a_to_c)."""
-    p = precision.strip().lower()
-    if p in ("4bit", "4-bit"):
-        return "4-bit"
-    if p in ("8bit", "8-bit"):
-        return "8-bit"
-    return precision
 
 
 # Available models catalog (spec §7 & §12.1)
@@ -61,7 +56,6 @@ SUPPORTED_MODELS: list[ModelInfo] = [
         params_active_b=0.6,
         precision="4-bit",
         provider="local",
-        available_modes=["replay", "live-local"],
     ),
     ModelInfo(
         id="qwen3-1.7b",
@@ -71,7 +65,6 @@ SUPPORTED_MODELS: list[ModelInfo] = [
         params_active_b=1.7,
         precision="4-bit",
         provider="local",
-        available_modes=["replay", "live-local"],
     ),
     ModelInfo(
         id="qwen3-4b",
@@ -81,7 +74,6 @@ SUPPORTED_MODELS: list[ModelInfo] = [
         params_active_b=4.0,
         precision="4-bit",
         provider="local",
-        available_modes=["replay", "live-local"],
     ),
     ModelInfo(
         id="qwen3-8b",
@@ -91,7 +83,6 @@ SUPPORTED_MODELS: list[ModelInfo] = [
         params_active_b=8.2,
         precision="4-bit",
         provider="local",
-        available_modes=["replay", "live-local"],
     ),
     ModelInfo(
         id="openai/gpt-oss-20b",
@@ -101,7 +92,6 @@ SUPPORTED_MODELS: list[ModelInfo] = [
         params_active_b=3.61,
         precision="MXFP4",
         provider="groq",
-        available_modes=["replay", "live-hosted"],
     ),
     ModelInfo(
         id="openai/gpt-oss-120b",
@@ -111,7 +101,6 @@ SUPPORTED_MODELS: list[ModelInfo] = [
         params_active_b=5.13,
         precision="MXFP4",
         provider="groq",
-        available_modes=["replay", "live-hosted"],
     ),
     ModelInfo(
         id="qwen/qwen3.8-27b",
@@ -121,17 +110,6 @@ SUPPORTED_MODELS: list[ModelInfo] = [
         params_active_b=27.0,
         precision="4-bit",
         provider="groq",
-        available_modes=["replay", "live-hosted"],
-    ),
-    ModelInfo(
-        id="mock-model",
-        name="Mock Adapter (Testing)",
-        family="mock",
-        params_total_b=0.01,
-        params_active_b=0.01,
-        precision="mock",
-        provider="mock",
-        available_modes=["replay"],
     ),
 ]
 
@@ -146,16 +124,48 @@ def get_health() -> HealthResponse:
 @router.get("/models", response_model=ModelsListResponse)
 def get_models() -> ModelsListResponse:
     """Return catalog of supported models, parameter scales, and hosting options."""
-    return ModelsListResponse(models=SUPPORTED_MODELS)
+    models = []
+    for model in SUPPORTED_MODELS:
+        precisions = replay_service.precisions(model.id)
+        modes = ["replay"] if precisions else []
+        if (model.provider == "groq" and os.getenv("REGQA_API_MODE") == "live-hosted"
+                and os.getenv("GROQ_API_KEY")):
+            modes.append("live-hosted")
+        capabilities = {"replay_precisions": precisions, "available_modes": modes}
+        models.append(model.model_copy(update=capabilities))
+    return ModelsListResponse(models=models)
+
+
+def _model(model_id: str) -> ModelInfo:
+    for model in SUPPORTED_MODELS:
+        if model.id == model_id:
+            return model
+    raise HTTPException(422, "Model tidak dikenal.")
+
+
+def _replay(question: str, model: ModelInfo, precision: str, top_k: int = 4) -> AskResponse:
+    if not question.strip():
+        raise HTTPException(422, "Pertanyaan tidak boleh kosong.")
+    if precision not in replay_service.precisions(model.id):
+        raise HTTPException(422, f"{model.name} tidak memiliki rekaman {precision}.")
+    result = replay_service.replay_query(question, model.id, precision, top_k)
+    if result is None:
+        raise HTTPException(404, f"Tidak ada rekaman {model.name} untuk pertanyaan ini.")
+    return result
 
 
 @router.post("/ask", response_model=AskResponse)
 def ask_question(request: AskRequest) -> AskResponse:
     """Query the regulation assistant with a question."""
-    mode = os.getenv("REGQA_API_MODE", request.mode)
-    precision = normalize_precision(request.precision)
+    model = _model(request.model_id)
+    mode = request.mode
+    precision = display_precision(request.precision)
+    if mode == "replay":
+        return _replay(request.question, model, precision, request.top_k)
 
-    if mode == "live-hosted":
+    if mode == "live-hosted" and os.getenv("REGQA_API_MODE") == mode and model.provider == "groq":
+        if precision != model.precision or not request.question.strip():
+            raise HTTPException(422, "Periksa pertanyaan dan presisi model.")
         api_key = os.getenv("GROQ_API_KEY", "")
         if not api_key:
             return AskResponse(
@@ -191,7 +201,7 @@ def ask_question(request: AskRequest) -> AskResponse:
                     precision=precision,
                     mode=mode,
                     answer_text="",
-                    error={"code": "GENERATION_ERROR", "message": gen_res.error},
+                    error={"code": "GENERATION_ERROR", "message": "Model gagal membuat jawaban."},
                 )
 
             parsed = parse_output(gen_res.raw_output)
@@ -211,37 +221,31 @@ def ask_question(request: AskRequest) -> AskResponse:
                 peak_vram_mb=gen_res.peak_vram_mb,
                 raw_output=gen_res.raw_output,
             )
-        except Exception as e:
+        except Exception:
             return AskResponse(
                 question=request.question,
                 model=request.model_id,
                 precision=request.precision,
                 mode=mode,
                 answer_text="",
-                error={"code": "HOSTED_ERROR", "message": str(e)},
+                error={"code": "HOSTED_ERROR", "message": "Layanan model tidak tersedia."},
             )
 
-    # Default fallback: replay mode
-    return replay_service.replay_query(
-        question=request.question,
-        model_id=request.model_id,
-        precision=request.precision,
-        top_k=request.top_k,
-    )
+    raise HTTPException(422, "Mode tidak tersedia untuk model ini di server.")
 
 
 @router.post("/compare", response_model=CompareResponse)
 def compare_models(request: CompareRequest) -> CompareResponse:
     """Compare answers from 2 to 3 models for the same question."""
-    results: list[AskResponse] = []
-    precision = normalize_precision(request.precision)
+    if len(set(request.model_ids)) != len(request.model_ids):
+        raise HTTPException(422, "Pilih model yang berbeda.")
+    results = []
     for model_id in request.model_ids:
-        res = replay_service.replay_query(
-            question=request.question,
-            model_id=model_id,
-            precision=precision,
-        )
-        results.append(res)
+        model = _model(model_id)
+        # The selector controls local quantization. Hosted weights have a fixed precision.
+        precision = (model.precision if model.provider == "groq"
+                     else display_precision(request.precision))
+        results.append(_replay(request.question, model, precision))
     return CompareResponse(question=request.question, results=results)
 
 
@@ -249,6 +253,15 @@ def compare_models(request: CompareRequest) -> CompareResponse:
 def get_section(section_id: str) -> SectionDetailResponse:
     """Retrieve regulation section details for the Sources panel in frontend."""
     sec = replay_service.get_section(section_id)
+    if not sec and "-" in section_id and section_id in (added := live.get_retriever().sections):
+        document, section = added[section_id]
+        return SectionDetailResponse(
+            section_id=section_id,
+            chapter=f"{document['name']}, hlm. {printed_page(section_id, section['page_start'])}",
+            article=section["title"],
+            title=section["title"],
+            text=section["text"],
+        )
     if not sec:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -281,8 +294,8 @@ def get_review_sections() -> CorpusReviewResponse:
         return CorpusReviewResponse(
             available=False,
             message=(
-                "Missing .tmp/corpus.id.json or .tmp/corpus.en.draft.json. "
-                "Generate or place both files in .tmp/ to use the Bilingual Review viewer."
+                "Untuk menyimpan di server, sediakan .tmp/corpus.id.json dan "
+                ".tmp/corpus.en.draft.json dari batch terjemahan yang sama."
             ),
         )
 
@@ -349,6 +362,11 @@ def get_review_sections() -> CorpusReviewResponse:
 @router.post("/review/save", response_model=CorpusReviewSection)
 def save_section_review(request: SaveReviewRequest) -> CorpusReviewSection:
     """Save reviewed text to .tmp/corpus.en.reviewed.json and upsert data/review_log.csv."""
+    with _review_lock:
+        return _save_section_review(request)
+
+
+def _save_section_review(request: SaveReviewRequest) -> CorpusReviewSection:
     id_path, draft_path, reviewed_path, log_path = _review_paths()
     if not id_path.is_file() or not draft_path.is_file():
         raise HTTPException(
@@ -395,6 +413,8 @@ def save_section_review(request: SaveReviewRequest) -> CorpusReviewSection:
                 "draft_en_excerpt, and corrected_en_excerpt"
             ),
         )
+    if request.status != "approved" and request.error_type not in ERROR_TYPES:
+        raise HTTPException(400, "Jenis koreksi tidak valid.")
     existing[request.section_id] = new_row
 
     # Update .tmp/corpus.en.reviewed.json
@@ -403,23 +423,36 @@ def save_section_review(request: SaveReviewRequest) -> CorpusReviewSection:
             sec["title"] = request.reviewed_title
             sec["text"] = request.reviewed_text
             break
-    reviewed_path.parent.mkdir(parents=True, exist_ok=True)
-    reviewed_path.write_text(
-        json.dumps(reviewed_corpus, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-
+    else:
+        raise HTTPException(409, "Pasal tidak ditemukan dalam draf tinjauan.")
+    # Stage and validate both files before replacing the previous review.
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    with log_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(FIELDS))
-        writer.writeheader()
-        for sid in sorted(existing):
-            writer.writerow(existing[sid])
+    with TemporaryDirectory(dir=reviewed_path.parent) as tmp:
+        staged_log = Path(tmp) / log_path.name
+        staged_text = Path(tmp) / reviewed_path.name
+        staged_text.write_text(
+            json.dumps(reviewed_corpus, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        with staged_log.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(FIELDS))
+            writer.writeheader()
+            writer.writerows(existing[sid] for sid in sorted(existing))
+        try:
+            read_review_log(staged_log, set(id_by_id))
+        except ValueError as exc:
+            raise HTTPException(400, "Log tinjauan tidak valid.") from exc
 
-    try:
-        read_review_log(log_path, set(id_by_id))
-    except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        previous = reviewed_path.read_bytes() if reviewed_path.exists() else None
+        staged_text.replace(reviewed_path)
+        try:
+            staged_log.replace(log_path)
+        except OSError:
+            if previous is None:
+                reviewed_path.unlink()
+            else:
+                staged_text.write_bytes(previous)
+                staged_text.replace(reviewed_path)
+            raise
 
     d_sec = next(
         (s for s in draft_corpus.get("sections", []) if str(s["section_id"]) == request.section_id),

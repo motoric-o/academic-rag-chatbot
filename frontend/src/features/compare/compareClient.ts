@@ -1,6 +1,7 @@
 // Owner: Member A (see docs/project_spec.md §0.2 & §12.2)
-// Compare API client calling POST /api/compare with automatic canned replay fallback.
+// Compare API client calling POST /api/compare with canned data only in explicit mock/test mode.
 
+import { isReplayFixture } from "../../api/client";
 import type { AskResponse, CompareRequest, CompareResponse } from "../../api";
 
 export interface CompareClientResult {
@@ -157,12 +158,26 @@ export async function compareModels(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(req),
     });
-    if (!res.ok) {
-      throw new Error(`API ${res.status}`);
-    }
+    if (res.status === 404) throw new Error("Rekaman belum tersedia untuk semua model yang dipilih. Pilih soal uji lain.");
+    if (!res.ok) throw new Error(`Perbandingan gagal (HTTP ${res.status}).`);
     const data = (await res.json()) as CompareResponse;
+    if (!Array.isArray(data.results) || !data.results.length) throw new Error("Hasil perbandingan kosong.");
+    if (data.question !== req.question || data.results.length !== req.model_ids.length ||
+        data.results.some((r, i) => r.question !== req.question || r.model !== req.model_ids[i] ||
+          r.qid !== data.results[0].qid)) {
+      throw new Error("Hasil server tidak sesuai dengan pertanyaan dan model yang dipilih.");
+    }
+    if (data.results.some((r) => r.mode !== (req.mode ?? "replay"))) {
+      throw new Error("Server mengembalikan mode yang berbeda. Pilih Replay untuk melihat hasil tersimpan.");
+    }
+    if (data.results.some(isReplayFixture)) {
+      throw new Error("Sebagian hasil berupa data contoh. Pilih soal uji dan model yang memiliki rekaman.");
+    }
     return { data, isFallback: false };
-  } catch {
-    return { data: buildFallbackCompareResponse(req), isFallback: true };
+  } catch (err) {
+    if (err instanceof TypeError || err instanceof SyntaxError) {
+      throw new Error("Server perbandingan tidak tersedia. Periksa koneksi lalu coba lagi.");
+    }
+    throw err;
   }
 }

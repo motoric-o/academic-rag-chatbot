@@ -1,0 +1,29 @@
+# Live chat engine. Separate from configs/retrieval.yaml, which is frozen for the experiments.
+# The embedding model and revision come from configs/retrieval.yaml.
+# Off: on the dev questions cross-encoder/mmarco-mMiniLMv2-L12-H384-v1 lowered R@4 from 0.969
+# to 0.938 and took 1.8 s per question instead of 0.2 s. Measure again with scripts/eval_live.py.
+reranker_model: null
+reranker_revision: null
+chunk_tokens: 384           # approximate, 4 characters per token
+candidates: 20              # passages passed to the reranker
+top_k: 6
+rrf_k: 60
+# Below this similarity to every passage, a question is about something else and no page opens.
+# Dev questions score 0.56 or more, short slang 0.47 or more, other topics mostly under 0.45.
+min_similarity: 0.45
+
+# Words students use that the handbook spells differently. They only extend keyword search.
+aliases:
+  skripsi: tugas akhir ta
+  thesis: undergraduate thesis
+  kp: kerja praktik
+  magang: kerja praktik
+  internship: practical work
+  ta: tugas akhir
+  sta: seminar tugas akhir
+  mbkm: merdeka belajar kampus merdeka
+  ipk: indeks prestasi kumulatif
+  matkul: mata kuliah
+  dosbing: dosen pembimbing
+  prodi: program studi
+  kaprodi: ketua program studi

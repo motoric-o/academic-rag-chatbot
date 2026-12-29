@@ -29,3 +29,24 @@ Per [docs/project_spec.md](project_spec.md) §0.1 & §0.3, cross-scope contracts
   1. **20% question-overlap check (Cohen's kappa):** Completely waived for all members (including Member A).
   2. **Human rating sample (§11.1):** Completely waived for all members; evaluation relies on the automated pipeline (`keyfact`, `citation`, `abstention`, NLI `faithfulness`, and LLM `judge`).
 - **Status:** Approved (solo/timeline scope adjustment; report as a limitation in final write-up).
+
+### 2026-12-29 Live chat endpoint
+- **Contract:** REST API. Adds `POST /api/chat` (server-sent events: `status`, `sources`, `token`, `done`, `error`).
+- **Owner:** Member C. **Consumers:** Member D.
+- **Proposed by:** Member B.
+- **Change:** New endpoint in `src/regqa/api/chat.py`. `GET /api/sections/{id}` also opens documents added to the live chat, with IDs such as `FTRC-1.8`. `/ask`, `/compare`, the frozen retrieval cache, `rag_v1.yaml` and all results stay unchanged. The frontend no longer answers unseen questions from hard-coded rules in `realRetrieval.ts`. Extends the scope in `docs/project_spec.md` §1 and §12.1.
+- **Status:** Proposed. Needs approval from Members C and D.
+
+### 2026-12-29 Handbook pages endpoint
+- **Contract:** REST API. Adds `GET /api/pages`, `GET /api/pages/{book_id}/sheet`, `GET /api/pages/{book_id}/{number}` and `POST /api/locate`.
+- **Owner:** Member C. **Consumers:** Member D.
+- **Proposed by:** Member B.
+- **Change:** New endpoints in `src/regqa/api/pages.py` serve the real handbook pages and the place of a sentence on them, for the Chat page. They need the PDF on the server; without it, Chat still answers and shows no pages. Page numbers in `private_pages` of a document's notes are never served. Existing endpoints stay unchanged.
+- **Status:** Proposed. Needs approval from Members C and D.
+
+### 2026-12-29 Live chat: notices, number check and printed page numbers
+- **Contract:** REST API, `POST /api/chat` and `GET /api/pages`.
+- **Owner:** Member C. **Consumers:** Member D.
+- **Proposed by:** Member B.
+- **Change:** The `done` event gains `notice` (`greeting`, `thanks`, `about`, `unclear`, `off_topic`; no `sources` event is sent and no model is called) and `numbers` (`checked`, `unsupported`: numbers in the answer that the cited passages do not contain). The `status` event is no longer sent. Page numbers in `chapter` are the ones printed in the book; `page_offset` in `/api/pages` is the PDF page minus the printed number. `/api/locate` and corpus files keep PDF pages. After a start, questions are answered by keyword search until the search model has loaded.
+- **Status:** Proposed. Needs approval from Members C and D.

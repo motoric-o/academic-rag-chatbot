@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { BookOpenText, X } from "lucide-react";
 import {
   getRealHandbookSection,
+  getRealSectionDetail,
   getSection,
   type HandbookSection,
 } from "../../api";
@@ -25,19 +26,27 @@ interface SourcesPanelProps {
 
 type InspectorMode = "full" | "structured";
 
+// PDF line breaks can occur inside an otherwise exact citation.
+function findExcerpt(text: string, excerpt: string) {
+  if (!excerpt.trim()) return null;
+  const words = excerpt.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").split(/\s+/);
+  return new RegExp(words.join("\\s+"), "i").exec(text);
+}
+
 function renderHighlightedText(fullText: string, highlight?: string) {
   if (!highlight) return <p className="whitespace-pre-wrap">{fullText}</p>;
 
-  const idx = fullText.toLowerCase().indexOf(highlight.toLowerCase());
-  if (idx === -1) return <p className="whitespace-pre-wrap">{fullText}</p>;
+  const match = findExcerpt(fullText, highlight);
+  if (!match) return <p className="whitespace-pre-wrap">{fullText}</p>;
+  const idx = match.index;
 
   return (
     <p className="whitespace-pre-wrap">
       {fullText.slice(0, idx)}
       <mark className="rounded-md bg-amber-200/70 px-0.5 text-slate-900 shadow-[0_0_0_3px_rgb(253_230_138/0.45)]">
-        {fullText.slice(idx, idx + highlight.length)}
+        {match[0]}
       </mark>
-      {fullText.slice(idx + highlight.length)}
+      {fullText.slice(idx + match[0].length)}
     </p>
   );
 }
@@ -59,7 +68,9 @@ export function SourcesPanel({ sectionId, highlightText, onClose }: SourcesPanel
     getSection(sectionId)
       .then((data) => {
         if (!active) return;
-        if (data) setSection(data);
+        const original = getRealSectionDetail(sectionId);
+        if (original && highlightText && findExcerpt(original.text, highlightText)) setSection(original);
+        else if (data) setSection(data);
         else setError(`Section "${sectionId}" not found.`);
       })
       .catch((err) => {
@@ -73,12 +84,12 @@ export function SourcesPanel({ sectionId, highlightText, onClose }: SourcesPanel
     return () => {
       active = false;
     };
-  }, [sectionId]);
+  }, [sectionId, highlightText]);
 
   useEffect(() => {
     if (loading) return;
     const mark = bodyRef.current?.querySelector("mark, [data-match='true']");
-    mark?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    mark?.scrollIntoView?.({ block: "center" });
   }, [loading, viewMode]);
 
   return (
@@ -86,7 +97,7 @@ export function SourcesPanel({ sectionId, highlightText, onClose }: SourcesPanel
       {/* Header */}
       <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-blue-600/10 text-blue-600">
+          <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-[var(--edge)] bg-[var(--frost-bg)] text-slate-700">
             <BookOpenText className="size-4" />
           </span>
           <div className="min-w-0">
@@ -97,7 +108,7 @@ export function SourcesPanel({ sectionId, highlightText, onClose }: SourcesPanel
         <button
           type="button"
           onClick={onClose}
-          className="grid size-8 place-items-center rounded-lg text-slate-400 transition-colors duration-300 hover:bg-surface/80 hover:text-slate-700"
+          className="grid size-8 place-items-center rounded-lg text-slate-400 transition-colors duration-[var(--dur-quick)] hover:bg-[var(--inset-bg)] hover:text-slate-800"
           aria-label="Close sources panel"
         >
           <X className="size-4" />
@@ -121,15 +132,11 @@ export function SourcesPanel({ sectionId, highlightText, onClose }: SourcesPanel
       )}
 
       {/* Content */}
-      <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto px-4 pb-5">
+      <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto scroll-smooth px-4 pb-5">
         {loading && (
           <div className="space-y-3 pt-1" role="status" aria-label="Memuat dokumen">
-            {["w-32", "w-full", "w-5/6", "w-4/6"].map((w, i) => (
-              <div
-                key={w}
-                className={cn("h-3 rounded-full bg-slate-300/60", w)}
-                style={{ animationDelay: `${i * 150}ms` }}
-              />
+            {["w-32", "w-full", "w-5/6", "w-4/6"].map((w) => (
+              <div key={w} className={cn("h-3 rounded-full bg-[var(--inset-bg)]", w)} />
             ))}
           </div>
         )}
@@ -141,12 +148,12 @@ export function SourcesPanel({ sectionId, highlightText, onClose }: SourcesPanel
         )}
 
         {section && !loading && (
-          <div className=" space-y-3.5">
+          <div className="space-y-3.5 [overflow-wrap:anywhere]">
             <div className="flex flex-wrap gap-1.5">
-              <span className="rounded-md bg-surface/70 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-900/5">
+              <span className="rounded-md border border-[var(--edge)] bg-[var(--frost-bg)] px-2 py-0.5 text-xs font-medium text-slate-600">
                 {section.chapter}
               </span>
-              <span className="rounded-md bg-blue-600/10 px-2 py-0.5 text-xs font-semibold text-blue-700">
+              <span className="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
                 {section.article}
               </span>
             </div>
@@ -177,8 +184,7 @@ export function SourcesPanel({ sectionId, highlightText, onClose }: SourcesPanel
                     <div className="space-y-1.5">
                       {par.sentences.map((sent) => {
                         const isMatch =
-                          Boolean(highlightText) &&
-                          sent.text.toLowerCase().includes(highlightText!.slice(0, 24).toLowerCase());
+                          !!highlightText && !!findExcerpt(sent.text, highlightText);
                         return (
                           <div
                             key={sent.sentence_id}

@@ -13,78 +13,16 @@ from typing import Any
 from regqa.api.schemas import AskResponse, SourceCitation
 from regqa.generation.parser import parse_output
 
-# Sample canned mock data to ensure unit tests and offline fallback work even without data/runs
-CANNED_SECTIONS: dict[str, dict[str, str]] = {
-    "pasal_12": {
-        "section_id": "pasal_12",
-        "chapter": "Chapter 3",
-        "article": "Article 12",
-        "title": "Academic Leave (Cuti Akademik)",
-        "text": (
-            "1. Students may apply for academic leave after completing at least two semesters.\n"
-            "2. Academic leave is granted for a maximum duration of two consecutive semesters.\n"
-            "3. The period of academic leave is not counted towards the maximum study period limit."
-        ),
-    },
-    "pasal_15": {
-        "section_id": "pasal_15",
-        "chapter": "Chapter 4",
-        "article": "Article 15",
-        "title": "Study Load and Evaluation (Beban Studi)",
-        "text": (
-            "1. The standard study load for an undergraduate degree program is 144 credit units.\n"
-            "2. Students with a cumulative GPA of at least 3.00 may take up to 24 credit units "
-            "in the following semester."
-        ),
-    },
-}
-
-CANNED_REPLAY_RESPONSES: list[dict[str, Any]] = [
-    {
-        "keywords": ["leave", "cuti", "semester"],
-        "answer_text": (
-            "Students may take academic leave for a maximum duration of two consecutive "
-            "semesters, provided they have completed at least two semesters."
-        ),
-        "cited_ids": [1],
-        "abstained": False,
-        "format_ok": True,
-        "sources": [
-            {
-                "passage_idx": 1,
-                "section_id": "pasal_12",
-                "chapter": "Chapter 3",
-                "article": "Article 12",
-                "text": (
-                    "Academic leave is granted for a maximum duration of "
-                    "two consecutive semesters."
-                ),
-            }
-        ],
-        "tokens_in": 312,
-        "tokens_out": 38,
-        "latency_s": 0.42,
-        "peak_vram_mb": 4200.0,
-    },
-    {
-        "keywords": ["parking", "parkir", "kantin", "dormitory", "unanswerable"],
-        "answer_text": "NOT_FOUND",
-        "cited_ids": [],
-        "abstained": True,
-        "format_ok": True,
-        "sources": [],
-        "tokens_in": 280,
-        "tokens_out": 2,
-        "latency_s": 0.15,
-        "peak_vram_mb": 4150.0,
-    },
-]
-
 _WORD_RE = re.compile(r"[a-z0-9]+")
 
 
 def _normalize_text(text: str) -> str:
     return " ".join(_WORD_RE.findall(text.casefold()))
+
+
+def _question_key(question: str) -> str:
+    # Preserve digits, decimal points and operators that can change a question.
+    return " ".join(question.casefold().split()).rstrip(" ?")
 
 
 def _canonical_precision(precision: str) -> str:
@@ -94,6 +32,11 @@ def _canonical_precision(precision: str) -> str:
     if p in ("8bit", "int8"):
         return "8bit"
     return p
+
+
+def display_precision(value: str) -> str:
+    p = _canonical_precision(value)
+    return {"4bit": "4-bit", "8bit": "8-bit", "mxfp4": "MXFP4"}.get(p, p)
 
 
 def _model_aliases(model_id: str, precision: str = "") -> list[str]:
@@ -124,7 +67,9 @@ def _model_aliases(model_id: str, precision: str = "") -> list[str]:
 def _experiment_priority(path: Path) -> int:
     """Rank saved run directories so retrieved RAG runs take precedence over closed-book/smoke."""
     parts = [p.lower() for p in path.parts]
-    if any(x in parts for x in ("e3_local_vs_hosted", "e3_hosted_test", "e3_hosted_dev", "e1_param_ladder", "e2_quantization")):
+    retrieved = {"e3_local_vs_hosted", "e3_hosted_test", "e3_hosted_dev",
+                 "e1_param_ladder", "e2_quantization"}
+    if retrieved.intersection(parts):
         return 4
     if "e4_retrieved_dev" in parts:
         return 3
@@ -136,7 +81,7 @@ def _experiment_priority(path: Path) -> int:
 
 
 class ReplayService:
-    """Manages replay responses from real saved experiment logs, frozen caches, or canned fixtures."""
+    """Manages replay responses from real saved experiment logs, and frozen caches."""
 
     def __init__(
         self,
@@ -152,7 +97,6 @@ class ReplayService:
 
         self.corpus_sections: dict[str, dict[str, Any]] = {}
         self.question_to_qid: dict[str, str] = {}
-        self.eval_questions: list[dict[str, Any]] = []
         self.contexts_by_qid: dict[str, list[dict[str, Any]]] = {}
         self.indexed_predictions: dict[str, dict[str, Any]] = {}
         self._prediction_priorities: dict[str, tuple[int, int, str]] = {}
@@ -163,7 +107,6 @@ class ReplayService:
         """Load corpus sections, eval questions, retrieval cache, and saved run predictions."""
         self.corpus_sections.clear()
         self.question_to_qid.clear()
-        self.eval_questions.clear()
         self.contexts_by_qid.clear()
         self.indexed_predictions.clear()
         self._prediction_priorities.clear()
@@ -171,19 +114,15 @@ class ReplayService:
         self._load_corpus()
         self._load_eval_and_contexts()
         self._load_saved_runs()
+        self.configurations = {
+            (row["model"].lower(), display_precision(row["precision"]))
+            for row in self.indexed_predictions.values() if row.get("precision")
+        }
 
     def _load_corpus(self) -> None:
-        for cp in (self.corpus_path, Path("tests/fixtures/mini_corpus.json")):
-            if cp.is_file():
-                try:
-                    data = json.loads(cp.read_text(encoding="utf-8"))
-                    for sec in data.get("sections", []):
-                        sid = str(sec.get("section_id", ""))
-                        if sid:
-                            self.corpus_sections[sid] = sec
-                    return
-                except Exception:
-                    continue
+        if self.corpus_path.is_file():
+            data = json.loads(self.corpus_path.read_text(encoding="utf-8"))
+            self.corpus_sections = {str(sec["section_id"]): sec for sec in data["sections"]}
 
     def _load_eval_and_contexts(self) -> None:
         if self.eval_path.is_file():
@@ -196,8 +135,7 @@ class ReplayService:
                     qid = str(row.get("id") or row.get("qid") or "")
                     q_text = str(row.get("question", ""))
                     if qid and q_text:
-                        self.eval_questions.append(row)
-                        self.question_to_qid[_normalize_text(q_text)] = qid
+                        self.question_to_qid[_question_key(q_text)] = qid
             except Exception:
                 pass
 
@@ -251,31 +189,15 @@ class ReplayService:
                 continue
 
     def _resolve_qid(self, question: str) -> str | None:
-        """Match an incoming question string to an eval qid (exact normalized or high token overlap)."""
-        norm_q = _normalize_text(question)
-        if not norm_q:
-            return None
-        if norm_q in self.question_to_qid:
-            return self.question_to_qid[norm_q]
+        return self.question_to_qid.get(_question_key(question))
 
-        q_tokens = set(norm_q.split())
-        if not q_tokens:
-            return None
-
-        best_qid: str | None = None
-        best_score = 0.0
-        for row in self.eval_questions:
-            cand_tokens = set(_normalize_text(str(row.get("question", ""))).split())
-            if not cand_tokens:
-                continue
-            jaccard = len(q_tokens & cand_tokens) / len(q_tokens | cand_tokens)
-            if jaccard > best_score:
-                best_score = jaccard
-                best_qid = str(row.get("id") or row.get("qid"))
-
-        if best_score >= 0.65:
-            return best_qid
-        return None
+    def precisions(self, model_id: str) -> list[str]:
+        values = set()
+        for precision in ("4-bit", "8-bit", "fp16", "MXFP4"):
+            for alias in _model_aliases(model_id, precision):
+                if (alias, precision) in self.configurations:
+                    values.add(precision)
+        return sorted(values)
 
     def _resolve_context_chunks(self, qid: str, top_k: int) -> list[dict[str, Any]]:
         if qid in self.contexts_by_qid:
@@ -291,7 +213,7 @@ class ReplayService:
         question: str,
         top_k: int = 4,
     ) -> list[dict[str, Any]]:
-        """Return frozen cached chunks if question matches a qid, else lightweight lexical search."""
+        """Use cached chunks for known questions and lexical search otherwise."""
         qid = self._resolve_qid(question)
         if qid:
             cached = self._resolve_context_chunks(qid, top_k)
@@ -300,9 +222,6 @@ class ReplayService:
 
         q_tokens = set(_normalize_text(question).split())
         if not q_tokens or not self.corpus_sections:
-            sec = self.get_section("pasal_12")
-            if sec:
-                return [{"text": sec["text"], "section_ids": ["pasal_12"], "header": f"[{sec['chapter']} > {sec['article']}]"}]
             return []
 
         scored: list[tuple[float, dict[str, Any]]] = []
@@ -353,10 +272,6 @@ class ReplayService:
         return citations
 
     def get_section(self, section_id: str) -> dict[str, str] | None:
-        """Retrieve regulation section text by section_id (supports numbered IDs and legacy IDs)."""
-        if section_id in CANNED_SECTIONS:
-            return CANNED_SECTIONS[section_id]
-
         sec = self.corpus_sections.get(str(section_id))
         if sec is not None:
             sid = str(sec["section_id"])
@@ -376,9 +291,10 @@ class ReplayService:
         model_id: str,
         precision: str = "4-bit",
         top_k: int = 4,
-    ) -> AskResponse:
-        """Serve real saved prediction if available for (model, qid), otherwise fallback to canned."""
+    ) -> AskResponse | None:
+        """Return only a saved prediction for this exact question and configuration."""
         qid = self._resolve_qid(question)
+        requested = display_precision(precision)
         if qid:
             qid_candidates = [qid]
             if qid.startswith("dev_b_"):
@@ -392,7 +308,7 @@ class ReplayService:
                     ),
                     None,
                 )
-                if rec is not None:
+                if rec and display_precision(rec.get("precision", "")) == requested:
                     raw_output = str(rec.get("raw_output", ""))
                     parsed_dict = rec.get("parsed")
                     if isinstance(parsed_dict, dict):
@@ -413,7 +329,8 @@ class ReplayService:
                     return AskResponse(
                         question=question,
                         model=model_id,
-                        precision=precision,
+                        precision=display_precision(rec["precision"]),
+                        qid=qid,
                         mode="replay",
                         answer_text=answer_text,
                         cited_sources=citations,
@@ -426,45 +343,4 @@ class ReplayService:
                         raw_output=raw_output,
                     )
 
-        # Fallback to canned fixtures when no matching saved run is found
-        q_lower = question.lower()
-        matched = None
-        for item in CANNED_REPLAY_RESPONSES:
-            if any(kw in q_lower for kw in item["keywords"]):
-                matched = item
-                break
-
-        if not matched:
-            matched = CANNED_REPLAY_RESPONSES[0]
-
-        citations = [
-            SourceCitation(
-                passage_idx=s["passage_idx"],
-                section_id=s["section_id"],
-                chapter=s["chapter"],
-                article=s["article"],
-                text=s["text"],
-            )
-            for s in matched.get("sources", [])
-        ]
-
-        raw_output = matched["answer_text"]
-        if not matched["abstained"] and matched.get("cited_ids"):
-            sources_str = ", ".join(f"[{i}]" for i in matched["cited_ids"])
-            raw_output = f"{raw_output}\nSources: {sources_str}"
-
-        return AskResponse(
-            question=question,
-            model=model_id,
-            precision=precision,
-            mode="replay",
-            answer_text=matched["answer_text"],
-            cited_sources=citations,
-            abstained=matched["abstained"],
-            format_ok=matched["format_ok"],
-            tokens_in=matched["tokens_in"],
-            tokens_out=matched["tokens_out"],
-            latency_s=matched["latency_s"],
-            peak_vram_mb=matched.get("peak_vram_mb"),
-            raw_output=raw_output,
-        )
+        return None

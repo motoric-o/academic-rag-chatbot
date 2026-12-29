@@ -99,6 +99,23 @@ def test_review_sections_and_save_roundtrip(
     assert saved.review.status == "corrected"
     assert (tmp_dir / "corpus.en.reviewed.json").is_file()
     assert (data_dir / "review_log.csv").is_file()
+    before = (tmp_dir / "corpus.en.reviewed.json").read_bytes()
+    log = (data_dir / "review_log.csv").read_bytes()
+    original_replace = Path.replace
+
+    def locked_log(source: Path, target: Path) -> Path:
+        if target.name == "review_log.csv":
+            raise PermissionError("CSV open in another program")
+        return original_replace(source, target)
+
+    monkeypatch.setattr(Path, "replace", locked_log)
+    with pytest.raises(PermissionError):
+        save_section_review(SaveReviewRequest(
+            section_id="6.1.10", reviewer="B", status="approved",
+            reviewed_title="Different title", reviewed_text="Different text",
+        ))
+    assert (tmp_dir / "corpus.en.reviewed.json").read_bytes() == before
+    assert (data_dir / "review_log.csv").read_bytes() == log
 
 
 def test_get_eval_questions(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -1,228 +1,255 @@
 /**
- * AnswerCard — cited answer (21st.dev cited-answer-chat-input + source-citation-rail).
- *
- * Each sentence carries numbered chips tinted like its source card.
- * Hover/focus a chip → its source card lifts and previews the quote.
- * Hover a source card → every chip citing it lights up.
+ * AnswerCard: the answer as reading text. Every cited sentence points at its handbook page;
+ * the lit one is the sentence whose page is open on the desk.
  */
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, BookOpenText, Clock, Cpu, Gauge, SearchX, TriangleAlert } from "lucide-react";
-import type { AskResponse, SourceCitation } from "../../api/types";
-import { TokenBar } from "@/components/ui/token-meter";
+import { Check, Copy, TriangleAlert } from "lucide-react";
+import type { SourceCitation } from "../../api/types";
+import type { LiveAnswer } from "../../api/chatStream";
 import { cn } from "@/lib/utils";
-import { attachCitations } from "./citations";
+import { attachCitations, rulesPerBook, withSources } from "./citations";
 import { SourceTrail } from "./SourceTrail";
 import { TestVerdict } from "./TestVerdict";
 
 /** "NOT_FOUND" followed by citations/punctuation: a refusal that breaks the output contract. */
 const SOFT_REFUSAL = /^\W*NOT[_ ]FOUND\b/i;
 
-const TINTS = [
-  { chip: "bg-sky-100 text-sky-700 ring-sky-300", on: "bg-sky-500 text-white ring-sky-500", bar: "bg-sky-400", tile: "bg-sky-100 text-sky-700" },
-  { chip: "bg-violet-100 text-violet-700 ring-violet-300", on: "bg-violet-500 text-white ring-violet-500", bar: "bg-violet-400", tile: "bg-violet-100 text-violet-700" },
-  { chip: "bg-emerald-100 text-emerald-700 ring-emerald-300", on: "bg-emerald-500 text-white ring-emerald-500", bar: "bg-emerald-400", tile: "bg-emerald-100 text-emerald-700" },
-  { chip: "bg-amber-100 text-amber-800 ring-amber-300", on: "bg-amber-500 text-white ring-amber-500", bar: "bg-amber-400", tile: "bg-amber-100 text-amber-800" },
-  { chip: "bg-rose-100 text-rose-700 ring-rose-300", on: "bg-rose-500 text-white ring-rose-500", bar: "bg-rose-400", tile: "bg-rose-100 text-rose-700" },
-  { chip: "bg-teal-100 text-teal-700 ring-teal-300", on: "bg-teal-500 text-white ring-teal-500", bar: "bg-teal-400", tile: "bg-teal-100 text-teal-700" },
-];
+const pageOf = (source: SourceCitation) =>
+  source.chapter.match(/(?:hlm\.|p\.)\s*[\d-]+/)?.[0].replace("p.", "hlm.") ?? `pasal ${source.section_id}`;
 
 export function AnswerCard({
   content,
   response,
+  streaming = false,
+  streamedSources,
+  active,
+  onShow,
   onOpenSource,
 }: {
   content: string;
-  response?: AskResponse;
+  response?: LiveAnswer;
+  /** Text is still arriving. */
+  streaming?: boolean;
+  streamedSources?: SourceCitation[];
+  /** The sentence whose page is on the desk. */
+  active: number | null;
+  onShow: (index: number, source: SourceCitation, sentence: string) => void;
   onOpenSource: (sectionId: string, text: string) => void;
 }) {
-  const [active, setActive] = useState<number | null>(null);
-  const sources = useMemo(() => response?.cited_sources ?? [], [response]);
-  const tintOf = useMemo(() => {
-    const map = new Map<number, (typeof TINTS)[number]>();
-    sources.forEach((s, i) => map.set(s.passage_idx, TINTS[i % TINTS.length]));
-    return map;
-  }, [sources]);
-  const segments = useMemo(() => attachCitations(content, sources), [content, sources]);
+  const sources = useMemo(() => response?.cited_sources ?? streamedSources ?? [], [response, streamedSources]);
+  const segments = useMemo(() => {
+    // Sources are only guessed from the wording for complete, recorded answers.
+    const guess = !streaming && response?.mode !== "live";
+    return guess || /\[\d+\]/.test(content) ? attachCitations(content, sources) : [{ text: content, refs: [] }];
+  }, [content, sources, streaming, response]);
+
+  const rules = useMemo(
+    () => (response?.mode === "live" ? rulesPerBook(content, sources) : []),
+    [response, content, sources],
+  );
+
+  if (response?.mode === "notice") {
+    return (
+      <p className="font-editorial text-[clamp(1.375rem,5.4cqi,1.75rem)] leading-[1.35] text-pretty text-slate-900">{content}</p>
+    );
+  }
 
   const softRefusal = !response?.abstained && SOFT_REFUSAL.test(content.trim());
   if (response?.abstained || softRefusal) {
     return (
-      <div className="space-y-2">
-      <div className="frost relative overflow-hidden rounded-2xl rounded-tl-md px-5 py-4">
-        <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-amber-300 to-amber-500" />
-        <div className="flex items-start gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-600">
-            <SearchX className="size-4.5" />
-          </span>
-          <div>
-            <p className="text-[15px] font-semibold text-slate-900">
-              Jawabannya belum ditemukan di buku panduan.
-            </p>
-            <p className="mt-1 text-sm text-slate-500">
-              The regulation document does not contain information to answer this question.
-            </p>
-            {softRefusal && (
-              <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-violet-100 px-2 py-1 text-xs font-medium text-violet-800">
-                <TriangleAlert className="size-3.5" /> Model menolak, tetapi menambahkan sitasi setelah NOT_FOUND —
-                melanggar kontrak format (kelas K6).
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-      {response && <TestVerdict question={response.question} model={response.model} precision={response.precision} />}
-      {response && <ResponseMeta res={response} />}
+      <div className="space-y-3">
+        <p className="font-editorial text-[clamp(1.375rem,5.4cqi,1.75rem)] leading-[1.35] text-slate-900">
+          Jawabannya belum ditemukan di buku panduan.
+        </p>
+        <p className="text-[15px] text-slate-500">Coba gunakan istilah lain atau telusuri pasal terkait.</p>
+        {softRefusal && (
+          <p className="flex items-center gap-1.5 text-xs font-medium text-amber-800">
+            <TriangleAlert className="size-3.5 shrink-0" /> Model mengakui tidak menemukan jawabannya, tetapi tetap menyebut sumber.
+          </p>
+        )}
+        {response?.mode === "replay" && (
+          <TestVerdict question={response.question} model={response.model} precision={response.precision} />
+        )}
+        {response && <ResponseMeta res={response} />}
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
-      <div className="frost rounded-2xl rounded-tl-md px-5 py-4 text-[15px] leading-7 whitespace-pre-wrap text-slate-800">
-        {segments.map((seg, i) => (
-          <span key={i}>
-            {seg.text.trimEnd()}
-            {seg.refs.map((n) => {
-              const tint = tintOf.get(n) ?? TINTS[0];
-              const lit = active === n;
-              return (
-                <button
-                  key={n}
-                  type="button"
-                  onMouseEnter={() => setActive(n)}
-                  onMouseLeave={() => setActive(null)}
-                  onFocus={() => setActive(n)}
-                  onBlur={() => setActive(null)}
-                  onClick={() => {
-                    const s = sources.find((x) => x.passage_idx === n);
-                    if (s) onOpenSource(s.section_id, s.text);
-                  }}
-                  aria-label={`Sumber ${n}`}
-                  className={cn(
-                    "mx-0.5 inline-grid h-[18px] min-w-[18px] -translate-y-px place-items-center rounded-md px-1 align-middle font-mono text-[10px] leading-none font-bold ring-1 transition-[background-color,color,box-shadow] duration-300 ease-soft",
-                    lit ? tint.on : tint.chip,
-                  )}
-                >
-                  {n}
-                </button>
-              );
-            })}
-            {seg.text.slice(seg.text.trimEnd().length)}
-          </span>
-        ))}
-      </div>
+    <div className="space-y-5">
+      {response?.mode === "evidence" && <ResponseMeta res={response} />}
+      {content && (
+        <div
+          aria-busy={streaming || undefined}
+          className="font-editorial text-[clamp(1.375rem,5.4cqi,1.75rem)] leading-[1.38] tracking-[-0.008em] whitespace-pre-wrap text-slate-900"
+        >
+          {segments.map((seg, i) => {
+            const cited = seg.refs.flatMap((n) => sources.find((s) => s.passage_idx === n) ?? []);
+            const sentence = seg.text.trim();
+            const lit = active === i;
+            const at = sentence.lastIndexOf(" ") + 1;
+            if (!sentence) return null;
+            return (
+              // The page label is the real button. The sentence is only a larger target for the mouse.
+              <p
+                key={i}
+                data-lit={lit || undefined}
+                className={cn(
+                  "py-1.5 transition-colors duration-[var(--dur-base)]",
+                  cited.length > 0 && "cursor-pointer",
+                  active !== null && !lit && !streaming && "text-slate-500 hover:text-slate-900",
+                )}
+                onClick={cited.length ? () => onShow(i, cited[0], sentence) : undefined}
+              >
+                <span>{sentence.slice(0, at)}</span>
+                {/* The label stays on the same line as the last word. */}
+                <span className="whitespace-nowrap">
+                  {sentence.slice(at)}
+                  {cited.map((source) => (
+                    <button
+                      key={source.passage_idx}
+                      type="button"
+                      className="page-ref"
+                      aria-label={`Sumber ${source.passage_idx}`}
+                      title={`${source.article}, ${source.chapter}`}
+                      onClick={(e) => { e.stopPropagation(); onShow(i, source, sentence); }}
+                    >
+                      {pageOf(source)}
+                    </button>
+                  ))}
+                </span>
+              </p>
+            );
+          })}
+        </div>
+      )}
 
-      {sources.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
-          {sources.map((src, i) => (
-            <SourceCard
-              key={`${src.passage_idx}-${src.section_id}`}
-              src={src}
-              tint={TINTS[i % TINTS.length]}
-              lit={active === src.passage_idx}
-              onHover={(on) => setActive(on ? src.passage_idx : null)}
-              onOpen={() => onOpenSource(src.section_id, src.text)}
-            />
+      {rules.length > 0 && (
+        <section aria-label="Aturan di tiap buku" className="border-t border-[var(--edge)] pt-4">
+          <p className="text-[15px] font-semibold text-slate-900">Kedua buku membahas ini</p>
+          <p className="mt-1 text-sm text-slate-500">Kalau isinya berbeda, utamakan yang terbaru dan pastikan ke program studi.</p>
+          <div className="mt-4 grid gap-x-8 gap-y-5 @min-[34rem]/thread:grid-cols-2">
+            {rules.map((rule) => (
+              <div key={rule.name}>
+                <p className="text-[13px] font-semibold text-slate-900">{rule.name}</p>
+                {rule.items.map(({ index, text, source }) => (
+                  <button key={index} type="button" onClick={() => onShow(index, source, text)}
+                    className="mt-1 flex min-h-11 w-full items-start text-left text-[15px] leading-relaxed text-slate-600 transition-colors duration-[var(--dur-quick)] hover:text-slate-900">
+                    <span>{text} <span className="text-[13px] whitespace-nowrap text-slate-500 underline underline-offset-4">{pageOf(source)}</span></span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {response?.mode === "evidence" && (
+        <ul className="border-t border-[var(--edge)]">
+          {sources.map((source, i) => (
+            <li key={source.passage_idx} className="border-b border-[var(--edge)]">
+              <button
+                type="button"
+                data-lit={active === i || undefined}
+                onClick={() => onShow(i, source, "")}
+                className="w-full py-4 text-left text-slate-500 transition-colors duration-[var(--dur-quick)] hover:text-slate-900 data-lit:text-slate-900"
+              >
+                <span className="font-editorial block text-[22px] leading-snug">{source.article}</span>
+                <span className="mt-1 block text-[13px] tabular-nums">{source.chapter}</span>
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
-      {sources.length > 0 && <SourceTrail sources={sources} answer={content} onOpenSource={onOpenSource} />}
-
-      {response && <TestVerdict question={response.question} model={response.model} precision={response.precision} />}
-
-      {response && <ResponseMeta res={response} />}
-    </div>
-  );
-}
-
-function SourceCard({
-  src,
-  tint,
-  lit,
-  onHover,
-  onOpen,
-}: {
-  src: SourceCitation;
-  tint: (typeof TINTS)[number];
-  lit: boolean;
-  onHover: (on: boolean) => void;
-  onOpen: () => void;
-}) {
-  return (
-    <div className="relative" onMouseEnter={() => onHover(true)} onMouseLeave={() => onHover(false)}>
-      <button
-        type="button"
-        onClick={onOpen}
-        onFocus={() => onHover(true)}
-        onBlur={() => onHover(false)}
-        title={`${src.chapter} › ${src.article}`}
-        className={cn(
-          "frost group flex w-full items-start gap-2.5 rounded-xl p-2.5 text-left transition-[transform,box-shadow] duration-300 ease-glide",
-          lit && "-translate-y-0.5 shadow-[inset_0_1px_0_var(--hl),0_0_0_1px_rgb(96_128_178/0.22),0_16px_32px_-18px_rgb(30_64_120/0.45)]",
-        )}
-      >
-        <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg font-mono text-[11px] font-bold", tint.tile)}>
-          {src.passage_idx}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs font-semibold text-slate-800">[{src.passage_idx}] {src.article}</span>
-          <span className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500">
-            <BookOpenText className="size-3 shrink-0" />
-            {src.chapter} · §{src.section_id}
-          </span>
-        </span>
-        <ArrowUpRight className="size-3.5 shrink-0 text-slate-400 transition-[transform,color] duration-300 ease-glide group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-blue-600" />
-      </button>
-
-      {lit && (
-        <div className="absolute bottom-full left-0 z-30 mb-2 w-full animate-pop">
-          <blockquote className="glass rounded-xl p-3 text-xs leading-relaxed text-slate-600">
-            <span className={cn("mb-1.5 block h-0.5 w-8 rounded-full", tint.bar)} />
-            <span className="line-clamp-5">{src.text}</span>
-          </blockquote>
-        </div>
+      {!streaming && response?.mode === "replay" && sources.length > 0 && (
+        <SourceTrail sources={sources} answer={content} onOpenSource={onOpenSource} />
+      )}
+      {response?.mode === "replay" && (
+        <TestVerdict question={response.question} model={response.model} precision={response.precision} />
+      )}
+      {response && response.mode !== "evidence" && <ResponseMeta res={response} />}
+      {!streaming && content && response && sources.length > 0 && (
+        <CopyButton text={withSources(response.question, content, sources)} />
       )}
     </div>
   );
 }
 
-function ResponseMeta({ res }: { res: AskResponse }) {
+function CopyButton({ text }: { text: string }) {
+  const [state, setState] = useState<"idle" | "done" | "failed">("idle");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setState("done");
+    } catch {
+      setState("failed");
+    }
+    window.setTimeout(() => setState("idle"), 2400);
+  };
   return (
-    <div className="space-y-2 px-1">
-      {!res.format_ok && (
-        <p className="flex items-center gap-1.5 text-xs font-medium text-rose-600">
-          <TriangleAlert className="size-3.5" /> Output format did not match the expected contract.
-        </p>
-      )}
-      {res.error && (
-        <p className="flex items-center gap-1.5 text-xs font-medium text-rose-600">
-          <TriangleAlert className="size-3.5" /> {res.error.code}: {res.error.message}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-        <span className="inline-flex items-center gap-1 font-medium text-slate-600">
-          <Cpu className="size-3" /> {res.model} · {res.precision}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <Clock className="size-3" /> {res.latency_s.toFixed(2)}s
-        </span>
-        <span className="inline-flex items-center gap-1">
-          {res.tokens_in} in / {res.tokens_out} out
-        </span>
-        {!res.abstained && res.answer_text && (
-          <span className="inline-flex items-center gap-1" title="Panjang jawaban (kata)">
-            {res.answer_text.trim().split(/\s+/).length} kata
-          </span>
-        )}
-        {res.peak_vram_mb != null && (
-          <span className="inline-flex items-center gap-1">
-            <Gauge className="size-3" /> {res.peak_vram_mb} MB VRAM
-          </span>
-        )}
-        <TokenBar input={res.tokens_in} output={res.tokens_out} className="w-28" />
+    <button type="button" onClick={() => void copy()}
+      className="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-xl px-2 text-[13px] font-medium text-slate-600 transition-colors duration-[var(--dur-quick)] hover:text-slate-900">
+      {state === "done" ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+      <span aria-live="polite">{state === "done" ? "Tersalin" : state === "failed" ? "Browser menolak menyalin" : "Salin dengan sumber"}</span>
+    </button>
+  );
+}
+
+/** Wrong numbers are the costliest mistake, so they are compared with the cited pages. */
+function NumberNote({ check }: { check: LiveAnswer["numbers"] }) {
+  if (!check?.checked) return null;
+  if (!check.unsupported.length) return <p>Angkanya sudah dicocokkan dengan bagian buku yang dikutip.</p>;
+  return (
+    <p className="flex items-start gap-1.5 font-medium text-amber-800">
+      <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+      <span>Angka {check.unsupported.join(", ")} tidak ada di bagian yang dikutip. Periksa dulu halamannya.</span>
+    </p>
+  );
+}
+
+function ResponseMeta({ res }: { res: LiveAnswer }) {
+  if (res.mode === "evidence") {
+    return (
+      <div>
+        <p className="text-[15px] font-semibold text-slate-900">Bagian buku panduan yang paling dekat</p>
+        <p className="mt-1 text-sm text-slate-500">{res.error?.message}</p>
       </div>
+    );
+  }
+  if (res.mode === "quote") {
+    return (
+      <div className="space-y-1.5 text-[13px] text-slate-500">
+        <p>Contoh jawaban, dikutip kata demi kata dari buku panduan.</p>
+        {res.error && <p className="font-medium text-amber-800">{res.error.message}</p>}
+      </div>
+    );
+  }
+  if (res.mode === "live") {
+    return (
+      <div className="space-y-1.5 text-[13px] text-slate-500">
+        {!res.format_ok && (
+          <p className="flex items-center gap-1.5 font-medium text-amber-800">
+            <TriangleAlert className="size-3.5 shrink-0" /> Jawaban ini tidak menyebut pasal. Periksa dulu di buku panduan.
+          </p>
+        )}
+        <NumberNote check={res.numbers} />
+        <p>Dijawab dari buku panduan oleh {res.model.split("/").at(-1)} · {res.latency_s.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} detik</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-1.5 text-[14px] text-slate-500">
+      {res.error ? (
+        <p className="font-medium text-rose-700">{res.error.message} ({res.error.code})</p>
+      ) : !res.format_ok && (
+        <p className="font-medium text-amber-800">Jawaban ini tidak menyebut pasal. Periksa dulu di buku panduan.</p>
+      )}
+      <p title={`${res.precision}, ${res.tokens_in} token masuk, ${res.tokens_out} token keluar${res.peak_vram_mb == null ? "" : `, ${res.peak_vram_mb} MB memori`}`}>
+        {res.mode === "replay" ? "Rekaman jawaban" : "Jawaban"} {res.model.split("/").at(-1)}, {res.latency_s.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} detik
+      </p>
     </div>
   );
 }

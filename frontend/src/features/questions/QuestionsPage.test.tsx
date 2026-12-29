@@ -7,17 +7,17 @@ describe("QuestionsPage", () => {
     render(<QuestionsPage />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Eval Questions/i)).toBeInTheDocument();
+      expect(screen.getByText("Bank soal")).toBeInTheDocument();
     });
 
-    expect(screen.getByText("Dev: 2/40")).toBeInTheDocument();
-    expect(screen.getByText("dev_c_01")).toBeInTheDocument();
+    expect(screen.getByText(/Latihan 2 dari 40 soal/)).toBeInTheDocument();
+    expect(screen.getByText(/Kode dev_c_01/)).toBeInTheDocument();
     expect(screen.getByText(/60 credit units \/ 60 credits \/ 60 SKS/)).toBeInTheDocument();
-    expect(screen.getByText("§8.1")).toBeInTheDocument();
+    expect(screen.getByText(/pasal 8\.1/)).toBeInTheDocument();
 
     // Filter by unanswerable
-    fireEvent.click(screen.getByRole("button", { name: /unanswerable: 1/i }));
-    expect(screen.queryByText("dev_c_01")).not.toBeInTheDocument();
-    expect(screen.getByText("dev_c_09")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Tidak dibahas di buku: 1/ }));
+    expect(screen.queryByText(/Kode dev_c_01/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Kode dev_c_09/)).toBeInTheDocument();
   });
 });

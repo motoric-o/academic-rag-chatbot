@@ -29,4 +29,4 @@ export {
   type EvidenceSearchHit,
   type HandbookSection,
 } from "./documentIndex";
-export { answerFromRealHandbook, getRealSectionDetail } from "./realRetrieval";
+export { getRealSectionDetail } from "./realRetrieval";

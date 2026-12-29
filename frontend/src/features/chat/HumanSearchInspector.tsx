@@ -74,9 +74,13 @@ export function HumanSearchInspector({
     if (found) setQuery(found.questionId);
   }
 
-  function handleCopy(text: string, key: string) {
-    void navigator.clipboard?.writeText(text);
-    setCopiedKey(key);
+  async function handleCopy(text: string, key: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+    } catch {
+      setCopiedKey("failed-" + key);
+    }
   }
 
   if (!isOpen) return null;
@@ -86,7 +90,7 @@ export function HumanSearchInspector({
       {/* Header */}
       <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-blue-600/10 text-blue-600">
+          <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-[var(--edge)] bg-[var(--frost-bg)] text-slate-700">
             <Search className="size-4" />
           </span>
           <div className="min-w-0">
@@ -98,7 +102,7 @@ export function HumanSearchInspector({
           type="button"
           onClick={onClose}
           aria-label="Tutup panel"
-          className="grid size-8 place-items-center rounded-lg text-slate-400 transition-colors duration-300 hover:bg-surface/80 hover:text-slate-700"
+          className="grid size-8 place-items-center rounded-lg text-slate-400 transition-colors duration-[var(--dur-quick)] hover:bg-[var(--inset-bg)] hover:text-slate-800"
         >
           <X className="size-4" />
         </button>
@@ -119,10 +123,10 @@ export function HumanSearchInspector({
                   title={`${s.title} (${s.type})`}
                   onClick={() => pickScenario(s.id)}
                   className={cn(
-                    "relative h-9 rounded-xl font-mono text-[11px] font-bold transition-[background-color,color,box-shadow] duration-300 ease-soft",
+                    "relative h-9 rounded-xl font-mono text-[11px] font-bold transition-[background-color,color,border-color,scale] duration-[var(--dur-quick)] ease-out active:scale-[0.97] active:duration-[var(--dur-micro)]",
                     active
-                      ? "bg-blue-600 text-white shadow-[0_6px_14px_-6px_rgb(37_99_235/0.7)]"
-                      : "bg-surface/60 text-slate-600 ring-1 ring-slate-900/5 hover:bg-surface/90 hover:text-slate-900",
+                      ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
+                      : "border border-[var(--edge)] bg-[var(--frost-bg)] text-slate-600 hover:border-[var(--edge-strong)] hover:text-slate-900",
                   )}
                 >
                   {s.scenarioCode.replace("SCN-", "")}
@@ -284,7 +288,7 @@ export function HumanSearchInspector({
                 <article
                   key={itemKey}
                   className="frost lift space-y-2 rounded-2xl p-3"
-                  style={{ animationDelay: `${idx * 45}ms` }}
+                  style={{ animationDelay: `${Math.min(idx, 5) * 35}ms` }}
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <div className="flex min-w-0 items-center gap-1.5">
@@ -313,7 +317,7 @@ export function HumanSearchInspector({
 
                   <p className="line-clamp-4 text-xs leading-relaxed text-slate-700">{hit.text}</p>
 
-                  <div className="flex items-center justify-between border-t border-slate-900/5 pt-2 text-[11px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-900/5 pt-2 text-[11px]">
                     {onOpenSection && (
                       <button
                         type="button"
@@ -321,7 +325,7 @@ export function HumanSearchInspector({
                         className="group inline-flex items-center gap-1 font-semibold text-blue-700"
                       >
                         Buka di panel dokumen
-                        <ArrowRight className="size-3 transition-transform duration-300 ease-glide group-hover:translate-x-0.5" />
+                        <ArrowRight className="size-3 transition-transform duration-[var(--dur-base)] ease-out group-hover:translate-x-0.5" />
                       </button>
                     )}
                     <button
@@ -335,7 +339,7 @@ export function HumanSearchInspector({
                         </>
                       ) : (
                         <>
-                          <Copy className="size-3" /> Salin kutipan
+                          <Copy className="size-3" /> {copiedKey === "failed-" + itemKey ? "Gagal menyalin" : "Salin kutipan"}
                         </>
                       )}
                     </button>
