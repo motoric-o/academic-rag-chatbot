@@ -63,7 +63,7 @@ Copy `.env.example` to `.env` and fill in any keys required for your role. Never
 The chat answers any question about the handbook. It searches with BM25 and bge-m3, then streams an answer with citations. The saved experiment answers stay available under **Rekaman uji** and are not affected.
 
 1. Download the search model once (2.3 GB) and build the index: `python -m regqa.retrieval.live --download`. Without it the chat falls back to keyword search.
-2. Set `GROQ_API_KEY` in `.env`. For another OpenAI-compatible server, such as Ollama, set `REGQA_LLM_BASE_URL`, `REGQA_LLM_API_KEY` and `REGQA_LLM_MODEL` instead. Without a key the chat shows the matching passages only.
+2. Set `GROQ_API_KEY` and `REGQA_API_MODE=live-hosted` in `.env`. For another OpenAI-compatible server, such as Ollama, set `REGQA_LLM_BASE_URL`, `REGQA_LLM_API_KEY` and `REGQA_LLM_MODEL` instead. Without a key the chat shows the matching passages only.
 
 Right after a start the chat answers by keyword search and switches to the full search once the model has loaded (about half a minute). Greetings and questions far from every passage (`min_similarity`) open no book. Numbers in an answer are compared with the cited passages, and a number they do not contain is reported to the reader.
 

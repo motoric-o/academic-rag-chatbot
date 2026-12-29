@@ -74,6 +74,14 @@ def test_table_is_flagged_and_replaced_by_the_note():
     assert "Beasiswa zamrud" in text and "TI: Rp5" in text and "Prodi" not in text
 
 
+def test_text_on_a_private_page_never_enters_the_corpus():
+    document, _ = parse_document(BOOK, "UJI", "Buku Uji", notes={"private_pages": [2]})
+    assert document["private_pages"] == [2]
+    assert "zamrud" not in str(document["sections"]) and "Aturan umum" in str(document["sections"])
+    with pytest.raises(ValueError, match="private_pages"):
+        parse_document(BOOK, "UJI", "Buku Uji", notes={"private_pages": "2"})
+
+
 def test_document_without_headings_gets_one_section_per_page():
     data = make_pdf([("Kapan bayar?", PLAIN), ("Awal bulan.", PLAIN)], [("Cuti", PLAIN)])
     document, _ = parse_document(data, "FAQ", "FAQ Uji")

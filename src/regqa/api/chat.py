@@ -102,9 +102,12 @@ def llm_config() -> tuple[str, str, str]:
     """Return base URL, key and model. Any OpenAI-compatible server works, local ones included."""
     url = os.getenv("REGQA_LLM_BASE_URL", "").strip()
     key = os.getenv("REGQA_LLM_API_KEY", "").strip()
-    # The Groq key only ever goes to Groq.
+    # The Groq key only ever goes to Groq. It is shared with the experiments, so as in /ask it
+    # answers visitors only in live-hosted mode. REGQA_LLM_API_KEY is meant for the chat alone.
     if not url:
-        url, key = GROQ_URL, key or os.getenv("GROQ_API_KEY", "").strip()
+        url = GROQ_URL
+        if not key and os.getenv("REGQA_API_MODE") == "live-hosted":
+            key = os.getenv("GROQ_API_KEY", "").strip()
     return url, key, os.getenv("REGQA_LLM_MODEL", "").strip() or DEFAULT_MODEL
 
 

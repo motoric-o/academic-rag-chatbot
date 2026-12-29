@@ -35,6 +35,7 @@ class Document(Corpus):
     document: str
     name: str
     year: int | None
+    private_pages: list[int]
 
 
 class Line(NamedTuple):
@@ -145,6 +146,10 @@ def parse_document(
     """Return the corpus and the pages with a table or a large picture."""
     if not DOCUMENT_ID.fullmatch(document):
         raise ValueError("--id needs 2 to 12 capital letters or digits, such as FTRC")
+    notes = notes or {}
+    private = notes.get("private_pages") or []
+    if not isinstance(private, list) or not all(type(n) is int and n > 0 for n in private):
+        raise ValueError("private_pages needs a list of PDF page numbers")
     lines: list[Line] = []
     check = []
     with pymupdf.open(stream=data, filetype="pdf") as pdf:
@@ -153,23 +158,22 @@ def parse_document(
         for number in range(first_page, len(pdf) + 1):
             page = pdf[number - 1]
             found = page_lines(page, number)
-            lines.extend(found)
+            if number not in private:  # what may be said about them comes from the checked notes
+                lines.extend(found)
             size = abs(page.rect)
             pictures = (pymupdf.Rect(image["bbox"]) for image in page.get_image_info())
             if any(line.table for line in found) or any(abs(r) > 0.04 * size for r in pictures):
                 check.append(number)
     if not lines:
         raise ValueError("The PDF has no text. A scan needs OCR first")
-    notes = notes or {}
     sections = make_sections(document, lines, notes)
-    # private_pages lists page numbers for the page viewer, not sections.
     parts = [part for key, part in notes.items() if key != "private_pages"]
     named = {section_id for part in parts for section_id in part}
     if unknown := named - {section["section_id"] for section in sections}:
         raise ValueError(f"The notes name unknown sections: {sorted(unknown)}")
     return {
         "language": "id", "source_sha256": sha256(data), "document": document, "name": name,
-        "year": year, "sections": sections,
+        "year": year, "private_pages": private, "sections": sections,
     }, check
 
 

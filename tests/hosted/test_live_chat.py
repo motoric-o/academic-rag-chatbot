@@ -129,6 +129,15 @@ def test_groq_key_is_not_sent_to_another_server(monkeypatch):
     assert chat.llm_config()[1] == ""
 
 
+@pytest.mark.parametrize(("mode", "key"), [("replay", ""), ("live-hosted", "test-groq")])
+def test_the_experiment_key_answers_visitors_only_in_live_mode(monkeypatch, mode, key):
+    for name in ("REGQA_LLM_API_KEY", "REGQA_LLM_BASE_URL"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("GROQ_API_KEY", "test-groq")
+    monkeypatch.setenv("REGQA_API_MODE", mode)
+    assert chat.llm_config()[1] == key
+
+
 @pytest.mark.parametrize("question", ["", "   ", "a" * 1001])
 def test_invalid_question_is_rejected(question):
     assert TestClient(app).post("/api/chat", json={"question": question}).status_code == 422

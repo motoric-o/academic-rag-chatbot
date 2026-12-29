@@ -83,6 +83,17 @@ def test_an_amount_is_not_cut_after_the_currency():
     assert unit.text == "Biaya sebesar Rp. 100.000,- dibayar." and len(unit.boxes) == 2
 
 
+def test_a_document_without_a_private_page_list_shows_no_pages(client, monkeypatch):
+    book = pages.get_books()["TI"]
+    corpus = pages.read_corpus(pages.live.CORPORA["id"].read_bytes(), language="id")
+    old = {**corpus, "document": "UJI", "name": "Buku Uji"}
+    for document, shown in ((old, False), ({**old, "private_pages": [68]}, True)):
+        monkeypatch.setattr(pages, "load_documents", lambda d=document: [d])
+        books = pages.get_books.__wrapped__()
+        assert ("UJI" in books) is shown and books["TI"].path == book.path
+    assert books["UJI"].private == {68}
+
+
 def test_private_pages_are_blurred(client):
     book = pages.get_books()["TI"]
     with pages.pymupdf.open(book.path) as pdf:

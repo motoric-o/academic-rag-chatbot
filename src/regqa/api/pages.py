@@ -19,7 +19,6 @@ from typing import Any
 
 import numpy as np
 import pymupdf
-import yaml
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from PIL import Image, ImageFilter
@@ -34,7 +33,6 @@ router = APIRouter(prefix="/api", tags=["Handbook pages"])
 HANDBOOK_ID = "TI"
 HANDBOOK_NAME = "Buku Panduan S1 Teknik Informatika 2024"
 PDF_FOLDERS = (Path("data/source_id"), Path(".tmp/sources"))
-NOTES = Path(".tmp/documents")
 CACHE = Path(".tmp/pages")
 SHEET_COLUMNS, SHEET_CELL = 10, (240, 340)
 PAGE_WIDTH = 1500
@@ -176,13 +174,6 @@ def read_book(
     return book
 
 
-def private_pages(document: str) -> list[int]:
-    notes = NOTES / f"{document}.notes.yaml"
-    if not notes.is_file():
-        return []
-    return (yaml.safe_load(notes.read_text(encoding="utf-8")) or {}).get("private_pages", [])
-
-
 @lru_cache(maxsize=1)
 def get_books() -> dict[str, Book]:
     pdfs = {
@@ -193,8 +184,9 @@ def get_books() -> dict[str, Book]:
     corpus = read_corpus(live.CORPORA["id"].read_bytes(), language="id")
     sources = [(HANDBOOK_ID, HANDBOOK_NAME, corpus["source_sha256"], corpus["sections"], [])]
     sources += [
-        (d["document"], d["name"], d["source_sha256"], d["sections"], private_pages(d["document"]))
+        (d["document"], d["name"], d["source_sha256"], d["sections"], d["private_pages"])
         for d in load_documents()
+        if "private_pages" in d  # unknown is not public: without the list no page is shown
     ]
     # A document whose PDF is not on this computer still answers questions, without its pages.
     return {s[0]: read_book(*s, pdfs[s[2]]) for s in sources if s[2] in pdfs}
